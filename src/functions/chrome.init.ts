@@ -1,11 +1,12 @@
-chrome.action?.onClicked.addListener(async (tab) => {
+chrome.action?.onClicked.addListener((tab) => {
     if (!tab.id) return
 
-    await chrome.scripting.executeScript({
+    chrome.scripting.executeScript({
         target: { tabId: tab.id },
         func: (fileUrl) => {
-            setTimeout(async () => import(fileUrl).then(() => console.log("")), 0)
+            setTimeout(() => import(fileUrl), 0)
         },
+
         args: [chrome.runtime.getURL("/scripts/script.js")],
         world: "ISOLATED",
     })

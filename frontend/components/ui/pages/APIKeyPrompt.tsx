@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks"
 import { ModalContext } from "hooks/utilities/Modal"
 import PreferenceContext from "hooks/preferences/Youtube"
-import axios from "axios"
+import axios from "xior"
 
 export function ApiKeyPromptBody({ errorMessage }: { errorMessage?: string }) {
     const [keyInput, setKeyInput] = useState(() => PreferenceContext.getState().YoutubeApiKey)

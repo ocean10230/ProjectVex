@@ -9,10 +9,9 @@ import Channel from 'components/layout/youtube/Channel'
 import VideoPreviewCard from 'components/layout/youtube/VideoPreviewCard'
 
 import { VideoData } from 'hooks/utilities/VideoData'
-import Preferences from 'hooks/preferences/Youtube'
-
-import { General } from 'src/Config'
+import Preferences, { PreferenceContext } from 'hooks/preferences/Youtube'
 import FetchVideoInfo from 'functions/FetchVideoInfo'
+import { ModalContext } from 'frontend/manager/utilities/Modal'
 
 const types = [
     "rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-primary to-secondary text-accent-text",
@@ -33,7 +32,52 @@ interface FileTypeTabsProps {
     onChange: (type: FileType) => void
 }
 
-export function FileTypeTabs({ type, onChange }: FileTypeTabsProps) {
+const HandleDownload = (
+    qualities: BaseQuality[],
+    selection: string,
+    setLocation: (to: string) => void
+) => {
+    const selected = qualities.find(e => e.id === selection)
+    if (!selected) return
+
+    const { Confirmation } = PreferenceContext.getState()
+    if (Confirmation) {
+        const state = ModalContext.getState()
+
+        state.SetContent({
+            Content: `Are you sure that you will download ${FormatBytes(selected.size)} worth of ${selected.type} in ${selected.extension}?`,
+            Title: "Confirmation",
+            CloseButton: false,
+            Actions: [
+                <button
+                    key="cancel-download"
+                    type="button"
+                    onClick={() => state.SetDisplay(false)}
+                    className="px-3 py-1 text-xs rounded-md bg-s2 hover:bg-s1 cursor-pointer transition-colors duration-150"
+                >
+                    Cancel
+                </button>,
+                <button
+                    key="confirm-download"
+                    type="button"
+                    onClick={() => {
+                        state.SetDisplay(false)
+                        setLocation("/download")
+                    }}
+                    className="accent px-3 py-1 text-xs"
+                >
+                    Confirm
+                </button>,
+            ],
+        })
+        state.SetDisplay(true)
+        return
+    }
+
+    setLocation("/download")
+}
+
+function FileTypeTabs({ type, onChange }: FileTypeTabsProps) {
     return (
         <div className="flex items-center p-0.5 rounded-lg bg-linear-135 from-s1 to-s2 focus-within:from-primary transition-colors duration-250 focus-within:to-secondary shrink-0 w-full">
             <button 
@@ -86,8 +130,6 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
     const currentSelection = type === "video" ? selectedVideoId : selectedAudioId
     const handleSelect = type === "video" ? setSelectedVideoId : setSelectedAudioId
 
-    const navigate = useNavigate()
-
     useEffect(() => {
         if (!currentSelection) return
 
@@ -99,6 +141,8 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
         data.setSelectionId(currentSelection)
     }, [type, currentSelection])
 
+    const navigate = useNavigate()
+
     return (
         <div className="flex flex-col w-40/100 shrink-0 bg-bg2 h-full border-r border-border overflow-hidden">
             <div className="p-2 flex flex-col h-full min-h-0">
@@ -108,13 +152,13 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
                     <AnimatePresence mode="wait">
                         {currentQualities.length < 1 ? (
                             <>
-                                <QualitySelectorItem onSelect={() => {}} isSkeleton={true} detail='' selected={false} resolution='' />
-                                <QualitySelectorItem onSelect={() => {}} isSkeleton={true} detail='' selected={false} resolution='' />
-                                <QualitySelectorItem onSelect={() => {}} isSkeleton={true} detail='' selected={false} resolution='' />
-                                <QualitySelectorItem onSelect={() => {}} isSkeleton={true} detail='' selected={false} resolution='' />
+                                <QualitySelectorItem index={0} onSelect={() => {}} isSkeleton={true} detail='' selected={false} resolution='' />
+                                <QualitySelectorItem index={0} onSelect={() => {}} isSkeleton={true} detail='' selected={false} resolution='' />
+                                <QualitySelectorItem index={0} onSelect={() => {}} isSkeleton={true} detail='' selected={false} resolution='' />
+                                <QualitySelectorItem index={0} onSelect={() => {}} isSkeleton={true} detail='' selected={false} resolution='' />
                             </>
                         ) : (
-                            currentQualities.map((item) => {
+                            currentQualities.map((item, idx) => {
                                 const label = item.type === "video" ? item.resolution + "p" : `${Math.round(item.bitrate)} kbps`
                                 const bytes = FormatBytes(item.size)
 
@@ -123,6 +167,7 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
 
                                 return (
                                     <QualitySelectorItem
+                                        index={currentQualities.length < 3 ? idx + Math.sin(idx) : idx}
                                         key={item.id}
                                         resolution={label}
                                         detail={detail}
@@ -136,7 +181,7 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
                 </div>
 
                 <button 
-                    onClick={() => navigate("/download")} 
+                    onClick={() => HandleDownload(currentQualities, currentSelection, navigate)} 
                     disabled={!currentSelection}
                     className="w-full mt-3 accent shrink-0"
                 >

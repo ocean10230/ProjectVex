@@ -1,8 +1,6 @@
 
 import os
-import sys
 import io
-import json
 import importlib
 import pyodide_http_fork as pyodide_http
 
@@ -12,7 +10,7 @@ from pyodide.ffi import run_sync, to_js
 from yt_dlp.utils import _utils
 from yt_dlp.postprocessor import ffmpeg
 from yt_dlp import downloader
-from js import FFMpegBridge, Object, Sandbox, AddResolution, AddAudio, SetIsAudio
+from js import FFMpegBridge, Object, Sandbox, AddResolution, AddAudio, set_audio
 
 def RunSync(func):
     try:
@@ -50,7 +48,7 @@ if importlib.util.find_spec("yt_dlp.extractor.youtube.jsc"):
     def preference(*_) -> int:
         return 99999999999999999
 
-def popen_run(cls, args, **kwargs):
+def popen_run(_, args, **kwargs):
     if args[0] in ["ffmpeg", "ffprobe"]:
         return RunSync(
             FFMpegBridge(
@@ -61,7 +59,7 @@ def popen_run(cls, args, **kwargs):
         ).to_py()
     raise FileNotFoundError(f"yt-dlp attempted to call {args}, which isn't supported.")
 
-def patched_init(self, args, *remaining, **kwargs):
+def patched_init(self, args, *_, **kwargs):
     stdout, stderr, self.returncode = popen_run(None, args, **kwargs)
     self.stdout = io.StringIO(stdout)
     self.stderr = io.StringIO(stderr)
@@ -90,9 +88,6 @@ ydl_opts = {
     "remote_components": ["ejs:github", "ejs:npm"],
 }
 
-from yt_dlp.networking.exceptions import NoSupportingHandlers
-import traceback
-
 with YoutubeDL(ydl_opts) as ydl:
     info = ydl.extract_info(url, download=False)
 
@@ -115,6 +110,7 @@ with YoutubeDL(ydl_opts) as ydl:
                 AddAudio(f.get("abr"), f.get("ext"), size_bytes, fmt_id)
 
     selection = await desired_format
+
     if isinstance(selection, str):
         fmt = selection
         media_type = None
@@ -129,8 +125,7 @@ with YoutubeDL(ydl_opts) as ydl:
         info.pop(stale_key, None)
 
     if is_audio:
-        SetIsAudio(True)
-        print("downloading audio")
+        set_audio(True)
         ydl.params["keepvideo"] = True
     
     ydl.params["format"] = fmt
@@ -143,8 +138,6 @@ with YoutubeDL(ydl_opts) as ydl:
     if is_audio and len(downloads) >= 2:
         video_path = downloads[0].get("filepath")
         audio_path = downloads[1].get("filepath")
-
-        print("Kept audio:", audio_path)
 
         for temp_path in (merged_path, video_path):
             if temp_path and temp_path != audio_path and os.path.exists(temp_path):

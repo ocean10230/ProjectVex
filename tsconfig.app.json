@@ -38,5 +38,5 @@
       "react-dom": ["./node_modules/preact/compat/"]
     }
   },
-  "include": ["src", "types", "types/API.d.ts", "app"]
+  "include": ["src", "types", "types/API.d.ts", "frontend"]
 }

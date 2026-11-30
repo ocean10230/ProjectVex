@@ -1,22 +1,3 @@
-"""
-Support for streaming http requests.
-
-A couple of caveats -
-
-Firstly, you can't do streaming http in the main UI thread, because atomics.wait isn't allowed. This only
-works if you're running pyodide in a web worker.
-
-Secondly, this uses an extra web worker and SharedArrayBuffer to do the asynchronous fetch
-operation, so it requires that you have crossOriginIsolation enabled, by serving over https
-(or from localhost) with the two headers below set:
-
-    Cross-Origin-Opener-Policy: same-origin
-    Cross-Origin-Embedder-Policy: require-corp
-
-You can tell if cross origin isolation is successfully enabled by looking at the global crossOriginIsolated variable in
-javascript console. If it isn't, requests with stream set to True will fallback to XMLHttpRequest, i.e. getting the whole
-request into a buffer and then returning it. it shows a warning in the javascript console in this case.
-"""
 import asyncio
 import io
 import json
@@ -37,11 +18,8 @@ SUCCESS_EOF = -2
 ERROR_TIMEOUT = -3
 ERROR_EXCEPTION = -4
 
-
-def _obj_from_dict(dict_val: dict) -> any:
+def _from_dict(dict_val: dict) -> any:
     return to_js(dict_val, dict_converter=js.Object.fromEntries)
-
-
 class _ReadStream(io.RawIOBase):
     def __init__(self, int_buffer, byte_buffer, timeout, worker, connection_id):
         self.int_buffer = int_buffer
@@ -53,7 +31,7 @@ class _ReadStream(io.RawIOBase):
         self.timeout = int(1000 * timeout) if timeout > 0 else None
 
     def __del__(self):
-        self.worker.postMessage(_obj_from_dict({"close": self.connection_id}))
+        self.worker.postMessage(_from_dict({"close": self.connection_id}))
 
     def readable(self) -> bool:
         return True
@@ -70,7 +48,7 @@ class _ReadStream(io.RawIOBase):
         if self.read_len == 0:
             
             js.Atomics.store(self.int_buffer, 0, 0)
-            self.worker.postMessage(_obj_from_dict({"getMore": self.connection_id}))
+            self.worker.postMessage(_from_dict({"getMore": self.connection_id}))
             if js.Atomics.wait(self.int_buffer, 0, 0, self.timeout) == "timed-out":
                 from ._core import _StreamingTimeout
 
@@ -81,7 +59,6 @@ class _ReadStream(io.RawIOBase):
                 self.read_pos = 0
             elif data_len == ERROR_EXCEPTION:
                 from ._core import _StreamingError
-
                 raise _StreamingError
             else:
                 
@@ -99,7 +76,6 @@ class _ReadStream(io.RawIOBase):
         self.read_pos += ret_length
         return ret_length
 
-
 def run_sync_wrapper(func):
     try:
         from pyodide.ffi import run_sync
@@ -108,13 +84,8 @@ def run_sync_wrapper(func):
         from js import firefox_jspi_warning
         firefox_jspi_warning()
         raise
-
-
 class _StreamingFetcher:
     def __init__(self):
-        
-        
-
         self._worker = run_sync_wrapper(js.spawn_worker())
 
     def send(self, request, credentials: bool):
@@ -122,9 +93,10 @@ class _StreamingFetcher:
 
         headers = request.headers
         body = request.body
-        fetch_data = {"headers": headers, "body": to_js(body), "method": request.method,
-                      
-                      "credentials": "include" if credentials else "omit"}
+        fetch_data = {
+            "headers": headers, "body": to_js(body), "method": request.method,
+            "credentials": "include" if credentials else "omit"
+        }
         
         timeout = int(1000 * request.timeout) if request.timeout > 0 else None
         shared_buffer = js.SharedArrayBuffer.new(1048576)
@@ -136,7 +108,7 @@ class _StreamingFetcher:
         absolute_url = js.URL.new(request.url, js.location).href
       
         self._worker.postMessage(
-            _obj_from_dict(
+            _from_dict(
                 {
                     "buffer": shared_buffer,
                     "url": absolute_url,
@@ -144,8 +116,6 @@ class _StreamingFetcher:
                 }
             ),
         )
-
-        
         
         js.Atomics.wait(int_buffer, 0, 0, timeout)
         if int_buffer[0] == 0:
@@ -157,16 +127,11 @@ class _StreamingFetcher:
                 response=None,
             )
         if int_buffer[0] == SUCCESS_HEADER:
-            
-            
             string_len = int_buffer[1]
-            
             decoder = js.TextDecoder.new()
-            
-            
             json_str = decoder.decode(byte_buffer.slice(0, string_len))
-            
             response_obj = json.loads(json_str)
+
             return Response(
                 status_code=response_obj["status"],
                 headers=response_obj["headers"],
@@ -193,16 +158,13 @@ class _StreamingFetcher:
                 f"Exception thrown in fetch: {json_str}", request=request, response=None
             )
 
-
 if SharedArrayBuffer:
     _fetcher = _StreamingFetcher()
 else:
     print("SharedArrayBuffer not available, streaming requests will not work.")
     _fetcher = None
 
-
 def send_streaming_request(request: Request, credentials: bool):
-    
     if _fetcher is None:
         return False
     return _fetcher.send(request, credentials)

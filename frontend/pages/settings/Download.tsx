@@ -1,14 +1,6 @@
-import { AudioLines, Video } from "lucide-react"
-
 import Switch from "components/ui/Switch"
-import CustomDropdown from "components/ui/Dropdown"
 import PreferenceContext from "hooks/preferences/Youtube"
 import ThemeContext from "frontend/manager/themes/Display"
-
-const types = [
-    "rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 primary-element text-white",
-    "rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-bg2 to-bg2"
-]
 
 export function DownloadSetting() {
     const Settings = PreferenceContext()
@@ -29,38 +21,7 @@ export function DownloadSetting() {
 
             <div className="flex flex-col gap-3">
                 <div className="w-full justify-between flex items-center text-sm font-medium">
-                    <p>Default format</p>
-
-                    <div className="flex items-center p-0.5 rounded-lg bg-s2 w-30.5">
-                        <button
-                            type="button"
-                            onClick={() => Settings.SetDefaultFormat("video")}
-                            className={(Settings.DefaultFormat === "video" ? types[0] : types[1]) + " rounded-l-md cursor-pointer"}
-                        >
-                            <Video className="size-4" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => Settings.SetDefaultFormat("audio")}
-                            className={(Settings.DefaultFormat === "audio" ? types[0] : types[1]) + " rounded-r-md cursor-pointer"}
-                        >
-                            <AudioLines className="size-4" />
-                        </button>
-                    </div>
-                </div>
-
-                <div className="w-full justify-between flex items-center text-sm font-medium">
-                    <p>Default quality</p>
-
-                    <CustomDropdown
-                        options={["Best", "Lightest"]}
-                        value={Settings.DefaultQuality}
-                        onChange={(v) => Settings.SetDefaultQuality(v as DefaultQualityType)}
-                    />
-                </div>
-
-                <div className="w-full justify-between flex items-center text-sm font-medium">
-                    <p>File Name</p>
+                    <p>File name template</p>
                     <input
                         type="text"
                         value={Settings.FileNameTemplate}

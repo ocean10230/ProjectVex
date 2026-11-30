@@ -1,4 +1,4 @@
-import axios from "axios"
+import axios from "xior"
 import PreferenceContext from "hooks/preferences/Youtube"
 import { openApiKeyModal } from "functions/FetchVideoInfo"
 

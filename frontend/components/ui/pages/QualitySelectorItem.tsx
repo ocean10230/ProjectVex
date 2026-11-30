@@ -7,8 +7,9 @@ export function QualitySelectorItem({
     detail, 
     selected, 
     onSelect, 
-    isSkeleton = false 
-}: QualityItemProps & { isSkeleton?: boolean }) {
+    isSkeleton = false,
+    index = 0
+}: QualityItemProps & { isSkeleton?: boolean, index: number }) {
     if (isSkeleton) {
         return (
             <div className="flex items-center justify-between p-2 px-3.25 rounded-xl border border-s1 bg-s shrink-0">
@@ -24,10 +25,14 @@ export function QualitySelectorItem({
 
     return (
         <motion.div
-            initial={{ y: 10, opacity: 0, filter: "blur(5px)" }}
+            initial={{ y: 15, opacity: 0, filter: "blur(2px)" }}
             animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-            exit={{ y: 10, opacity: 0, filter: "blur(5px)" }}
-            transition={Transition}
+            exit={{ y: 15, opacity: 0, filter: "blur(5px)" }}
+            transition={{
+                duration: 0.35,
+                delay: 0.075 * index,
+                ease: Transition.Easing
+            }}
 
             onClick={onSelect}
             className={`flex items-center justify-between p-2 px-3.25 rounded-xl border shrink-0 cursor-pointer transition-colors duration-200 ${

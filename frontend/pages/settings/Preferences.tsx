@@ -38,19 +38,6 @@ export function Preference() {
 
                 <div className="w-full justify-between flex items-center text-sm font-medium">
                     <div className="flex flex-col leading-3.5">
-                        <p>Interaction</p>
-                        <p className="text-xs font-normal text-muted w-50">
-                            Automatically downloads without extra selection (pre-set format)
-                        </p>
-                    </div>
-                    <Switch
-                        Checked={Settings.AutoDownload}
-                        OnChecked={(v) => Settings.SetAutoDownload(v)}
-                    />
-                </div>
-
-                <div className="w-full justify-between flex items-center text-sm font-medium">
-                    <div className="flex flex-col leading-3.5">
                         <p>Confirmation</p>
                         <p className="text-xs font-normal text-muted w-50">
                             Ask to confirm the downloaded video & format to prevent unneccessary waste of resources

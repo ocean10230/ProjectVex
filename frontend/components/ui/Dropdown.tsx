@@ -31,17 +31,20 @@ export default function Dropdown({ options, value, onChange }: CustomDropdownPro
                 className="flex items-center justify-between gap-3 px-3 py-1 rounded-lg border border-muted/50 hover:border-primary/50 transition-colors bg-background text-foreground text-sm min-w-30 cursor-pointer outline-none"
             >
                 <span>{value}</span>
-                <ChevronDown className={`size-4 text-muted transition-transform duration-400 compact:hidden ${!isOpen ? "rotate-180" : ""}`} />
+                <ChevronDown className={`size-4 text-muted transition-transform duration-400 ease-[cubic-beizer(0,0,0,1)] ${!isOpen ? "rotate-180" : ""}`} />
             </button>
 
             <AnimatePresence mode="wait">
                 {isOpen && (
                     <motion.div
                         className="absolute left-0 right-0 top-full pt-1 z-50"
-                        initial={{ y: -5, opacity: 0 }}
+                        initial={{ y: -10, opacity: 0 }}
                         animate={{ y: 0,  opacity: 1 }}
-                        exit=   {{ y: -5, opacity: 0 }}
-                        transition={Transition}
+                        exit=   {{ y: -10, opacity: 0 }}
+                        transition={{
+                            ease: Transition.Easing,
+                            duration: 0.2
+                        }}
                     >
                         <div className="bg-s2 rounded-md border border-muted/20 overflow-hidden">
                             {options.map((option) => (

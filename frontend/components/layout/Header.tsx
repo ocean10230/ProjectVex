@@ -9,7 +9,6 @@ export default function Header() {
     const location = useLocation()
 
     const HistoryEnabled = PreferenceContext(state => state.SaveHistory)
-    
     const cannotNav = (/\/download/).test(location.pathname)
     const canNavBack = (/\/settings\/(.+)|\/history/).test(location.pathname)
 

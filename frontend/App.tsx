@@ -39,8 +39,9 @@ export function App() {
     >
       <ModalRenderer />
       
-      <AnimatePresence mode="wait">
-        <HashRouter>
+      <HashRouter>
+          <Header />
+          
           <Toaster 
             position="bottom-right"
             containerStyle={{
@@ -52,7 +53,7 @@ export function App() {
             }}
           />
 
-          <Header />
+          
 
           <Routes>
             {MappedRoutes.map((e) => <Route path={e.path} element={<PageWrapper key={e.path}><e.element/></PageWrapper>} />)}
@@ -65,7 +66,6 @@ export function App() {
             </Route>
           </Routes>
         </HashRouter>
-      </AnimatePresence>
       
       
     </div>

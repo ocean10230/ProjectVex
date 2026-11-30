@@ -4,21 +4,9 @@ from dataclasses import dataclass, field
 from typing import Optional, Dict
 from email.parser import Parser
 from pyodide.ffi import to_js, run_sync
-
 from . import _options
-
-
 from ._streaming import send_streaming_request
-
-
-
-"""
-There are some headers that trigger unintended CORS preflight requests.
-See also https://github.com/koenvo/pyodide-http/issues/22
-"""
 HEADERS_TO_IGNORE = ("user-agent",)
-
-
 class _RequestError(Exception):
     def __init__(self, message=None, *, request=None, response=None):
         self.request = request
@@ -26,15 +14,10 @@ class _RequestError(Exception):
         self.message = message
         super().__init__(self.message)
 
-
 class _StreamingError(_RequestError):
     pass
-
-
 class _StreamingTimeout(_StreamingError):
     pass
-
-
 @dataclass
 class Request:
     method: str
@@ -53,8 +36,6 @@ class Request:
     def set_json(self, body: dict):
         self.set_header("Content-Type", "application/json; charset=utf-8")
         self.set_body(json.dumps(body).encode("utf-8"))
-
-
 @dataclass
 class Response:
     status_code: int
@@ -71,16 +52,11 @@ def show_streaming_warning():
     if not _SHOWN_WARNING:
         _SHOWN_WARNING = True
         from js import console
-
-        console.warn(
-            "requests can't stream data in the main thread, using non-streaming fallback"
-        )
-
+        console.warn("requests can't stream data in the main thread, using non-streaming fallback")
 
 def orig_send(request: Request, stream: bool = False, withCredentials: bool | None = None) -> Response:
     if request.params:
         from js import URLSearchParams
-
         params = URLSearchParams.new()
         for k, v in request.params.items():
             params.append(k, v)
@@ -90,7 +66,6 @@ def orig_send(request: Request, stream: bool = False, withCredentials: bool | No
 
     try:
         from js import importScripts
-
         _IN_WORKER = True
     except ImportError:
         _IN_WORKER = False
@@ -103,7 +78,6 @@ def orig_send(request: Request, stream: bool = False, withCredentials: bool | No
             result = send_streaming_request(request, withCredentials)
             if not result:
                 stream = False
-                
             else:
                 newh = {}
                 for [key, val] in result.headers:
@@ -112,9 +86,7 @@ def orig_send(request: Request, stream: bool = False, withCredentials: bool | No
                 return result
 
     xhr = XMLHttpRequest.new()
-    
-    
-    
+
     if _IN_WORKER and request.timeout != 0:
         xhr.timeout = int(request.timeout * 1000)
 
@@ -167,15 +139,8 @@ def dlpro_proxy_send(request: Request, credentials: bool = False):
         "timeout": request.timeout,
         "credentials": credentials,
     }
-    
-    
-    
-    
-    
-    js_response = run_sync_wrapper(request_proxied_fetch(to_js(jsified_request, dict_converter=Object.fromEntries)))
 
-    
-    
+    js_response = run_sync_wrapper(request_proxied_fetch(to_js(jsified_request, dict_converter=Object.fromEntries)))
     headers = dict(Parser().parsestr(js_response["headers"]))
     
     return Response(
@@ -184,31 +149,22 @@ def dlpro_proxy_send(request: Request, credentials: bool = False):
         body=js_response["body"]
     )
 
-
-
 def send(request: Request, stream: bool = False):
     proxy = False
     credentials = False
     
     blocked_headers = ['sec-fetch-mode', 'accept-encoding', "origin", "referer", "user-agent", "cookie", "cookie2"]
-    
     credentials_headers = ["cookie", "cookie2"]
-    
     proxy_headers = ["origin"]
     
     new_headers = {}
     for header, value in request.headers.items():
-        
         if header.lower() in blocked_headers:
-            
-            
             if header.lower() in proxy_headers:
                 proxy = True
-            
             if header.lower() in credentials_headers:
                 credentials = True
         else:
-            
             new_headers[header] = value
     request.headers = new_headers
     
@@ -217,11 +173,6 @@ def send(request: Request, stream: bool = False):
             raise Exception("Attempted to stream through proxy, which isnt supported.")
         return dlpro_proxy_send(request, credentials)
     else:
-        
-        
-        
-        
-        
         res = orig_send(request, True, credentials)
         if res.status_code == 0:  
             return dlpro_proxy_send(request, credentials)

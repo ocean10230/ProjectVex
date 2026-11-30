@@ -2,7 +2,6 @@ import ssl
 
 try:
     from js import XMLHttpRequest
-
     _SHOULD_PATCH = True
 except ImportError:
     _SHOULD_PATCH = False
@@ -16,14 +15,12 @@ __version__ = "1.0.0"
 class Options:
     with_credentials: bool = False
 
-
 _options = Options()
 
 
 def set_with_credentials_option(value: bool):
     global _options
     _options.with_credentials = value
-
 
 class option_context(ContextDecorator):
     def __init__(self, with_credentials=False):
@@ -74,7 +71,6 @@ def should_patch():
     return _SHOULD_PATCH
 
 def patch_ssl():
-    
     ssl._create_default_https_context = ssl._create_unverified_context
 
 def patch_all():

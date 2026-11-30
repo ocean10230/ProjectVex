@@ -44,7 +44,7 @@ export default function ModalRenderer() {
                     transition={Transition}
                     className="z-50 pointer-events-none bg-bg/50 backdrop-blur-xs absolute top-0 left-0 w-full h-full flex items-center justify-center"
                 >
-                    <div className="bg-s1/80 pointer-events-auto backdrop-blur-md p-3 rounded-2xl border border-muted/10 w-64 min-h-40 max-h-68 flex flex-col">
+                    <div className="bg-s1 pointer-events-auto p-3 rounded-2xl border border-muted/10 w-64 min-h-40 max-h-68 flex flex-col">
                         <div className="flex items-center justify-between border-b border-muted/20 pb-2">
                             <p className="text-sm font-medium">{Context.Title}</p>
                             {Context.CloseButton && (

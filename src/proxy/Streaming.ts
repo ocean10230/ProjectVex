@@ -2,7 +2,6 @@
 
 const SUCCESS_HEADER = -1
 const SUCCESS_EOF = -2
-const ERROR_TIMEOUT = -3
 const ERROR_EXCEPTION = -4
 
 const encoder = new TextEncoder()
@@ -42,7 +41,6 @@ self.addEventListener("message", async (event: MessageEvent<WorkerMessage>): Pro
         let totalWritten = 0
 
         try {
-            // Pack byteBuffer as full as possible before waking Pyodide
             while (totalWritten < maxBytes) {
                 if (!conn.value || conn.curOffset >= conn.value.length) {
                     const readResponse = conn.nextRead
@@ -78,10 +76,8 @@ self.addEventListener("message", async (event: MessageEvent<WorkerMessage>): Pro
                 conn.curOffset += toCopy
                 totalWritten += toCopy
 
-                // If we already have substantial data (>= 256 KB) and would block on network, flush immediately
-                if (conn.curOffset >= conn.value.length && totalWritten >= 262144) {
+                if (conn.curOffset >= conn.value.length && totalWritten >= 262144)
                     break
-                }
             }
 
             if (conn.done && totalWritten === 0) {
@@ -121,19 +117,12 @@ self.addEventListener("message", async (event: MessageEvent<WorkerMessage>): Pro
         byteBuffer.set(headerBytes)
         Atomics.store(intBuffer, 1, headerBytes.length)
 
-        if (!response.body) {
-            throw new Error("Response body is null")
-        }
-
+        if (!response.body) throw new Error("Response body is null")
         const reader = response.body.getReader()
 
-        // Start reading the very first body chunk immediately while Pyodide parses headers
         connections[connectionID] = {
-            reader,
-            intBuffer,
-            byteBuffer,
-            value: undefined,
-            curOffset: 0,
+            reader, intBuffer, byteBuffer,
+            value: undefined, curOffset: 0,
             nextRead: reader.read(),
             done: false
         }

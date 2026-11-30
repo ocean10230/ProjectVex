@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks"
-import axios from "axios"
+import axios, { AxiosError } from "xior"
 
 import { General, APIConfig } from "src/Config"
 
@@ -165,7 +165,7 @@ export default function FetchVideoInfo() {
             } catch (error) {
                 if (!active) return
 
-                if (axios.isAxiosError(error) && (error.response?.status === 400 || error.response?.status === 403)) {
+                if (error instanceof AxiosError && (error.response?.status === 400 || error.response?.status === 403)) {
                     const apiReason = (error.response.data as YouTubeListResponse<unknown>)?.error?.message
                         || "Invalid or restricted YouTube API key."
                     setStatus("error", apiReason)

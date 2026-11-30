@@ -27,7 +27,6 @@ const extensionStorage: StateStorage = {
 
 const defaultValues = {
     YoutubeApiKey: "",
-    AutoDownload: false,
     Confirmation: false,
     CloseOnCompletion: false,
     StaticPlaceholders: false,
@@ -42,7 +41,6 @@ export const PreferenceContext = create<SettingsState>()(
         (set) => ({
             ...defaultValues,
             SetYoutubeApiKey: (YoutubeApiKey) => set({ YoutubeApiKey }),
-            SetAutoDownload: (AutoDownload) => set({ AutoDownload }),
             SetConfirmation: (Confirmation) => set({ Confirmation }),
             SetCloseOnCompletion: (CloseOnCompletion) => set({ CloseOnCompletion }),
             SetStaticPlaceholders: (StaticPlaceholders) => set({ StaticPlaceholders }),

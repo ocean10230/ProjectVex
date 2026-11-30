@@ -25,18 +25,19 @@ export function VideoDownloading() {
     const logEndRef = useRef<HTMLDivElement>(null)
     const { selected_media, video, Qualities, selection_id } = VideoData()
 
+    const { SaveHistory, CloseOnCompletion } = PreferenceContext()
     const logs = DebugContext()
-    const { SaveHistory } = PreferenceContext()
+    
     const history = UseHistory()
 
-    useEffect(() => {
-        window.postMessage({ type: Messages.DownloadVideo, format: selected_media }, "*")
-    }, [])
-
+    useEffect(() => window.postMessage({ type: Messages.DownloadVideo, format: selected_media }, "*"), [])
     useEffect(() => logEndRef.current?.scrollIntoView({ behavior: "smooth" }) , [logs.logs.length])
 
     useEffect(() => {
-        if (logs.Status !== 2 || !video || !SaveHistory) return
+        if (logs.Status !== 2 || !video) return
+
+        if (CloseOnCompletion) handleReturnClick()
+        if (!SaveHistory) return
 
         const videoData = Qualities.find(q => q.id === selection_id)
         const thumbs = video.snippet.thumbnails
