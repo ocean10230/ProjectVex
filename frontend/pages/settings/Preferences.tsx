@@ -32,7 +32,6 @@ export function Preference() {
                         value={Settings.YoutubeApiKey}
                         onInput={(e) => Settings.SetYoutubeApiKey((e.target as HTMLInputElement).value)}
                         placeholder="Youtube API V3 Key"
-                        className="p-1 px-2 bg-s2 border outline-none border-muted/50 focus-within:border-primary rounded-lg text-sm font-normal disabled:opacity-40"
                     />
                 </div>
 

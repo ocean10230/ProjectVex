@@ -73,4 +73,8 @@ body {
     header button svg {
         @apply shrink-0
     }
+
+    input {
+        @apply transition-colors duration-100 w-full p-1.5 px-2 bg-s2 light:bg-s1 not-placeholder-shown:border-secondary border outline-none border-muted/50 focus:border-primary rounded-lg text-xs text-text disabled:opacity-50
+    }
 }

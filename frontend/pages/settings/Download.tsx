@@ -27,7 +27,6 @@ export function DownloadSetting() {
                         value={Settings.FileNameTemplate}
                         onInput={(e) => Settings.SetFileNameTemplate((e.target as HTMLInputElement).value)}
                         placeholder="{title}/{creator}/{id}"
-                        className="p-1 px-2 bg-s2 border outline-none border-muted/50 focus-within:border-primary rounded-lg text-sm font-normal"
                     />
                 </div>
 

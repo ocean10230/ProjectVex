@@ -30,8 +30,6 @@ const defaultValues = {
     Confirmation: false,
     CloseOnCompletion: false,
     StaticPlaceholders: false,
-    DefaultFormat: "video" as DefaultFormatType,
-    DefaultQuality: "Best" as DefaultQualityType,
     FileNameTemplate: "{title}",
     SaveHistory: true,
 };
@@ -44,8 +42,6 @@ export const PreferenceContext = create<SettingsState>()(
             SetConfirmation: (Confirmation) => set({ Confirmation }),
             SetCloseOnCompletion: (CloseOnCompletion) => set({ CloseOnCompletion }),
             SetStaticPlaceholders: (StaticPlaceholders) => set({ StaticPlaceholders }),
-            SetDefaultFormat: (DefaultFormat) => set({ DefaultFormat }),
-            SetDefaultQuality: (DefaultQuality) => set({ DefaultQuality }),
             SetFileNameTemplate: (FileNameTemplate) => set({ FileNameTemplate }),
             SetSaveHistory: (SaveHistory) => set({ SaveHistory }),
             ResetSettings: () => set(defaultValues),

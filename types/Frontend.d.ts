@@ -20,9 +20,6 @@ declare interface SettingsState {
     Confirmation: boolean
     CloseOnCompletion: boolean
     StaticPlaceholders: boolean
-
-    DefaultFormat: DefaultFormatType
-    DefaultQuality: DefaultQualityType
     FileNameTemplate: string
     SaveHistory: boolean
 
@@ -30,8 +27,6 @@ declare interface SettingsState {
     SetConfirmation: (Confirmation: boolean) => void
     SetCloseOnCompletion: (CloseOnCompletion: boolean) => void
     SetStaticPlaceholders: (StaticPlaceholders: boolean) => void
-    SetDefaultFormat: (DefaultFormat: DefaultFormatType) => void
-    SetDefaultQuality: (DefaultQuality: DefaultQualityType) => void
     SetFileNameTemplate: (FileNameTemplate: string) => void
     SetSaveHistory: (SaveHistory: boolean) => void
     ResetSettings: () => void

@@ -5,6 +5,17 @@ import path from 'path'
 
 export default defineConfig({
   plugins: [ preact(), tailwindcss() ],
+
+  server: {
+    proxy: {
+      '/api': {
+        target: 'https://www.youtube.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+    },
+  },
+
   build: {
     minify: true,
 

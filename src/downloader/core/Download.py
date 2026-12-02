@@ -10,7 +10,7 @@ from pyodide.ffi import run_sync, to_js
 from yt_dlp.utils import _utils
 from yt_dlp.postprocessor import ffmpeg
 from yt_dlp import downloader
-from js import FFMpegBridge, Object, Sandbox, AddResolution, AddAudio, set_audio
+from js import FFMpegBridge, Object, Sandbox, AddResolution, AddAudio, SetIsAudio
 
 def RunSync(func):
     try:
@@ -125,7 +125,7 @@ with YoutubeDL(ydl_opts) as ydl:
         info.pop(stale_key, None)
 
     if is_audio:
-        set_audio(True)
+        SetIsAudio(True)
         ydl.params["keepvideo"] = True
     
     ydl.params["format"] = fmt
