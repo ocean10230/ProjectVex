@@ -1,15 +1,15 @@
 import { Video, AudioLines, Download, XCircle, Loader2 } from 'lucide-react'
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
-import { FormatBytes } from 'functions/Format'
 import { useNavigate } from 'react-router-dom'
+import { FormatBytes } from 'functions/Format'
 
 import QualitySelectorItem from 'components/ui/pages/QualitySelectorItem'
 import Channel from 'components/layout/youtube/Channel'
 import VideoPreviewCard from 'components/layout/youtube/VideoPreviewCard'
 
-import { VideoCoordinator } from 'frontend/manager/utilities/VideoData'
-import { PreferenceContext } from 'hooks/preferences/Youtube'
+import { VideoData } from 'hooks/utilities/VideoData'
+import Preferences, { PreferenceContext } from 'hooks/preferences/Youtube'
 import FetchVideoInfo from 'functions/FetchVideoInfo'
 import { ModalContext } from 'frontend/manager/utilities/Modal'
 
@@ -80,7 +80,7 @@ const HandleDownload = (
 function FileTypeTabs({ type, onChange }: FileTypeTabsProps) {
     return (
         <div className="flex items-center p-0.5 rounded-lg bg-linear-135 from-s1 to-s2 focus-within:from-primary transition-colors duration-250 focus-within:to-secondary shrink-0 w-full">
-            <button
+            <button 
                 className={(type === "video" ? types[0] : types[1]) + " rounded-l-md transition-colors duration-200 cursor-pointer"}
                 onClick={() => onChange('video')}
             >
@@ -88,7 +88,7 @@ function FileTypeTabs({ type, onChange }: FileTypeTabsProps) {
                 <span className="truncate">Video</span>
             </button>
 
-            <button
+            <button 
                 className={(type === "audio" ? types[0] : types[1]) + " rounded-r-md transition-colors duration-200 cursor-pointer"}
                 onClick={() => onChange('audio')}
             >
@@ -100,8 +100,10 @@ function FileTypeTabs({ type, onChange }: FileTypeTabsProps) {
 }
 
 export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t: FileType) => void }) {
-    const qualities = VideoCoordinator((state) => state.Qualities)
-
+    const qualities = VideoData((state) => state.Qualities)
+    const defaultQuality = Preferences((state) => state.DefaultQuality)
+    const data = VideoData()
+    
     const [selectedVideoId, setSelectedVideoId] = useState<string>("")
     const [selectedAudioId, setSelectedAudioId] = useState<string>("")
 
@@ -115,12 +117,14 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
 
     useEffect(() => {
         if (videoQualities.length > 0 && !videoQualities.some(q => q.id === selectedVideoId)) {
-            setSelectedVideoId(videoQualities[0].id)
+            const pick = defaultQuality === "Lightest" ? videoQualities[videoQualities.length - 1] : videoQualities[0]
+            setSelectedVideoId(pick.id)
         }
         if (audioQualities.length > 0 && !audioQualities.some(q => q.id === selectedAudioId)) {
-            setSelectedAudioId(audioQualities[0].id)
+            const pick = defaultQuality === "Lightest" ? audioQualities[audioQualities.length - 1] : audioQualities[0]
+            setSelectedAudioId(pick.id)
         }
-    }, [qualities])
+    }, [qualities, defaultQuality])
 
     const currentQualities = type === "video" ? videoQualities : audioQualities
     const currentSelection = type === "video" ? selectedVideoId : selectedAudioId
@@ -133,12 +137,8 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
             ? `${currentSelection}+ba[acodec^=mp4a]/${currentSelection}+ba[ext=m4a]/${currentSelection}+ba/${currentSelection}`
             : `worstvideo[ext=mp4]+${currentSelection}`
 
-        VideoCoordinator.setState({
-            SelectedFormat: {
-                FormatString: format,
-                ID: Number(currentSelection) as KnownItag,
-            },
-        })
+        data.setDownloadedQualityID(format)
+        data.setSelectionId(currentSelection)
     }, [type, currentSelection])
 
     const navigate = useNavigate()
@@ -180,8 +180,8 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
                     </AnimatePresence>
                 </div>
 
-                <button
-                    onClick={() => HandleDownload(currentQualities, currentSelection, navigate)}
+                <button 
+                    onClick={() => HandleDownload(currentQualities, currentSelection, navigate)} 
                     disabled={!currentSelection}
                     className="w-full mt-3 accent shrink-0"
                 >
@@ -194,41 +194,40 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
 }
 
 export function RightPanel() {
-    const VideoMetadata = VideoCoordinator((state) => state.YoutubeData?.contents.twoColumnWatchNextResults.results.results)
+    const { video, channel } = VideoData()
 
     return (
         <div className="flex flex-col justify-between flex-1 min-w-0 overflow-hidden h-full">
             <div className="px-2 pt-2 flex flex-col gap-2 min-h-0 overflow-y-auto pr-1 w-full flex-1">
-                <VideoPreviewCard />
-                <Channel />
+                <VideoPreviewCard video={video} />
+                <Channel channel={channel} />
             </div>
         </div>
     )
 }
 
 export function Main() {
-    const StaticPlaceholders = PreferenceContext((state) => state.StaticPlaceholders)
-    const youtubeData = VideoCoordinator((state) => state.YoutubeData)
-    const videoInfoStatus = VideoCoordinator((state) => state.VideoInfoStatus)
-    const [type, setType] = useState<FileType>("video")
+    const { DefaultFormat, StaticPlaceholders } = Preferences()
+    const { url, channel, videoInfoStatus, videoInfoError } = VideoData()
+    const [type, setType] = useState<FileType>(DefaultFormat)
 
-    useEffect(() => {
-        if (!youtubeData) {
-            FetchVideoInfo()
-        }
-    }, [youtubeData])
+    if (!channel)
+        FetchVideoInfo()
+
+    
+    useEffect(() => setType(DefaultFormat), [DefaultFormat])
 
     useEffect(() => {
         if (import.meta.env.MODE === "development") {
-            VideoCoordinator.setState((prev) => ({
+            VideoData.setState((prev) => ({
                 ...prev,
-                PyodideLoaded: true,
+                pyodide_loaded: true,
                 Qualities: prev.Qualities.length > 0 ? prev.Qualities : MOCK_QUALITIES,
             }))
         }
     }, [])
 
-    const isLoading = !youtubeData
+    const isLoading = !url || videoInfoStatus === "idle" || videoInfoStatus === "loading"
 
     if (isLoading && !StaticPlaceholders) {
         return (
@@ -243,14 +242,12 @@ export function Main() {
         )
     }
 
-    if (videoInfoStatus === "error") {
-        return (
-            <div className="flex items-center justify-center flex-col gap-1 w-full h-full">
-                <p className="flex items-center gap-2 text-red-500 text-2xl font-semibold"><XCircle /> Video fetch error</p>
-                <p className="w-1/2 text-center text-text/85">Could not load information for this video.</p>
-            </div>
-        )
-    }
+    if (videoInfoStatus === "error") 
+        return <div className="flex items-center justify-center flex-col gap-1 w-full h-full">
+            <p className="flex items-center gap-2 text-red-500 text-2xl font-semibold"><XCircle /> Video fetch error</p>
+            <p className="w-1/2 text-center text-text/85">{videoInfoError || "Could not load information for this video."}</p>
+        </div>
+    
 
     return (
         <div className="flex flex-1 overflow-hidden w-full h-screen">

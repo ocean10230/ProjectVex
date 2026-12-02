@@ -45,7 +45,7 @@ export function ApiKeyPromptBody({ errorMessage }: { errorMessage?: string }) {
     return (
         <form id="vex-api-key-form" onSubmit={handleSave} className="flex flex-col gap-2 py-1">
             <p className="text-xs text-muted leading-3.5">
-                Enter your YouTube Data API v3 key to enjoy the best experience
+                Enter your YouTube Data API v3 key to load video metadata.
             </p>
 
             {activeError && (
@@ -54,11 +54,12 @@ export function ApiKeyPromptBody({ errorMessage }: { errorMessage?: string }) {
 
             <input
                 type="password"
-                autoFocus
+                
                 disabled={validating}
                 value={keyInput}
                 onInput={(e) => setKeyInput((e.target as HTMLInputElement).value)}
-                placeholder="Youtube API Key: AIzaSy..."
+                placeholder="AIzaSy..."
+                className="w-full p-1.5 px-2 bg-s2 border outline-none border-muted/50 focus:border-primary rounded-lg text-xs text-foreground disabled:opacity-50"
             />
         </form>
     )

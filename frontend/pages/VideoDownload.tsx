@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 
 import { FormatBytes } from 'functions/Format'
 
+import { VideoData } from 'hooks/utilities/VideoData'
 import { DebugContext } from 'hooks/utilities/Debugs'
 import { UseHistory } from 'hooks/downloads/DownloadHistory'
 
@@ -12,7 +13,6 @@ import { Messages } from 'src/Config'
 import { AnimatePresence, motion } from 'framer-motion'
 import PreferenceContext from 'hooks/preferences/Youtube'
 import Transition from 'frontend/motion/Transitions'
-import { VideoCoordinator } from 'frontend/manager/utilities/VideoData'
 
 const handleReturnClick = () => {
     const { Status } = DebugContext.getState()
@@ -23,7 +23,7 @@ const handleReturnClick = () => {
 
 export function VideoDownloading() {
     const logEndRef = useRef<HTMLDivElement>(null)
-    const { selected_media, video, Qualities, selection_id } = VideoCoordinator()
+    const { selected_media, video, Qualities, selection_id } = VideoData()
 
     const { SaveHistory, CloseOnCompletion } = PreferenceContext()
     const logs = DebugContext()
@@ -71,7 +71,7 @@ export function VideoDownloading() {
 
             <div className="w-1/2 h-full flex flex-col justify-between p-2 border-r border-border">
                 <div className="flex flex-col gap-2">
-                    <VideoPreviewCard />
+                    <VideoPreviewCard video={video} />
 
                     {/* current action */}
                     <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-bg2 border border-border text-xs">

@@ -1,148 +1,13 @@
 import { useEffect, useState } from "preact/hooks"
-import axios from "xior"
-import PreferenceContext from "hooks/preferences/Youtube"
-import { VideoCoordinator } from "frontend/manager/utilities/VideoData"
+import axios, { AxiosError } from "xior"
 
-const MockedData = {
-    "contents": {
-        "twoColumnWatchNextResults": {
-            "results": {
-                "results": {
-                    "contents": [
-                        {
-                            "videoPrimaryInfoRenderer": {
-                                "title": {
-                                    "runs": [
-                                        {
-                                            "text": "If You Can't Afford GTA 6 Play This."
-                                        }
-                                    ]
-                                },
-                                "viewCount": {
-                                    "videoViewCountRenderer": {
-                                        "viewCount": {
-                                            "simpleText": "17,208 views"
-                                        },
-                                        "shortViewCount": {
-                                            "simpleText": "17K views"
-                                        },
-                                        "originalViewCount": "17208"
-                                    }
-                                },
-                                "trackingParams": "CK8DEMyrARgAIhMIz_7ppdezmAMVMQGDAx2r-R8M",
-                                "superTitleLink": {
-                                    "runs": [
-                                        {
-                                            "text": "#gta6"
-                                        },
-                                        {
-                                            "text": " "
-                                        },
-                                        {
-                                            "text": "#roblox"
-                                        }
-                                    ]
-                                },
-                                "dateText": {
-                                    "simpleText": "Nov 29, 2026"
-                                },
-                                "relativeDateText": {
-                                    "accessibility": {
-                                        "accessibilityData": {
-                                            "label": "3 days ago"
-                                        }
-                                    },
-                                    "simpleText": "3d ago"
-                                }
-                            }
-                        },
-                        {
-                            "videoSecondaryInfoRenderer": {
-                                "owner": {
-                                    "videoOwnerRenderer": {
-                                        "thumbnail": {
-                                            "thumbnails": [
-                                                {
-                                                    "url": "https://yt3.ggpht.com/7V_8HJu9CazU2DSAPjTmo3FgqzmyYNR17_PBHRB16z00WDKiiqlKqz2uS4rbj1qhEO_Uyda-=s48-c-k-c0x00ffffff-no-rj",
-                                                    "width": 48,
-                                                    "height": 48
-                                                },
-                                                {
-                                                    "url": "https://yt3.ggpht.com/7V_8HJu9CazU2DSAPjTmo3FgqzmyYNR17_PBHRB16z00WDKiiqlKqz2uS4rbj1qhEO_Uyda-=s88-c-k-c0x00ffffff-no-rj",
-                                                    "width": 88,
-                                                    "height": 88
-                                                },
-                                                {
-                                                    "url": "https://yt3.ggpht.com/7V_8HJu9CazU2DSAPjTmo3FgqzmyYNR17_PBHRB16z00WDKiiqlKqz2uS4rbj1qhEO_Uyda-=s176-c-k-c0x00ffffff-no-rj",
-                                                    "width": 176,
-                                                    "height": 176
-                                                }
-                                            ]
-                                        },
-                                        "title": {
-                                            "runs": [
-                                                {
-                                                    "text": "Bot911yett",
-                                                    "navigationEndpoint": {
-                                                        "clickTrackingParams": "CK4DEOE5IhMIz_7ppdezmAMVMQGDAx2r-R8MygEE0Cmi6Q==",
-                                                        "commandMetadata": {
-                                                            "webCommandMetadata": {
-                                                                "url": "/@Bot911yett",
-                                                                "webPageType": "WEB_PAGE_TYPE_CHANNEL",
-                                                                "rootVe": 3611,
-                                                                "apiUrl": "/youtubei/v1/browse"
-                                                            }
-                                                        },
-                                                        "browseEndpoint": {
-                                                            "browseId": "UCPYvH-SGy26Wa5TKGD7TUVQ",
-                                                            "canonicalBaseUrl": "/@Bot911yett"
-                                                        }
-                                                    }
-                                                }
-                                            ]
-                                        },
-                                        "subscriptionButton": {
-                                            "type": "FREE"
-                                        },
-                                        "navigationEndpoint": {
-                                            "clickTrackingParams": "CK4DEOE5IhMIz_7ppdezmAMVMQGDAx2r-R8MygEE0Cmi6Q==",
-                                            "commandMetadata": {
-                                                "webCommandMetadata": {
-                                                    "url": "/@Bot911yett",
-                                                    "webPageType": "WEB_PAGE_TYPE_CHANNEL",
-                                                    "rootVe": 3611,
-                                                    "apiUrl": "/youtubei/v1/browse"
-                                                }
-                                            },
-                                            "browseEndpoint": {
-                                                "browseId": "UCPYvH-SGy26Wa5TKGD7TUVQ",
-                                                "canonicalBaseUrl": "/@Bot911yett"
-                                            }
-                                        },
-                                        "subscriberCountText": {
-                                            "accessibility": {
-                                                "accessibilityData": {
-                                                    "label": "4.81 thousand subscribers"
-                                                }
-                                            },
-                                            "simpleText": "4.81K subscribers"
-                                        },
-                                        "trackingParams": "CK4DEOE5IhMIz_7ppdezmAMVMQGDAx2r-R8M"
-                                    }
-                                },
-                                "defaultExpanded": false,
-                                "descriptionCollapsedLines": 3,
-                                "attributedDescription": {
-                                    "content": "Gta 6 looks so bad\n#roblox #gta6 \n\nBecome a Member:    /@bot911yett  \nDiscord Server -   / discord  "
-                                }
-                            }
-                        }
-                    ]
-                }
-            }
-        }
-    }
-}
+import { General, APIConfig } from "src/Config"
+
+import { ApiKeyPromptBody } from "components/ui/pages/APIKeyPrompt"
+
+import { VideoData } from "hooks/utilities/VideoData"
+import { ModalContext } from "hooks/utilities/Modal"
+import PreferenceContext from "hooks/preferences/Youtube"
 
 interface YouTubeListResponse<T> {
     items?: T[]
@@ -184,10 +49,36 @@ async function fetchFirstItem<T>(url: string, signal: AbortSignal, emptyMessage:
     return item
 }
 
+export function openApiKeyModal(errorMessage?: string) {
+    const modal = ModalContext.getState()
+    modal.SetContent({
+        Title: "YouTube API Key",
+        Content: <ApiKeyPromptBody errorMessage={errorMessage} />,
+        Actions: [
+            <button
+                key="save-api-key"
+                type="submit"
+                form="vex-api-key-form"
+                className="accent text-xs"
+            >
+                Save
+            </button>,
+        ],
+    })
+    modal.SetDisplay(true, false)
+}
+
 export default function FetchVideoInfo() {
+    const apiKey = PreferenceContext(state => state.YoutubeApiKey)
+    const [hydrated, setHydrated] = useState(() => PreferenceContext.persist.hasHydrated())
 
+    const url = VideoData(state => state.url)
+    const setVideoData = VideoData(state => state.setVideoData)
+    const clearVideoData = VideoData(state => state.clearVideoData)
+    const setChannel = VideoData(state => state.setChannel)
+    const clearChannel = VideoData(state => state.clearChannel)
+    const setStatus = VideoData(state => state.setVideoInfoStatus)
 
-    /*    
     useEffect(() => {
         if (PreferenceContext.persist.hasHydrated()) {
             setHydrated(true)
@@ -199,6 +90,7 @@ export default function FetchVideoInfo() {
         PreferenceContext.persist.rehydrate()
         return unsub
     }, [])
+
     useEffect(() => {
         if (!hydrated) return
 
@@ -223,6 +115,7 @@ export default function FetchVideoInfo() {
         const trimmedKey = apiKey.trim()
         if (!trimmedKey) {
             setStatus("error", "Missing YouTube Data API v3 key.")
+            openApiKeyModal()
             return
         }
 
@@ -298,72 +191,5 @@ export default function FetchVideoInfo() {
             window.clearTimeout(timeout)
             controller.abort()
         }
-    }, [url, apiKey, hydrated, clearChannel, clearVideoData, setChannel, setStatus, setVideoData])*/
-
-    function extractJsonVariable<T = any>(html: string, varName: string): T | null {
-        const marker = `var ${varName} =`
-        const altMarker = `window["${varName}"] =`
-        let idx = html.indexOf(marker)
-        if (idx === -1) idx = html.indexOf(altMarker)
-        if (idx === -1) return null
-
-        const start = html.indexOf("{", idx)
-        if (start === -1) return null
-
-        let depth = 0
-        let inString = false
-        let escape = false
-
-        for (let i = start; i < html.length; i++) {
-            const ch = html[i]
-
-            if (inString) {
-                if (escape) {
-                    escape = false
-                } else if (ch === "\\") {
-                    escape = true
-                } else if (ch === '"') {
-                    inString = false
-                }
-                continue
-            }
-
-            if (ch === '"') {
-                inString = true
-            } else if (ch === "{") {
-                depth++
-            } else if (ch === "}") {
-                depth--
-                if (depth === 0) {
-                    try {
-                        return JSON.parse(html.slice(start, i + 1)) as T
-                    } catch {
-                        return null
-                    }
-                }
-            }
-        }
-
-        return null
-    }
-
-    async function scrapeYoutubeWatchPage(videoId: string) {
-        const isDev = import.meta.env.MODE === "development"
-        if (isDev)
-            return MockedData
-
-        const res = await axios.get(`https://www.youtube.com/watch?v=${videoId}&hl=en`)
-        const html = res.data
-
-        const initialData = extractJsonVariable(html, "ytInitialData")
-
-        return initialData
-    }
-
-    scrapeYoutubeWatchPage("2c12kPi-v10").then((data) => {
-        VideoCoordinator.setState({
-            YoutubeData: data,
-            Thumbnails: `https://i.ytimg.com/vi/2c12kPi-v10/hqdefault.jpg`
-        })
-    })
+    }, [url, apiKey, hydrated, clearChannel, clearVideoData, setChannel, setStatus, setVideoData])
 }

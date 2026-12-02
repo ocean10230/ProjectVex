@@ -1,12 +1,16 @@
 import { render } from 'preact'
 import { X } from 'lucide-react'
+
+import { VideoData } from 'hooks/utilities/VideoData'
 import { DebugContext } from 'hooks/utilities/Debugs'
 import ThemeContext from 'hooks/themes/Display'
+
 import { App } from 'frontend/App'
 import Notify from 'components/Notify'
+
 import { General, Messages } from 'src/Config'
-import { VideoCoordinator } from 'frontend/manager/utilities/VideoData'
 import 'frontend/style.css'
+
 
 render(<App />, document.getElementById('app')!)
 let respond: MessagePort | undefined
@@ -113,10 +117,11 @@ window.addEventListener('message', event => {
             const message = e.data
             if (General.ShowLogs.Messages) console.log("Background->Frontend")
             
-            const updated = [...VideoCoordinator.getState().Qualities]
+            const updated = [...VideoData.getState().Qualities]
 
             switch (message.type) {
                 case Messages.VideoURL:
+                    VideoData.getState().setURL(message.dlurl)
                     if (General.ShowLogs.Frontend) console.info("[Frontend] received video URL")
                     break
 
@@ -135,7 +140,7 @@ window.addEventListener('message', event => {
                     const text = message.text as string
                     const lower = text.toLowerCase()
                     const state = DebugContext.getState()
-                    const isAudio = VideoCoordinator.getState().SelectedFormat.FormatString.startsWith("worstvideo")
+                    const isAudio = VideoData.getState().selected_media
 
                     if (text.includes("Error") && text.includes("pyodide")) {
                         progressController.stop()
@@ -200,7 +205,7 @@ window.addEventListener('message', event => {
                         id: message.id,
                         extension: "mp4"
                     })
-                    VideoCoordinator.setState(prev => ({ ...prev, Qualities: updated }))
+                    VideoData.setState(prev => ({ ...prev, Qualities: updated }))
                     break
 
                 case Messages.PushAudioQuality:
@@ -211,11 +216,11 @@ window.addEventListener('message', event => {
                         id: message.id,
                         extension: message.extension
                     })
-                    VideoCoordinator.setState(prev => ({ ...prev, Qualities: updated }))
+                    VideoData.setState(prev => ({ ...prev, Qualities: updated }))
                     break
 
                 case Messages.RuntimeInitialization:
-                    VideoCoordinator.setState(prev => ({ ...prev, PyodideLoaded: true }))
+                    VideoData.setState(prev => ({ ...prev, pyodide_loaded: true }))
                     break
             }
         })
