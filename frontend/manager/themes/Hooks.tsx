@@ -1,15 +1,11 @@
 import { useEffect } from "preact/hooks"
-import ThemeContext from "hooks/themes/Display"
-
 import { Messages } from "src/Config"
+import ThemeContext from "hooks/themes/Display"
 
 export default function ThemeHandlers() {
     const Theme = ThemeContext()
 
-    useEffect(() => {
-        window.postMessage({ type: Messages.IframePosition, Position: Theme.Position })
-    }, [Theme.Position])
-
+    useEffect(() => { window.postMessage({ type: Messages.IframePosition, Position: Theme.Position })}, [Theme.Position])
     useEffect(() => document.body.setAttribute("color", Theme.Color), [Theme.Color])
     useEffect(() => document.body.setAttribute("theme", Theme.Theme), [Theme.Theme])
     useEffect(() => {

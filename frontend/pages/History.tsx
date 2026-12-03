@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react'
 import { Clock, Trash2 } from 'lucide-react'
-import { UseHistory } from 'hooks/downloads/DownloadHistory'
+import { UseHistory } from 'frontend/manager/downloads/History'
 import Dropdown from 'components/ui/Dropdown'
-import { TimeAgo } from 'frontend/functions/Format'
+import { TimeAgo } from 'functions/Format'
 
 export function DownloadHistory() {
     const [sortOrder, setSortOrder] = useState("Newest")

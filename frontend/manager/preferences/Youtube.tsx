@@ -1,29 +1,29 @@
-import { create } from "zustand";
-import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
+import { create } from "zustand"
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware"
 
 const extensionStorage: StateStorage = {
     getItem: async (name) => {
         if (typeof chrome !== "undefined" && chrome.storage?.local) {
-            const res = await chrome.storage.local.get(name);
-            return (res[name] as string) ?? null;
+            const res = await chrome.storage.local.get(name)
+            return (res[name] as string) ?? null
         }
-        return localStorage.getItem(name);
+        return localStorage.getItem(name)
     },
     setItem: async (name, value) => {
         if (typeof chrome !== "undefined" && chrome.storage?.local) {
-            await chrome.storage.local.set({ [name]: value });
-            return;
+            await chrome.storage.local.set({ [name]: value })
+            return
         }
-        localStorage.setItem(name, value);
+        localStorage.setItem(name, value)
     },
     removeItem: async (name) => {
         if (typeof chrome !== "undefined" && chrome.storage?.local) {
-            await chrome.storage.local.remove(name);
-            return;
+            await chrome.storage.local.remove(name)
+            return
         }
-        localStorage.removeItem(name);
+        localStorage.removeItem(name)
     },
-};
+}
 
 const defaultValues = {
     YoutubeApiKey: "",
@@ -34,7 +34,7 @@ const defaultValues = {
     DefaultQuality: "Best" as DefaultQualityType,
     FileNameTemplate: "{title}",
     SaveHistory: true,
-};
+}
 
 export const PreferenceContext = create<SettingsState>()(
     persist(
@@ -55,6 +55,6 @@ export const PreferenceContext = create<SettingsState>()(
             storage: createJSONStorage(() => extensionStorage),
         }
     )
-);
+)
 
-export default PreferenceContext;
+export default PreferenceContext

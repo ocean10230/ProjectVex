@@ -1,7 +1,7 @@
 import { Settings, Download, ChevronLeft } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import Logo from 'components/layout/Logo'
 
+import Logo from 'components/layout/Logo'
 import PreferenceContext from 'hooks/preferences/Youtube'
 
 export default function Header() {

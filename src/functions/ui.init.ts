@@ -89,8 +89,7 @@ const start = async () => {
         const iframe_port = iframe_channel.port1
 
         iframe.contentWindow?.postMessage("content_init", "*", [iframe_channel.port2, proxy.port2])
-        proxy.port1.onmessage = (e) =>
-            Fetch(e.data.request).then((result) => iframe_port.postMessage({ type: Messages.ProxyResult, response: result }, [result.body]))
+        proxy.port1.onmessage = (e) => Fetch(e.data.request).then(result => iframe_port.postMessage({ type: Messages.ProxyResult, response: result }, [result.body]))
 
         iframe_port.onmessage = (e) => {
             const message = e.data
@@ -127,10 +126,12 @@ const start = async () => {
                 }
                 case Messages.ClosePopup:
                     container.style.opacity = "0"
+
                     setTimeout(() => {
                         iframe.remove()
                         container.remove()
                     }, 750)
+
                     break
             }
         }

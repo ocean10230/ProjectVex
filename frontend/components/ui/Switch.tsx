@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react'
 
 const Switch = ({
   Checked, OnChecked
 }: { Checked?: boolean, OnChecked?: (Checked: boolean) => void }) => {
-    const [isChecked, setIsChecked] = useState(Checked || false);
+    const [isChecked, setIsChecked] = useState(Checked || false)
     
     useEffect(() => { OnChecked?.(isChecked) }, [isChecked])
 

@@ -68,7 +68,7 @@ export function openApiKeyModal(errorMessage?: string) {
     modal.SetDisplay(true, false)
 }
 
-export default function FetchVideoInfo() {
+export default function FetchVideo() {
     const apiKey = PreferenceContext(state => state.YoutubeApiKey)
     const [hydrated, setHydrated] = useState(() => PreferenceContext.persist.hasHydrated())
     const url = VideoData(state => state.url)

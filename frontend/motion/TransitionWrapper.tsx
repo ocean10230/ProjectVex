@@ -10,4 +10,4 @@ export default function PageWrapper({ children }: {children: React.ReactNode}) {
     >
         {children}
     </motion.div>
-}
+} 

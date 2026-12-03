@@ -63,7 +63,7 @@ body {
     }
 
     button.accent {
-        @apply text-accent-text not-disabled:text-accent-text/90 not-disabled:hover:text-accent-text/90  border-none primary-element hover:from-primary hover:to-secondary 
+        @apply transition-colors duration-150 text-accent-text not-disabled:text-accent-text/90 not-disabled:hover:text-accent-text/90  border-none primary-element hover:from-primary hover:to-secondary 
     }
 
     header button {

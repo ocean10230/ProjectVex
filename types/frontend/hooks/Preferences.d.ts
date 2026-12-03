@@ -1,0 +1,24 @@
+declare type DefaultFormatType = "video" | "audio"
+declare type DefaultQualityType = "Best" | "Lightest"
+
+declare interface SettingsState {
+    YoutubeApiKey: string
+    Confirmation: boolean
+    CloseOnCompletion: boolean
+    StaticPlaceholders: boolean
+
+    DefaultFormat: DefaultFormatType
+    DefaultQuality: DefaultQualityType
+    FileNameTemplate: string
+    SaveHistory: boolean
+
+    SetYoutubeApiKey: (YoutubeApiKey: string) => void
+    SetConfirmation: (Confirmation: boolean) => void
+    SetCloseOnCompletion: (CloseOnCompletion: boolean) => void
+    SetStaticPlaceholders: (StaticPlaceholders: boolean) => void
+    SetDefaultFormat: (DefaultFormat: DefaultFormatType) => void
+    SetDefaultQuality: (DefaultQuality: DefaultQualityType) => void
+    SetFileNameTemplate: (FileNameTemplate: string) => void
+    SetSaveHistory: (SaveHistory: boolean) => void
+    ResetSettings: () => void
+}

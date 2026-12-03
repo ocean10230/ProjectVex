@@ -11,7 +11,7 @@ let proxy: MessagePort       // Fetch proxy port
 
 const Debug = new Debugger("IFrame")
 
-function content_port_onmessage(event: MessageEvent<any>) {
+const ReceiveFromBackground = (event: MessageEvent<any>) => {
     const message = event.data
     if (General.ShowLogs.Messages)
         console.debug("Background->IFrame", message)
@@ -36,7 +36,7 @@ window.addEventListener('message', event => {
     if (event.data === "content_init") {
         respond = event.ports[0]
         proxy = event.ports[1]
-        respond.onmessage = content_port_onmessage
+        respond.onmessage = ReceiveFromBackground
 
         Debug.SetLoggingPort(respond)
 
@@ -48,7 +48,7 @@ window.addEventListener('message', event => {
     }
 })
 
-function WorkerMessageHandler(event: MessageEvent<any>) {
+function ReceiveFromWorker(event: MessageEvent<any>) {
     let message = event.data
     if (General.ShowLogs.Messages)
         console.log("Worker->IFrame", message)
@@ -95,7 +95,7 @@ async function main() {
 
     worker = new Worker("/scripts/worker.js", { type: "module" })
     worker_port = worker_channel.port1
-    worker_port.onmessage = WorkerMessageHandler
+    worker_port.onmessage = ReceiveFromWorker
 
     worker.postMessage(chrome.runtime.getURL("/"), [])
     worker.postMessage("init", [ worker_channel.port2 ])

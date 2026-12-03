@@ -2,7 +2,7 @@ import { General, Messages } from "src/Config"
 
 export class Debugger {
     Name: string = "General"
-    MessagePort: MessagePort
+    private MessagePort: MessagePort
     private last: string = ""
     private queue: string[] = []
 
@@ -40,11 +40,10 @@ export class Debugger {
 
         const text = this.format(args)
 
-        if (this.MessagePort) {
+        if (this.MessagePort)
             this.MessagePort.postMessage({ type: Messages.Console, text })
-        } else {
+        else
             this.queue.push(text)
-        }
     }
 
     Log(...args: any[]) { this.emit("log", args) }

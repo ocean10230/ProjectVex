@@ -10,13 +10,13 @@ const Colors: Array<[ColorType, string]> = [
     ["blue", "bg-blue-400"],
     ["indigo", "bg-indigo-400"],
     ["violet", "bg-violet-400"],
-    ["pink", "bg-pink-400"],
+    ["pink", "bg-pink-400"]
 ]
 
 const PositionGrid: Position[] = [
     "tl", "t", "tr",
     "l",  "c", "r",
-    "bl", "b", "br",
+    "bl", "b", "br"
 ]
 
 const PositionLabels: Record<Position, string> = {
@@ -28,7 +28,7 @@ const PositionLabels: Record<Position, string> = {
     r: "Middle Right",
     bl: "Bottom Left",
     b: "Bottom Center",
-    br: "Bottom Right",
+    br: "Bottom Right"
 }
 
 export function Appearance() {

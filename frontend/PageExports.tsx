@@ -8,6 +8,6 @@ import { VideoDownloading } from 'frontend/pages/Download'
 import { Preference } from 'pages/settings/Preferences'
 
 export default {
-    Main, Settings, DownloadSetting, Appearance, DownloadHistory,
-    About, VideoDownloading, Preference
+    Main, Settings, DownloadSetting, Appearance,
+    DownloadHistory, About, VideoDownloading, Preference
 }

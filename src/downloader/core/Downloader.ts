@@ -1,3 +1,5 @@
+import type { PyodideInterface } from 'pyodide'
+
 declare global {
     interface Window {
         AddResolution: (Resolution: string, Extension: string, Size: number, ID: string) => void
@@ -17,7 +19,6 @@ import { GetPyodide, StandardHandler } from 'src/downloader/helper/Pyodide'
 import { Config, Bridge, PatchWorker } from 'src/downloader/core/FFmpeg'
 import PythonScript from "src/downloader/core/Download.py?raw"
 
-import type { PyodideInterface } from 'pyodide'
 import { Debugger } from 'src/downloader/helper/Debug'
 import { GetAssets } from 'src/downloader/utility/Assets'
 import { General, Messages } from 'src/Config'
@@ -83,16 +84,13 @@ async function MainWorker() {
             )
         )))
         await pyodide.loadPackage(GetAssets(`/libs/pyodide/openssl-1.1.1w/ssl.whl`))
-    }
 
-    {
         pyodide.FS.mkdirTree("/lib/python3.12/site-packages/pyodide_http_fork")
         Debug.Log("Loading HTTP Proxy client...")
         await Promise.all(["__init__.py", "_core.py", "_requests.py", "_streaming.py", "_urllib.py"].map(async f => pyodide.FS.writeFile(`/lib/python3.12/site-packages/pyodide_http_fork/${f}`, await (await fetch(GetAssets(`/libs/pyodide_http_fork/pyodide_http/${f}`))).text())))
     }
     
     await pyodide.loadPackage(await Promise.all([ GetWheel('yt-dlp'), GetWheel('yt-dlp-ytse') ]))
-
     Debug.Log("Fully initialized python runtime")
 
     pyodide.globals.set("url", await Download.Promise)
@@ -127,31 +125,35 @@ onmessage = event => {
         Debug.SetLoggingPort(Request)
         Debug.Log("Intiailizing download worker...")
         
-        self.CreateWorker = SpawnWorker
-        self.FFMpegBridge = Bridge
-        self.SetIsAudio = (b) => { Config.DisableUnlink = b }
+        {
+            self.CreateWorker = SpawnWorker
+            self.FFMpegBridge = Bridge
+            self.SetIsAudio = (b) => { Config.DisableUnlink = b }
 
-        self.Sandbox = async (code) => {
-            Evaluation = promise_init()
-            Request.postMessage({ type: Messages.Sandbox, code })
-            return await Evaluation.Promise
+            self.Sandbox = async (code) => {
+                Evaluation = promise_init()
+                Request.postMessage({ type: Messages.Sandbox, code })
+                return await Evaluation.Promise
+            }
         }
         
-        self.AddResolution = (resolution, extension, size, id) => {
-            if (extension.toLowerCase() !== "mp4" || !size) return
-            const dimensions = resolution.split('x').map(Number)
-            const shortSide = Math.min(...dimensions)
-            if (isNaN(shortSide)) return
-            Request.postMessage({ 
-                type: Messages.PushVideoQuality, 
-                resolution: shortSide, 
-                size, id 
-            })
-        }
+        {
+            self.AddResolution = (resolution, extension, size, id) => {
+                if (extension.toLowerCase() !== "mp4" || !size) return
+                const dimensions = resolution.split('x').map(Number)
+                const shortSide = Math.min(...dimensions)
+                if (isNaN(shortSide)) return
+                Request.postMessage({ 
+                    type: Messages.PushVideoQuality, 
+                    resolution: shortSide, 
+                    size, id 
+                })
+            }
 
-        self.AddAudio = (bitrate, extension, size, id) => {
-            if (isNaN(bitrate) || isNaN(size)) return
-            Request.postMessage({ type: Messages.PushAudioQuality, bitrate, size, id, extension })
+            self.AddAudio = (bitrate, extension, size, id) => {
+                if (isNaN(bitrate) || isNaN(size)) return
+                Request.postMessage({ type: Messages.PushAudioQuality, bitrate, size, id, extension })
+            }
         }
 
         MainWorker().catch(e => {

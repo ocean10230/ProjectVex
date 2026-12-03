@@ -1,5 +1,5 @@
 import Switch from "components/ui/Switch"
-import ThemeContext from "frontend/manager/themes/Display"
+import ThemeContext from "hooks/themes/Display"
 import PreferenceContext from "hooks/preferences/Youtube"
 
 export function Preference() {

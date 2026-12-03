@@ -178,7 +178,7 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", args: any[], joint_out:
                     else 
                         stderr += message
                     
-                    General.ShowLogs.FFMpeg && console.log("[ffmpeg err]", message)
+                    General.ShowLogs.FFMpeg && console.log("[FFMpeg]", message)
                     break
                 default:
                     console.warn("unknown log type", type, message)
@@ -186,7 +186,7 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", args: any[], joint_out:
         }
         ffmpeg.on("log", logcallback)
 
-        const progresscallback = ({ progress, time }: { progress: number; time: number }) => (General.ShowLogs.FFMpeg) && console.log("[ffmpeg progress]", progress, time)
+        const progresscallback = ({ progress, time }: { progress: number; time: number }) => (General.ShowLogs.FFMpeg) && console.log("[FFMpeg]", progress, time)
         
         ffmpeg.on("progress", progresscallback)
 
@@ -221,8 +221,7 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", args: any[], joint_out:
         return [stdout, stderr, code]
     } catch (err) {
         const e = err as Error
-
-        console.debug("[ffmpeg error]", e, e.toString())
+        console.warn("[FFMpeg]", e, e.toString())
         throw e
     }
 }

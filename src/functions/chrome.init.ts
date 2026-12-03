@@ -8,6 +8,6 @@ chrome.action?.onClicked.addListener((tab) => {
         },
 
         args: [chrome.runtime.getURL("/scripts/script.js")],
-        world: "ISOLATED",
+        world: "ISOLATED"
     })
 })

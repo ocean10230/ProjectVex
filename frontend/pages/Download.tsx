@@ -4,9 +4,9 @@ import { useEffect, useRef } from 'react'
 import { FormatBytes } from 'functions/Format'
 import { VideoData } from 'hooks/utilities/VideoData'
 import { DebugContext } from 'hooks/utilities/Debugs'
-import { UseHistory } from 'hooks/downloads/DownloadHistory'
+import { UseHistory } from 'frontend/manager/downloads/History'
 
-import VideoPreviewCard from 'components/layout/youtube/VideoPreviewCard'
+import VideoPreviewCard from 'components/ui/pages/VideoPreviewCard'
 
 import { Messages } from 'src/Config'
 import { AnimatePresence, motion } from 'framer-motion'

@@ -23,7 +23,7 @@ export function ApiKeyPromptBody({ errorMessage }: { errorMessage?: string }) {
 
         try {
             const res = await axios.get(videoUrl.toString(), {
-                validateStatus: () => true,
+                validateStatus: () => true
             })
 
             if (res.status === 200) {

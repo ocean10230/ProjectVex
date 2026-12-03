@@ -19,5 +19,5 @@ export async function Sandbox(raw: string) {
         iframe.onload = () => {
             iframe.contentWindow?.postMessage(code, "*", [sandbox_channel.port2])
         }
-    });
+    })
 }

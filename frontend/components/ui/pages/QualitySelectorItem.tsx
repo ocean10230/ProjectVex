@@ -1,5 +1,5 @@
-import Transition from "frontend/motion/Transitions";
-import { Radio } from "../Radio";
+import Transition from "motion/Transitions"
+import { Radio } from "components/ui/Radio"
 import { motion } from 'framer-motion'
 
 export function QualitySelectorItem({ 

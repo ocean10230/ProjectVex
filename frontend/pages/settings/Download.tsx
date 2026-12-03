@@ -1,6 +1,6 @@
 import Switch from "components/ui/Switch"
 import PreferenceContext from "hooks/preferences/Youtube"
-import ThemeContext from "frontend/manager/themes/Display"
+import ThemeContext from "hooks/themes/Display"
 
 export function DownloadSetting() {
     const Settings = PreferenceContext()
@@ -16,8 +16,6 @@ export function DownloadSetting() {
                     <hr className="text-muted/20 my-3" />
                 </>
             }
-
-
 
             <div className="flex flex-col gap-3">
                 <div className="w-full justify-between flex items-center text-sm font-medium">

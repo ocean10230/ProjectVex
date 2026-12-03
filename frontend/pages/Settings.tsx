@@ -1,17 +1,10 @@
 import { Fragment } from "preact/compat"
 import { useLocation, Outlet } from "react-router-dom"
 import { AnimatePresence } from "framer-motion"
-import { Download, Info, Palette, PersonStanding, type LucideIcon } from "lucide-react"
+import { Download, Info, Palette, PersonStanding } from "lucide-react"
 
 import { SettingTab } from "components/ui/pages/SettingTab"
 import ColorContext from "hooks/themes/Display"
-
-type RouteItem = [LucideIcon, string, string];
-
-interface RouteCategory {
-    title: string;
-    page: RouteItem[];
-}
 
 const Routes: RouteCategory[] = [
     {
@@ -63,7 +56,7 @@ export function Settings() {
                     <Outlet />
                 </AnimatePresence>
 
-                <div className="left-0 -bottom-5 sticky w-full h-17.5 bg-linear-to-b from-transparent to-bg" />
+                <div className="pointer-events-none left-0 -bottom-5 sticky w-full h-17.5 bg-linear-to-b from-transparent to-bg" />
             </div>
         </div>
     );

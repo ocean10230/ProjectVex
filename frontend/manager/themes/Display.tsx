@@ -52,6 +52,6 @@ const ThemeContext = create<ColorContext>()(
             storage: createJSONStorage(() => extensionStorage),
         }
     )
-);
+)
 
-export default ThemeContext;
+export default ThemeContext

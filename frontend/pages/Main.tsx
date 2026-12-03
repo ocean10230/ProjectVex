@@ -5,13 +5,14 @@ import { useNavigate } from 'react-router-dom'
 import { FormatBytes } from 'functions/Format'
 
 import QualitySelectorItem from 'components/ui/pages/QualitySelectorItem'
-import Channel from 'components/layout/youtube/Channel'
-import VideoPreviewCard from 'components/layout/youtube/VideoPreviewCard'
+import Channel from 'components/ui/pages/Channel'
+import VideoPreviewCard from 'components/ui/pages/VideoPreviewCard'
 
 import { VideoData } from 'hooks/utilities/VideoData'
+import { ModalContext } from 'hooks/utilities/Modal'
 import Preferences, { PreferenceContext } from 'hooks/preferences/Youtube'
-import FetchVideoInfo from 'functions/FetchVideoInfo'
-import { ModalContext } from 'frontend/manager/utilities/Modal'
+
+import FetchVideoInfo from 'frontend/functions/Video'
 
 const types = [
     "rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-primary to-secondary text-accent-text",
@@ -213,7 +214,6 @@ export function Main() {
 
     if (!channel)
         FetchVideoInfo()
-
     
     useEffect(() => setType(DefaultFormat), [DefaultFormat])
 
