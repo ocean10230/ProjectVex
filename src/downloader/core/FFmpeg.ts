@@ -1,8 +1,7 @@
 import { FFmpeg } from "@ffmpeg/ffmpeg"
-import { toBlobURL } from "@ffmpeg/util"
 import { GetPyodide } from "src/downloader/helper/Pyodide"
 import { General } from 'src/Config'
-import { GetAssets } from "src/downloader/utility/Assets"
+import { GetAssets, GetDecompressedModule } from "src/downloader/utility/Assets"
 
 let loaded = false
 export let ffmpeg: FFmpeg | undefined
@@ -69,7 +68,7 @@ const LoadFFMpeg = async () => {
 
     await ffmpeg.load({
         coreURL: GetAssets("/libs/ffmpeg/ffmpeg-core.js"),
-        wasmURL: GetAssets("/libs/ffmpeg/ffmpeg-core.wasm")
+        wasmURL: await GetDecompressedModule("/libs/ffmpeg/ffmpeg-core.wasm.br"),
     })
 
     loaded = true

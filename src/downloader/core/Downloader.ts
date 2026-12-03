@@ -103,8 +103,6 @@ async function MainWorker() {
     await pyodide.runPythonAsync(PythonScript)
     
     const files = pyodide.FS.readdir(General.OutputFolder).filter((f: string) => f !== '.' && f !== '..' )
-    console.log(files)
-    
     const filename = files.find((f: string) => (IsAudio ? f.includes("m4a") || f.includes("webm") : true))
     const fileBytes = pyodide.FS.readFile(General.OutputFolder + "/" + filename)
     

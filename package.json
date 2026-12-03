@@ -13,6 +13,7 @@
     "@ffmpeg/util": "^0.12.2",
     "@tailwindcss/vite": "^4.3.3",
     "@types/chrome": "^0.3.6",
+    "brotli-dec-wasm": "^2.3.2",
     "framer-motion": "^14.9.0",
     "jszip": "^3.10.2",
     "lucide-react": "^1.66.0",
