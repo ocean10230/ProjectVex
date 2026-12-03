@@ -4,10 +4,10 @@ declare global {
         AddAudio: (Bitrate: number, Extension: string, Size: number, ID: string) => void
         
         FFMpegBridge: any
-        spawn_worker: () => any
+        CreateWorker: () => any
         SetIsAudio: (boolean: boolean) => any
         Sandbox: (code: string) => any
-        request_proxied_fetch: (data: any) => Promise<ProxyResult>
+        FetchWithProxy: (data: any) => Promise<ProxyResult>
     }
 }
 
@@ -62,21 +62,27 @@ const Receive = (event: MessageEvent<any>) => {
 
 async function MainWorker() {
     Debug.Log("Patching stuff")
-
-    self.request_proxied_fetch = (Data) => ProxyFetch(Data, Request)
+    self.FetchWithProxy = (Data) => ProxyFetch(Data, Request)
     PatchWorker()
 
     Debug.Log("Loading Python")
     const pyodide = await GetPyodide()
 
-    Runtime = pyodide
-    Request.postMessage({ type: Messages.RuntimeInitialization })
-
     {
+        Runtime = pyodide
         pyodide.FS.mkdirTree("/usr/lib")
+        Request.postMessage({ type: Messages.RuntimeInitialization })
         Debug.Log("Loading cryptography libraries...")
-        await Promise.all(["libcrypto.so", "libssl.so"].map(async f => pyodide.FS.writeFile(`/usr/lib/${f}`, new Uint8Array(await (await fetch(GetAssets(`/libs/pyodide/openssl-1.1.1w/${f}`))).arrayBuffer()))))
-        await pyodide.loadPackage(GetAssets(`/libs/pyodide/ssl-1.0.0-cp312-cp312-pyodide_2024_0_wasm32.whl`))
+        await Promise.all(["libcrypto.so", "libssl.so"].map(async f => pyodide.FS.writeFile(
+            `/usr/lib/${f}`, new Uint8Array(
+                await (
+                    await fetch(
+                        GetAssets(`/libs/pyodide/openssl-1.1.1w/${f}`)
+                    )
+                ).arrayBuffer()
+            )
+        )))
+        await pyodide.loadPackage(GetAssets(`/libs/pyodide/openssl-1.1.1w/ssl.whl`))
     }
 
     {
@@ -117,10 +123,11 @@ onmessage = event => {
         Request = event.ports[0]
         Request.onmessage = Receive
 
+        Config.Debug = new Debugger("FFMpeg", Request)
         Debug.SetLoggingPort(Request)
         Debug.Log("Intiailizing download worker...")
         
-        self.spawn_worker = SpawnWorker
+        self.CreateWorker = SpawnWorker
         self.FFMpegBridge = Bridge
         self.SetIsAudio = (b) => { Config.DisableUnlink = b }
 

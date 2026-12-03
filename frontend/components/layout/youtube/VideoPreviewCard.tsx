@@ -15,7 +15,7 @@ export default function VideoPreviewCard({ video }: { video?: YoutubeVideoInfo }
                 </div>
 
                 
-                <div className="px-2 p-1 absolute bottom-1 right-1 text-xs bg-linear-135 from-primary/50 to-secondary/50 backdrop-blur-xs rounded-full">
+                <div className="text-accent-text px-2 p-1 absolute bottom-1 right-1 text-xs bg-linear-135 from-primary/50 to-secondary/50 backdrop-blur-xs rounded-full">
                     {FormatDuration(video?.contentDetails.duration)}
                 </div>
             </div>

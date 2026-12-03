@@ -86,7 +86,7 @@ def run_sync_wrapper(func):
         raise
 class _StreamingFetcher:
     def __init__(self):
-        self._worker = run_sync_wrapper(js.spawn_worker())
+        self._worker = run_sync_wrapper(js.CreateWorker())
 
     def send(self, request, credentials: bool):
         from ._core import Response

@@ -59,7 +59,7 @@ export default function ModalRenderer() {
                             )}
                         </div>
 
-                        <div className="text-sm my-1 flex-1 text-white/80">
+                        <div className="text-sm my-1 flex-1 text-text/80">
                             {Context.Content}
                         </div>
 

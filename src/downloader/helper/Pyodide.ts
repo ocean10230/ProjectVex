@@ -10,7 +10,9 @@ export async function GetPyodide() {
     const pyodide = await loadPyodide({
         indexURL: base + "/libs/pyodide/",
         stdLibURL: base + "/libs/pyodide/python_stdlib.zip",
-        lockFileURL: base + "/libs/pyodide/pyodide-lock.json"
+        lockFileURL: base + "/libs/pyodide/pyodide-lock.json",
+
+        
     })
 
     cached = pyodide

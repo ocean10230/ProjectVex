@@ -2,12 +2,14 @@ import { FFmpeg } from "@ffmpeg/ffmpeg"
 import { GetPyodide } from "src/downloader/helper/Pyodide"
 import { General } from 'src/Config'
 import { GetAssets, GetDecompressedModule } from "src/downloader/utility/Assets"
+import { Debugger } from "src/downloader/helper/Debug"
 
 let loaded = false
 export let ffmpeg: FFmpeg | undefined
 
 export const Config = {
-    DisableUnlink: false
+    DisableUnlink: false,
+    Debug: new Debugger("FFMpeg")
 }
 
 export const PatchWorker = () => {
@@ -43,21 +45,20 @@ const ReadBlob = (blob: Blob) => new Promise<Uint8Array>((resolve, reject) => {
 const FetchFile = async (file: string | URL | File | Blob) => {
     let data: ArrayBuffer | Uint8Array | number[]
 
-    if (typeof file === "string") {
-        if (/data:_data\/([a-zA-Z]*)base64,([^"]*)/.test(file)) {
+    if (typeof file === "string")
+        if (/data:_data\/([a-zA-Z]*)base64,([^"]*)/.test(file))
             data = atob(file.split(",")[1])
                 .split("")
                 .map((c) => c.charCodeAt(0))
-        } else {
+        else
             data = await (await fetch(file)).arrayBuffer()
-        }
-    } else if (file instanceof URL) {
+    else if (file instanceof URL)
         data = await (await fetch(file)).arrayBuffer()
-    } else if (file instanceof File || file instanceof Blob) {
+    else if (file instanceof File || file instanceof Blob)
         data = await ReadBlob(file)
-    } else {
+    else
         return new Uint8Array()
-    }
+    
 
     return new Uint8Array(data)
 }
@@ -66,13 +67,17 @@ const LoadFFMpeg = async () => {
     General.ShowLogs.FFMpeg && console.log("[ffmpeg] loading")
     ffmpeg = new FFmpeg()
 
+    Config.Debug.Log("Decompressing and loading FFMpeg")
+    const blob = await GetDecompressedModule("/libs/ffmpeg/ffmpeg-core.wasm.br")
+
     await ffmpeg.load({
         coreURL: GetAssets("/libs/ffmpeg/ffmpeg-core.js"),
-        wasmURL: await GetDecompressedModule("/libs/ffmpeg/ffmpeg-core.wasm.br"),
+        wasmURL: blob,
     })
 
     loaded = true
     General.ShowLogs.FFMpeg && console.log("[ffmpeg] loaded")
+    Config.Debug.Log("Loaded FFMpeg")
     return Bridge
 }
 
@@ -205,15 +210,14 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", args: any[], joint_out:
             }
         }
 
-        General.ShowLogs.FFMpeg && console.log("deleting ffmpeg files")
+        General.ShowLogs.FFMpeg && console.log("Deleting ffmpeg files")
+        Config.Debug.Log("Deting temporary files from FFMpeg")
         
-        for (const file of await ffmpeg.listDir("/")) {
-            if (!file.isDir && file.name !== "." && file.name !== "..") {
+        for (const file of await ffmpeg.listDir("/"))
+            if (!file.isDir && file.name !== "." && file.name !== "..")
                 await ffmpeg.deleteFile("/" + file.name).catch(() => {})
-            }
-        }
 
-        General.ShowLogs.FFMpeg && console.log("ffmpeg command finished")
+        General.ShowLogs.FFMpeg && console.log("FFMpeg command finished")
         return [stdout, stderr, code]
     } catch (err) {
         const e = err as Error

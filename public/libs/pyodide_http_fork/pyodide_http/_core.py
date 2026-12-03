@@ -128,7 +128,7 @@ def run_sync_wrapper(func):
 
 
 def dlpro_proxy_send(request: Request, credentials: bool = False):
-    from js import request_proxied_fetch, Object
+    from js import FetchWithProxy, Object
     
     jsified_request = {
         "method": request.method,
@@ -140,7 +140,7 @@ def dlpro_proxy_send(request: Request, credentials: bool = False):
         "credentials": credentials,
     }
 
-    js_response = run_sync_wrapper(request_proxied_fetch(to_js(jsified_request, dict_converter=Object.fromEntries)))
+    js_response = run_sync_wrapper(FetchWithProxy(to_js(jsified_request, dict_converter=Object.fromEntries)))
     headers = dict(Parser().parsestr(js_response["headers"]))
     
     return Response(

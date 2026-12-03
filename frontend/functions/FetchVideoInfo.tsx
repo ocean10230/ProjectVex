@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks"
+import { useEffect, useRef, useState } from "preact/hooks"
 import axios, { AxiosError } from "xior"
 
 import { General, APIConfig } from "src/Config"
@@ -71,13 +71,9 @@ export function openApiKeyModal(errorMessage?: string) {
 export default function FetchVideoInfo() {
     const apiKey = PreferenceContext(state => state.YoutubeApiKey)
     const [hydrated, setHydrated] = useState(() => PreferenceContext.persist.hasHydrated())
-
     const url = VideoData(state => state.url)
-    const setVideoData = VideoData(state => state.setVideoData)
-    const clearVideoData = VideoData(state => state.clearVideoData)
-    const setChannel = VideoData(state => state.setChannel)
-    const clearChannel = VideoData(state => state.clearChannel)
-    const setStatus = VideoData(state => state.setVideoInfoStatus)
+
+    const lastFetchedKeyRef = useRef<string | null>(null)
 
     useEffect(() => {
         if (PreferenceContext.persist.hasHydrated()) {
@@ -86,7 +82,6 @@ export default function FetchVideoInfo() {
         }
 
         const unsub = PreferenceContext.persist.onFinishHydration(() => setHydrated(true))
-
         PreferenceContext.persist.rehydrate()
         return unsub
     }, [])
@@ -94,10 +89,18 @@ export default function FetchVideoInfo() {
     useEffect(() => {
         if (!hydrated) return
 
-        clearVideoData()
-        clearChannel()
+        const {
+            clearVideoData,
+            clearChannel,
+            setVideoData,
+            setChannel,
+            setVideoInfoStatus: setStatus,
+        } = VideoData.getState()
 
         if (!url) {
+            lastFetchedKeyRef.current = null
+            clearVideoData()
+            clearChannel()
             setStatus("idle")
             if (General.ShowLogs.Frontend)
                 console.info("[Frontend] waiting for a video URL")
@@ -106,6 +109,9 @@ export default function FetchVideoInfo() {
 
         const videoId = getVideoId(url)
         if (!videoId) {
+            lastFetchedKeyRef.current = null
+            clearVideoData()
+            clearChannel()
             setStatus("error", "The current URL is not a valid YouTube video URL.")
             if (General.ShowLogs.Frontend)
                 console.error("[Frontend] invalid YouTube video URL")
@@ -114,10 +120,17 @@ export default function FetchVideoInfo() {
 
         const trimmedKey = apiKey.trim()
         if (!trimmedKey) {
+            lastFetchedKeyRef.current = null
             setStatus("error", "Missing YouTube Data API v3 key.")
             openApiKeyModal()
             return
         }
+
+        const requestSignature = `${videoId}:${trimmedKey}`
+        if (lastFetchedKeyRef.current === requestSignature) return
+
+        clearVideoData()
+        clearChannel()
 
         const controller = new AbortController()
         const timeout = window.setTimeout(() => controller.abort(), APIConfig.REQUEST_TIMEOUT_MS)
@@ -157,6 +170,7 @@ export default function FetchVideoInfo() {
                 )
                 if (!active) return
 
+                lastFetchedKeyRef.current = requestSignature
                 setVideoData(video)
                 setChannel(channel)
                 setStatus("success")
@@ -164,6 +178,7 @@ export default function FetchVideoInfo() {
                 if (General.ShowLogs.Frontend) console.info("[Frontend] metadata loaded", videoId)
             } catch (error) {
                 if (!active) return
+                lastFetchedKeyRef.current = null
 
                 if (error instanceof AxiosError && (error.response?.status === 400 || error.response?.status === 403)) {
                     const apiReason = (error.response.data as YouTubeListResponse<unknown>)?.error?.message
@@ -191,5 +206,5 @@ export default function FetchVideoInfo() {
             window.clearTimeout(timeout)
             controller.abort()
         }
-    }, [url, apiKey, hydrated, clearChannel, clearVideoData, setChannel, setStatus, setVideoData])
+    }, [url, apiKey, hydrated])
 }
