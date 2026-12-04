@@ -6,6 +6,9 @@ declare interface SettingsState {
     Confirmation: boolean
     CloseOnCompletion: boolean
     StaticPlaceholders: boolean
+    SendAnonymizedAnalytics: boolean
+    AutomaticErrorReport: boolean
+    AutoCheckUpdates: boolean
 
     DefaultFormat: DefaultFormatType
     DefaultQuality: DefaultQualityType
@@ -16,6 +19,9 @@ declare interface SettingsState {
     SetConfirmation: (Confirmation: boolean) => void
     SetCloseOnCompletion: (CloseOnCompletion: boolean) => void
     SetStaticPlaceholders: (StaticPlaceholders: boolean) => void
+    SetSendAnonymizedAnalytics: (SendAnonymizedAnalytics: boolean) => void
+    SetAutomaticErrorReport: (AutomaticErrorReport: boolean) => void
+    SetAutoCheckUpdates: (AutoCheckUpdates: boolean) => void
     SetDefaultFormat: (DefaultFormat: DefaultFormatType) => void
     SetDefaultQuality: (DefaultQuality: DefaultQualityType) => void
     SetFileNameTemplate: (FileNameTemplate: string) => void

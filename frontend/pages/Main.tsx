@@ -12,7 +12,8 @@ import { VideoData } from 'hooks/utilities/VideoData'
 import { ModalContext } from 'hooks/utilities/Modal'
 import Preferences, { PreferenceContext } from 'hooks/preferences/Youtube'
 
-import FetchVideoInfo from 'frontend/functions/Video'
+import FetchVideoInfo from 'functions/Video'
+import { IsDevelopment } from 'hooks/utilities/Development'
 
 const types = [
     "rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-primary to-secondary text-accent-text",
@@ -211,6 +212,7 @@ export function Main() {
     const { DefaultFormat, StaticPlaceholders } = Preferences()
     const { url, channel, videoInfoStatus, videoInfoError } = VideoData()
     const [type, setType] = useState<FileType>(DefaultFormat)
+    const IsDev = IsDevelopment()
 
     if (!channel)
         FetchVideoInfo()
@@ -218,14 +220,14 @@ export function Main() {
     useEffect(() => setType(DefaultFormat), [DefaultFormat])
 
     useEffect(() => {
-        if (import.meta.env.MODE === "development") {
+        if (IsDev) {
             VideoData.setState((prev) => ({
                 ...prev,
                 pyodide_loaded: true,
                 Qualities: prev.Qualities.length > 0 ? prev.Qualities : MOCK_QUALITIES,
             }))
         }
-    }, [])
+    }, [IsDev])
 
     const isLoading = !url || videoInfoStatus === "idle" || videoInfoStatus === "loading"
 

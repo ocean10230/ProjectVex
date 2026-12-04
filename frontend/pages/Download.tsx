@@ -3,19 +3,19 @@ import { useEffect, useRef } from 'react'
 
 import { FormatBytes } from 'functions/Format'
 import { VideoData } from 'hooks/utilities/VideoData'
-import { DebugContext } from 'hooks/utilities/Debugs'
-import { UseHistory } from 'frontend/manager/downloads/History'
+import { ConsoleContext } from 'hooks/utilities/Console'
+import { UseHistory } from 'hooks/downloads/History'
 
 import VideoPreviewCard from 'components/ui/pages/VideoPreviewCard'
 
 import { Messages } from 'src/Config'
 import { AnimatePresence, motion } from 'framer-motion'
 import PreferenceContext from 'hooks/preferences/Youtube'
-import Transition from 'frontend/motion/Transitions'
-import ThemeContext from 'frontend/manager/themes/Display'
+import Transition from 'motion/Transition'
+import ThemeContext from 'hooks/themes/Display'
 
 const handleReturnClick = () => {
-    const { Status } = DebugContext.getState()
+    const { Status } = ConsoleContext.getState()
 
     if (Status === 2) window.postMessage({ type: Messages.ClosePopup }, "*")
     else window.postMessage({ type: Messages.StopDownload }, "*")
@@ -27,7 +27,7 @@ export function VideoDownloading() {
 
     const { SaveHistory, CloseOnCompletion } = PreferenceContext()
     const Compacted = ThemeContext(state => state.Compacted)
-    const logs = DebugContext()
+    const logs = ConsoleContext()
     
     const history = UseHistory()
 

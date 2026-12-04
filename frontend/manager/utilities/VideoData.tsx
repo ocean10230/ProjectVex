@@ -26,7 +26,6 @@ export interface StateManager {
     setDownloadedQualityID: (selected_media: string) => void
     setSelectionId: (id: string) => void
 
-
     pyodide_loaded?: boolean
     selected_media: string
     selection_id: string

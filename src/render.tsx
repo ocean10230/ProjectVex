@@ -2,7 +2,7 @@ import { render } from 'preact'
 import { X } from 'lucide-react'
 
 import { VideoData } from 'hooks/utilities/VideoData'
-import { DebugContext } from 'hooks/utilities/Debugs'
+import { ConsoleContext } from 'hooks/utilities/Console'
 import ThemeContext from 'hooks/themes/Display'
 
 import { App } from 'frontend/App'
@@ -65,7 +65,7 @@ const progressController = {
             ? this.speedSamples.reduce((a, b) => a + b, 0) / this.speedSamples.length
             : 0
 
-        DebugContext.getState().SetProgress({
+        ConsoleContext.getState().SetProgress({
             Size: size,
             Speed: avgBps > 0 ? this.formatSpeed(avgBps) : rawSpeed,
             Status: 1,
@@ -85,7 +85,7 @@ const progressController = {
             const diff = this.targetProgress - this.currentProgress
             if (Math.abs(diff) > 0.05) {
                 this.currentProgress += diff * Math.min(1, dt * 4.5)
-                DebugContext.getState().SetProgress({
+                ConsoleContext.getState().SetProgress({
                     Progress: Number(this.currentProgress.toFixed(1)),
                 })
             }
@@ -118,6 +118,8 @@ window.addEventListener('message', event => {
             if (General.ShowLogs.Messages) console.log("Background->Frontend")
             
             const updated = [...VideoData.getState().Qualities]
+            const Console = ConsoleContext.getState()
+            const Video = VideoData.getState()
 
             switch (message.type) {
                 case Messages.VideoURL:
@@ -127,56 +129,53 @@ window.addEventListener('message', event => {
 
                 case Messages.VideoDownloaded: {
                     progressController.stop(100)
-                    const state = DebugContext.getState()
-                    state.SetProgress({
+                    Console.SetProgress({
                         Progress: 100,
                         Status: 2
                     })
-                    state.Add("Downloaded file to system!")
+                    Console.Add("Downloaded file to system!")
                     break
                 }
 
                 case Messages.Console: {
                     const text = message.text as string
                     const lower = text.toLowerCase()
-                    const state = DebugContext.getState()
                     const isAudio = VideoData.getState().selected_media
 
                     if (text.includes("Error") && text.includes("pyodide")) {
                         progressController.stop()
                         Notify("Detected unknown error, please report through the github repository", X)
-                        state.SetProgress({ Status: 3, Processing: "Unknown Error" })
-                        return state.Add(`[Python] Unknown error`)
+                        Console.SetProgress({ Status: 3, Processing: "Unknown Error" })
+                        return Console.Add(`[Python] Unknown error`)
                     }
 
                     if (text.includes("Confirm you are on the latest version")) {
                         progressController.stop()
                         Notify("Video downloading CLI is outdated, please wait for update", X)
-                        state.SetProgress({ Status: 3, Processing: "Outdated libraries" })
-                        return state.Add("[Worker] YT-DLP is outdated, please wait for update...")
+                        Console.SetProgress({ Status: 3, Processing: "Outdated libraries" })
+                        return Console.Add("[Worker] YT-DLP is outdated, please wait for update...")
                     }
 
                     if (!["pyodide", "[download]"].some(prefix => lower.includes(prefix)))
-                        return state.Add(text)
+                        return Console.Add(text)
 
                     if (lower.includes("merger")) {
                         progressController.stop(100)
-                        return [
-                            state.SetProgress({
-                                Progress: 100,
-                                Processing: isAudio ? "Post-processing audio" : `Merging files...`,
-                                Status: 1
-                            }),
-                            state.Add(isAudio ? "Post-processing audio" : "Merging into " + `"${text.split(`formats into "`)[1]?.split("\"")[0] ?? "output"}"`)
-                        ]
+                        Console.SetProgress({
+                            Progress: 100,
+                            Processing: isAudio ? "Post-processing audio" : `Merging files...`,
+                            Status: 1
+                        })
+
+                        return Console.Add(isAudio ? "Post-processing audio" : "Merging into " + `"${text.split(`formats into "`)[1]?.split("\"")[0] ?? "output"}"`)
                     }
 
                     if (text.includes("[download]")) {
                         if (text.includes("Destination:")) {
                             progressController.stop(0)
                             const file = text.split("Destination:")[1].trim()
-                            state.Add(`Downloading ${file.replaceAll(General.OutputFolder + "/", "")} to ${General.OutputFolder}`)
-                            state.SetProgress({
+                            Console.Add(`Downloading ${file.replaceAll(General.OutputFolder + "/", "")} to ${General.OutputFolder}`)
+                            Console.SetProgress({
                                 Progress: 0,
                                 Processing: `Downloading ${text.includes("mp4") ? "video" : "audio"}...`,
                                 Status: 1

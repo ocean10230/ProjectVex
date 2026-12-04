@@ -1,5 +1,6 @@
-import { create } from "zustand";
-import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
+import { extensionStorage } from "functions/Storage"
+import { create } from "zustand"
+import { createJSONStorage, persist } from "zustand/middleware"
 
 interface ColorContext extends BaseContext {
     SetColor: (Color: ColorType) => void;
@@ -8,30 +9,6 @@ interface ColorContext extends BaseContext {
     SetScale: (Scale: ScaleType) => void;
     SetPosition: (Position: Position) => void;
 }
-
-const extensionStorage: StateStorage = {
-    getItem: async (name) => {
-        if (typeof chrome !== "undefined" && chrome.storage?.local) {
-            const res = await chrome.storage.local.get(name);
-            return (res[name] as string) ?? null;
-        }
-        return localStorage.getItem(name);
-    },
-    setItem: async (name, value) => {
-        if (typeof chrome !== "undefined" && chrome.storage?.local) {
-            await chrome.storage.local.set({ [name]: value });
-            return;
-        }
-        localStorage.setItem(name, value);
-    },
-    removeItem: async (name) => {
-        if (typeof chrome !== "undefined" && chrome.storage?.local) {
-            await chrome.storage.local.remove(name);
-            return;
-        }
-        localStorage.removeItem(name);
-    },
-};
 
 const ThemeContext = create<ColorContext>()(
     persist(

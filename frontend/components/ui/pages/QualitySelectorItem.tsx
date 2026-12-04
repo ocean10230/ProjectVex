@@ -1,4 +1,4 @@
-import Transition from "motion/Transitions"
+import Transition from "motion/Transition"
 import { Radio } from "components/ui/Radio"
 import { motion } from 'framer-motion'
 
@@ -30,7 +30,7 @@ export function QualitySelectorItem({
             exit={{ y: 15, opacity: 0, filter: "blur(5px)" }}
             transition={{
                 duration: 0.35,
-                delay: 0.075 * index,
+                delay: 0.075 * Math.min(index, 3),
                 ease: Transition.Easing
             }}
 

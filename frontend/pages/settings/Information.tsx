@@ -1,7 +1,7 @@
-import ThemeContext from "frontend/manager/themes/Display"
+import ThemeContext from "hooks/themes/Display"
 import { PlayIcon, ExternalLink, Tag, Bug, RefreshCw } from "lucide-react"
 import { useState } from "react"
-import axios from "xior"
+import { fetchLatestVersion } from "validation/UpdateChecker"
 
 export function About() {
     const Context = ThemeContext()
@@ -11,14 +11,14 @@ export function About() {
 
     const checkUpdate = async () => {
         setUpdateStatus("checking")
-        
-        try {
-            const res = await axios.get("https://api.github.com/repos/ocean10230/ProjectVex/releases/latest")
-            const latest = res.data.tag_name?.replace("v", "")
-            setUpdateStatus(latest === manifest.version ? "latest" : "available")
-        } catch {
+
+        const latest = await fetchLatestVersion()
+        if (!latest) {
             setUpdateStatus("idle")
+            return
         }
+
+        setUpdateStatus(latest === manifest.version ? "latest" : "available")
     }
 
     return (
@@ -39,7 +39,7 @@ export function About() {
                 <div className="flex flex-col">
                     <p className="font-semibold text-base leading-4.5 flex items-center gap-1">
                         {manifest?.name || "ProjectVex"} {" "}
-                        <p className="text-xs text-muted leading-4 p-px px-1.25 bg-s1 rounded-md border border-muted/20">{manifest?.version_name || "0.0.0"}</p>
+                        <span className="text-xs text-muted leading-4 p-px px-1.25 bg-s1 rounded-md border border-muted/20">{manifest?.version_name || "0.0.0"}</span>
                     </p>
                    <p className="text-xs text-muted">by @ocean10230</p>
                 </div>

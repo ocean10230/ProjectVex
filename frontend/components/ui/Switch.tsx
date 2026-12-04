@@ -1,17 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 const Switch = ({
   Checked, OnChecked
 }: { Checked?: boolean, OnChecked?: (Checked: boolean) => void }) => {
-    const [isChecked, setIsChecked] = useState(Checked || false)
-    
-    useEffect(() => { OnChecked?.(isChecked) }, [isChecked])
+    const [internalChecked, setInternalChecked] = useState(Checked ?? false)
+    const isControlled = Checked !== undefined
+    const isChecked = isControlled ? Checked : internalChecked
+
+    const toggle = () => {
+      const next = !isChecked
+      if (!isControlled) setInternalChecked(next)
+      OnChecked?.(next)
+    }
 
     return (<button
       type="button"
       role="switch"
       aria-checked={isChecked}
-      onClick={() => setIsChecked(!isChecked)}
+      onClick={toggle}
       className={`border border-muted/20 bg-linear-135 revert relative inline-flex h-6 w-10 items-center justify-start rounded-full p-0.5 transition-colors duration-300 ease-in-out cursor-pointer ${
         isChecked ? "from-primary to-secondary" : "from-s2 to-s2"
       }`}

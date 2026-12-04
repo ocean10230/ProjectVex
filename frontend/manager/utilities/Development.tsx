@@ -1,3 +1,1 @@
-export const IsDevelopment = () => {
-    return import.meta.env.MODE === "development"
-}
+export const IsDevelopment = () => import.meta.env.MODE === "development"

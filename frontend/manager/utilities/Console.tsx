@@ -15,7 +15,7 @@ export interface StateManager {
     ResetProgress: () => void
 }
 
-export const DebugContext = create<StateManager>()((set) => ({
+export const ConsoleContext = create<StateManager>()((set) => ({
     logs: [],
     Add: (log) => set((state) => ({ logs: [...state.logs.slice(-199), { text: log, time: Date.now() }] })),
     Clear: () => set({ logs: [] }),

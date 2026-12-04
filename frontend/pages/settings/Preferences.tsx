@@ -28,11 +28,10 @@ export function Preference() {
                     </div>
 
                     <input
-                        type="password"
                         value={Settings.YoutubeApiKey}
                         onInput={(e) => Settings.SetYoutubeApiKey((e.target as HTMLInputElement).value)}
                         placeholder="Youtube API V3 Key"
-                        className="p-1 px-2 bg-s2 border outline-none border-muted/50 focus-within:border-primary rounded-lg text-sm font-normal disabled:opacity-40"
+                        className="[-webkit-text-security:disc] [text-security:disc] p-1 px-2 bg-s2 border outline-none border-muted/50 focus-within:border-primary rounded-lg text-sm font-normal disabled:opacity-40"
                     />
                 </div>
 
@@ -72,6 +71,45 @@ export function Preference() {
                     <Switch
                         Checked={Settings.StaticPlaceholders}
                         OnChecked={(v) => Settings.SetStaticPlaceholders(v)}
+                    />
+                </div>
+
+                <div className="w-full justify-between flex items-center text-sm font-medium">
+                    <div className="flex flex-col leading-3.5">
+                        <p>Send anonymized analytics</p>
+                        <p className="text-xs font-normal text-muted w-50">
+                            Allow the extension to send analytics for our website
+                        </p>
+                    </div>
+                    <Switch
+                        Checked={Settings.SendAnonymizedAnalytics}
+                        OnChecked={(v) => Settings.SetSendAnonymizedAnalytics(v)}
+                    />
+                </div>
+
+                <div className="w-full justify-between flex items-center text-sm font-medium">
+                    <div className="flex flex-col leading-3.5">
+                        <p>Automatic error report</p>
+                        <p className="text-xs font-normal text-muted w-50">
+                            When an error occur, this optionw will report the trace and the error to our server if it's enabled
+                        </p>
+                    </div>
+                    <Switch
+                        Checked={Settings.AutomaticErrorReport}
+                        OnChecked={(v) => Settings.SetAutomaticErrorReport(v)}
+                    />
+                </div>
+
+                <div className="w-full justify-between flex items-center text-sm font-medium">
+                    <div className="flex flex-col leading-3.5">
+                        <p>Check for updates</p>
+                        <p className="text-xs font-normal text-muted w-50">
+                            Automatically check for new updates on launch
+                        </p>
+                    </div>
+                    <Switch
+                        Checked={Settings.AutoCheckUpdates}
+                        OnChecked={(v) => Settings.SetAutoCheckUpdates(v)}
                     />
                 </div>
             </div>

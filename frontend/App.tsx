@@ -2,15 +2,16 @@ import { Toaster } from 'react-hot-toast'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 
 import Pages from 'frontend/PageExports'
+import PageWrapper from 'motion/Wrap'
 
-import PageWrapper from 'motion/TransitionWrapper'
 import Header from 'components/layout/Header'
 
 import ModalRenderer from 'hooks/utilities/Modal'
 import ThemeHandlers from 'hooks/themes/Hooks'
-import DownloadHandlers from 'frontend/manager/downloads/Handler'
+import DownloadHandlers from 'hooks/downloads/Handler'
 
 import ValidateApiKey from 'validation/ApiValidator'
+import CheckForUpdates from 'validation/UpdateChecker'
 
 const MappedRoutes = [
   {
@@ -31,6 +32,7 @@ export function App() {
   ThemeHandlers()
   DownloadHandlers()
   ValidateApiKey()
+  CheckForUpdates()
   
   return (
     <div

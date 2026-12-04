@@ -1,35 +1,15 @@
+import { extensionStorage } from "functions/Storage"
 import { create } from "zustand"
-import { createJSONStorage, persist, type StateStorage } from "zustand/middleware"
-
-const extensionStorage: StateStorage = {
-    getItem: async (name) => {
-        if (typeof chrome !== "undefined" && chrome.storage?.local) {
-            const res = await chrome.storage.local.get(name)
-            return (res[name] as string) ?? null
-        }
-        return localStorage.getItem(name)
-    },
-    setItem: async (name, value) => {
-        if (typeof chrome !== "undefined" && chrome.storage?.local) {
-            await chrome.storage.local.set({ [name]: value })
-            return
-        }
-        localStorage.setItem(name, value)
-    },
-    removeItem: async (name) => {
-        if (typeof chrome !== "undefined" && chrome.storage?.local) {
-            await chrome.storage.local.remove(name)
-            return
-        }
-        localStorage.removeItem(name)
-    },
-}
+import { createJSONStorage, persist } from "zustand/middleware"
 
 const defaultValues = {
     YoutubeApiKey: "",
     Confirmation: true,
     CloseOnCompletion: false,
     StaticPlaceholders: true,
+    SendAnonymizedAnalytics: false,
+    AutomaticErrorReport: false,
+    AutoCheckUpdates: true,
     DefaultFormat: "video" as DefaultFormatType,
     DefaultQuality: "Best" as DefaultQualityType,
     FileNameTemplate: "{title}",
@@ -44,6 +24,9 @@ export const PreferenceContext = create<SettingsState>()(
             SetConfirmation: (Confirmation) => set({ Confirmation }),
             SetCloseOnCompletion: (CloseOnCompletion) => set({ CloseOnCompletion }),
             SetStaticPlaceholders: (StaticPlaceholders) => set({ StaticPlaceholders }),
+            SetSendAnonymizedAnalytics: (SendAnonymizedAnalytics) => set({ SendAnonymizedAnalytics }),
+            SetAutomaticErrorReport: (AutomaticErrorReport) => set({ AutomaticErrorReport }),
+            SetAutoCheckUpdates: (AutoCheckUpdates) => set({ AutoCheckUpdates }),
             SetDefaultFormat: (DefaultFormat) => set({ DefaultFormat }),
             SetDefaultQuality: (DefaultQuality) => set({ DefaultQuality }),
             SetFileNameTemplate: (FileNameTemplate) => set({ FileNameTemplate }),

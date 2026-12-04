@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { Clock, Trash2 } from 'lucide-react'
-import { UseHistory } from 'frontend/manager/downloads/History'
+import { UseHistory } from 'hooks/downloads/History'
 import Dropdown from 'components/ui/Dropdown'
 import { TimeAgo } from 'functions/Format'
 

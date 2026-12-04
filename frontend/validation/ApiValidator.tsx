@@ -1,6 +1,6 @@
 import axios from "xior"
 import PreferenceContext from "hooks/preferences/Youtube"
-import { openApiKeyModal } from "frontend/functions/Video"
+import { openApiKeyModal } from "functions/Video"
 
 let lastValidKey: string | null = null
 let inFlight: { key: string; promise: Promise<boolean> } | null = null

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion"
 import { ChevronDown } from "lucide-react"
 import { useEffect, useRef, useState } from "preact/hooks"
-import Transition from "motion/Transitions"
+import Transition from "motion/Transition"
 
 interface CustomDropdownProps {
     options: string[]

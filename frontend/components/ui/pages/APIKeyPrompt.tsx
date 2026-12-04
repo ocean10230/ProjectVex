@@ -53,13 +53,11 @@ export function ApiKeyPromptBody({ errorMessage }: { errorMessage?: string }) {
             )}
 
             <input
-                type="password"
-                
                 disabled={validating}
                 value={keyInput}
                 onInput={(e) => setKeyInput((e.target as HTMLInputElement).value)}
                 placeholder="AIzaSy..."
-                className="w-full p-1.5 px-2 bg-s2 border outline-none border-muted/50 focus:border-primary rounded-lg text-xs text-foreground disabled:opacity-50"
+                className="[-webkit-text-security:disc] [text-security:disc] w-full p-1.5 px-2 bg-s2 border outline-none border-muted/50 focus:border-primary rounded-lg text-xs text-foreground disabled:opacity-50"
             />
         </form>
     )
