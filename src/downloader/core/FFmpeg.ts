@@ -1,15 +1,19 @@
-import { FFmpeg } from "@ffmpeg/ffmpeg"
+import { FFmpeg, FFFSType } from "@ffmpeg/ffmpeg"
 import { GetPyodide } from "src/downloader/helper/Pyodide"
 import { General } from 'src/Config'
 import { GetAssets, GetDecompressedModule } from "src/downloader/utility/Assets"
+import { NativeFS } from "src/downloader/utility/NativeFS"
 import { Debugger } from "src/downloader/helper/Debug"
 
-let loaded = false
+let loadPromise: Promise<void> | null = null
 export let ffmpeg: FFmpeg | undefined
 
 export const Config = {
     DisableUnlink: false,
-    Debug: new Debugger("FFMpeg")
+    Debug: new Debugger("FFMpeg"),
+    // True when the user picked a folder. The handle itself lives in the content
+    // script (youtube.com origin); file I/O is proxied through NativeFS().
+    UseNativeFS: false
 }
 
 export const PatchWorker = () => {
@@ -58,39 +62,55 @@ const FetchFile = async (file: string | URL | File | Blob) => {
         data = await ReadBlob(file)
     else
         return new Uint8Array()
-    
+
 
     return new Uint8Array(data)
 }
 
-const LoadFFMpeg = async () => {
-    General.ShowLogs.FFMpeg && console.log("[ffmpeg] loading")
-    ffmpeg = new FFmpeg()
+const LoadFFMpeg = () => {
+    if (!loadPromise) {
+        loadPromise = (async () => {
+            General.ShowLogs.FFMpeg && console.log("[ffmpeg] loading")
+            ffmpeg = new FFmpeg()
 
-    Config.Debug.Log("Decompressing and loading FFMpeg")
-    const blob = await GetDecompressedModule("/libs/ffmpeg/ffmpeg-core.wasm.br")
+            Config.Debug.Log("Decompressing and loading FFMpeg")
+            const blob = await GetDecompressedModule("/libs/ffmpeg/ffmpeg-core.wasm.br")
 
-    await ffmpeg.load({
-        coreURL: GetAssets("/libs/ffmpeg/ffmpeg-core.js"),
-        wasmURL: blob,
-    })
+            await ffmpeg.load({
+                coreURL: GetAssets("/libs/ffmpeg/ffmpeg-core.js"),
+                wasmURL: blob as string
+            })
 
-    loaded = true
-    General.ShowLogs.FFMpeg && console.log("[ffmpeg] loaded")
-    Config.Debug.Log("Loaded FFMpeg")
-    return Bridge
+            General.ShowLogs.FFMpeg && console.log("[ffmpeg] loaded")
+            Config.Debug.Log("Loaded FFMpeg")
+        })()
+    }
+    return loadPromise
 }
 
 export async function Bridge(mode: "ffmpeg" | "ffprobe", args: any[], joint_out: boolean) {
     try {
-        if (!loaded) await LoadFFMpeg()
+        await LoadFFMpeg()
 
         let temp_count = 0
         const movedFromPyodide = new Set<string>()
         const copiedToProbe = new Set<string>()
+        const writePromises: Promise<unknown>[] = []
 
         const pyodide = await GetPyodide()
         if (!pyodide || !ffmpeg) return
+
+        const useNativeFS = Config.UseNativeFS
+        const workerFSFiles: File[] = []
+        const workerFSSeen = new Set<string>()
+
+        // Ask the content script for a File snapshot of a file in the chosen folder.
+        // File/Blob objects can cross origins; directory handles cannot.
+        const queueNativeInput = async (basename: string) => {
+            if (workerFSSeen.has(basename)) return
+            workerFSSeen.add(basename)
+            workerFSFiles.push(await NativeFS<File>("getFile", { name: basename }))
+        }
 
         if (mode === "ffmpeg") {
             let is_input = false
@@ -105,20 +125,27 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", args: any[], joint_out:
 
                     if (file.includes("://")) {
                         const temp_name = `temp${temp_count}`
-                        await ffmpeg.writeFile(temp_name, await FetchFile(file))
                         args[index] = temp_name
                         temp_count += 1
+                        writePromises.push(FetchFile(file).then(data => ffmpeg!.writeFile(temp_name, data)))
                     } else if (file.startsWith("/")) {
                         const basename = file.split("/").pop()!
-                        args[index] = basename
 
-                        if (!movedFromPyodide.has(file)) {
-                            movedFromPyodide.add(file)
-                            General.ShowLogs.FFMpeg && console.log(`moving file ${file} from pyodide to ffmpeg (${basename})`)
-                            await ffmpeg.writeFile(basename, pyodide.FS.readFile(file))
-                            
-                            if (!(file.includes("m4a") || file.includes("webm")))
-                                pyodide.FS.unlink(file)
+                        if (useNativeFS && file.startsWith(General.OutputFolder + "/")) {
+                            args[index] = `/input/${basename}`
+                            await queueNativeInput(basename)
+                        } else {
+                            args[index] = basename
+
+                            if (!movedFromPyodide.has(file)) {
+                                movedFromPyodide.add(file)
+                                General.ShowLogs.FFMpeg && console.log(`moving file ${file} from pyodide to ffmpeg (${basename})`)
+                                const data = pyodide.FS.readFile(file)
+                                writePromises.push(ffmpeg.writeFile(basename, data))
+
+                                if (!(file.includes("m4a") || file.includes("webm")))
+                                    pyodide.FS.unlink(file)
+                            }
                         }
                     }
                     is_input = false
@@ -138,46 +165,60 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", args: any[], joint_out:
                     args.splice(i, 2)
                     i--
                 }
-            
+
         } else if (mode === "ffprobe") {
             for (let i = 0; i < args.length; i++) {
                 let candidate = String(args[i])
                 const isNextArg = candidate === "-i" && i + 1 < args.length
                 if (isNextArg) candidate = String(args[i + 1])
                 else if (!candidate.startsWith(General.OutputFolder + "/") && !candidate.startsWith("file:")) continue
-                
+
                 const cleanPath = candidate.startsWith("file:") ? candidate.slice(5) : candidate
                 if (cleanPath.startsWith(General.OutputFolder + "/")) {
                     const basename = cleanPath.split("/").pop()!
-                    if (isNextArg) args[i + 1] = basename
-                    else args[i] = basename
+                    if (useNativeFS) {
+                        const mapped = `/input/${basename}`
+                        if (isNextArg) args[i + 1] = mapped
+                        else args[i] = mapped
 
-                    if (!copiedToProbe.has(cleanPath)) {
-                        copiedToProbe.add(cleanPath)
-                        General.ShowLogs.FFMpeg && console.log(`moving file ${cleanPath} from pyodide to ffprobe (${basename})`)
-                        await ffmpeg.writeFile(basename, pyodide.FS.readFile(cleanPath))
+                        await queueNativeInput(basename)
+                    } else {
+                        if (isNextArg) args[i + 1] = basename
+                        else args[i] = basename
+
+                        if (!copiedToProbe.has(cleanPath)) {
+                            copiedToProbe.add(cleanPath)
+                            General.ShowLogs.FFMpeg && console.log(`moving file ${cleanPath} from pyodide to ffprobe (${basename})`)
+                            writePromises.push(ffmpeg.writeFile(basename, pyodide.FS.readFile(cleanPath)))
+                        }
                     }
                 }
             }
         }
 
+        if (workerFSFiles.length > 0) {
+            await ffmpeg.createDir("/input").catch(() => {})
+            await ffmpeg.mount(FFFSType.WORKERFS, { files: workerFSFiles }, "/input")
+        }
+        if (writePromises.length > 0) await Promise.all(writePromises)
+
         General.ShowLogs.FFMpeg && console.log(`running ${mode} command`, args)
 
-        let stdout = ""
-        let stderr = ""
+        const stdoutChunks: string[] = []
+        const stderrChunks: string[] = []
 
         const logcallback = ({ type, message }: { type: string; message: string }) => {
             switch (type) {
                 case "stdout":
-                    stdout += message
+                    stdoutChunks.push(message)
                     General.ShowLogs.FFMpeg && console.log("[ffmpeg]", message)
                     break
                 case "stderr":
-                    if (joint_out) 
-                        stdout += message
-                    else 
-                        stderr += message
-                    
+                    if (joint_out)
+                        stdoutChunks.push(message)
+                    else
+                        stderrChunks.push(message)
+
                     General.ShowLogs.FFMpeg && console.log("[FFMpeg]", message)
                     break
                 default:
@@ -186,9 +227,11 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", args: any[], joint_out:
         }
         ffmpeg.on("log", logcallback)
 
-        const progresscallback = ({ progress, time }: { progress: number; time: number }) => (General.ShowLogs.FFMpeg) && console.log("[FFMpeg]", progress, time)
-        
-        ffmpeg.on("progress", progresscallback)
+        const progresscallback = General.ShowLogs.FFMpeg
+            ? ({ progress, time }: { progress: number; time: number }) => console.log("[FFMpeg]", progress, time)
+            : undefined
+
+        if (progresscallback) ffmpeg.on("progress", progresscallback)
 
         let code: number
 
@@ -196,29 +239,45 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", args: any[], joint_out:
         else code = await ffmpeg.ffprobe(args)
 
         ffmpeg.off("log", logcallback)
-        ffmpeg.off("progress", progresscallback)
+        if (progresscallback) ffmpeg.off("progress", progresscallback)
+
+        if (workerFSFiles.length > 0) {
+            await ffmpeg.unmount("/input").catch(() => {})
+            await ffmpeg.deleteDir("/input").catch(() => {})
+        }
 
         if (code !== 0) {
             General.ShowLogs.FFMpeg && console.log(`${mode} command failed with code ${code}`)
         } else if (mode === "ffmpeg") {
             const lastarg = String(args.at(-1) ?? "")
             if (lastarg && !lastarg.startsWith("-") && !lastarg.includes(":")) {
-                const pyodideOut = `${General.OutputFolder}/${lastarg}`
-                General.ShowLogs.FFMpeg && console.log(`moving file ${lastarg} from ffmpeg to pyodide (${pyodideOut})`)
-                pyodide.FS.writeFile(pyodideOut, await ffmpeg.readFile(lastarg))
+                const outData = await ffmpeg.readFile(lastarg)
+                if (useNativeFS) {
+                    General.ShowLogs.FFMpeg && console.log(`writing file ${lastarg} from ffmpeg to NativeFS`)
+                    const bytes = typeof outData === "string" ? new TextEncoder().encode(outData) : outData
+                    // Transfer the buffer instead of copying it (the output can be large).
+                    await NativeFS("writeFile", { name: lastarg, data: bytes }, [bytes.buffer as ArrayBuffer])
+                } else {
+                    const pyodideOut = `${General.OutputFolder}/${lastarg}`
+                    General.ShowLogs.FFMpeg && console.log(`moving file ${lastarg} from ffmpeg to pyodide (${pyodideOut})`)
+                    pyodide.FS.writeFile(pyodideOut, outData)
+                }
                 await ffmpeg.deleteFile(lastarg)
             }
         }
 
         General.ShowLogs.FFMpeg && console.log("Deleting ffmpeg files")
         Config.Debug.Log("Deting temporary files from FFMpeg")
-        
-        for (const file of await ffmpeg.listDir("/"))
-            if (!file.isDir && file.name !== "." && file.name !== "..")
-                await ffmpeg.deleteFile("/" + file.name).catch(() => {})
+
+        const dirEntries = await ffmpeg.listDir("/")
+        await Promise.all(
+            dirEntries
+                .filter(file => !file.isDir && file.name !== "." && file.name !== "..")
+                .map(file => ffmpeg!.deleteFile("/" + file.name).catch(() => {}))
+        )
 
         General.ShowLogs.FFMpeg && console.log("FFMpeg command finished")
-        return [stdout, stderr, code]
+        return [stdoutChunks.join(""), stderrChunks.join(""), code]
     } catch (err) {
         const e = err as Error
         console.warn("[FFMpeg]", e, e.toString())

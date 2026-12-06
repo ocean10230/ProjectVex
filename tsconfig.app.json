@@ -25,6 +25,7 @@
 
     "paths": {
       "src/*": [ "./src/*" ],
+      "core/*": [ "./src/downloader/*" ],
 
       "frontend/*": [ "./frontend/*" ],
       "components/*": [ "./frontend/components/*" ],

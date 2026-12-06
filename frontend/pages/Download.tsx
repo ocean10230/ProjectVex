@@ -32,7 +32,7 @@ export function VideoDownloading() {
     const history = UseHistory()
 
     useEffect(() => window.postMessage({ type: Messages.DownloadVideo, format: selected_media }, "*"), [])
-    useEffect(() => logEndRef.current?.scrollIntoView({ behavior: "smooth" }) , [logs.logs.length])
+    useEffect(() => logEndRef.current?.scrollIntoView({ behavior: "auto" }) , [logs.logs.length])
 
     useEffect(() => {
         if (logs.Status !== 2 || !video) return
@@ -95,7 +95,7 @@ export function VideoDownloading() {
                             <motion.div
                                 exit={{ opacity: 0, y: 10, filter: "blur(10px)" }}
                                 transition={Transition}
-                                className="flex flex-col gap-2 p-3 rounded-xl bg-bg2 border border-border w-full min-w-0"
+                                className="flex flex-col gap-2 p-3 rounded-lg bg-bg2 border border-border w-full min-w-0"
                             >
                                 <div className="flex items-center justify-between text-xs font-medium">
                                     <span>{downloadedMB}/{num} MB</span>

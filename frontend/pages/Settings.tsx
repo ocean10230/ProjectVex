@@ -51,7 +51,7 @@ export function Settings() {
             </div>
 
             {/* Dynamic Content Display Area */}
-            <div className="h-full flex-1 p-2 overflow-y-auto relative">
+            <div className="h-full flex-1 p-2 compact:py-3 overflow-y-auto relative">
                 <AnimatePresence>
                     <Outlet />
                 </AnimatePresence>

@@ -14,6 +14,7 @@ declare interface SettingsState {
     DefaultQuality: DefaultQualityType
     FileNameTemplate: string
     SaveHistory: boolean
+    UseNativeFS: boolean
 
     SetYoutubeApiKey: (YoutubeApiKey: string) => void
     SetConfirmation: (Confirmation: boolean) => void
@@ -26,5 +27,6 @@ declare interface SettingsState {
     SetDefaultQuality: (DefaultQuality: DefaultQualityType) => void
     SetFileNameTemplate: (FileNameTemplate: string) => void
     SetSaveHistory: (SaveHistory: boolean) => void
+    SetUseNativeFS: (UseNativeFS: boolean) => void
     ResetSettings: () => void
 }

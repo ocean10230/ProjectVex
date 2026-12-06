@@ -29,7 +29,11 @@ export const Messages = {
     IframePosition: "ChangeIframePosition",
 
     ClosePopup: "ClosePopup",
-    StopDownload: "TerminateDownloadWorker"
+    StopDownload: "TerminateDownloadWorker",
+    GetNativeFSSetting: "GetNativeFSSetting",
+    NativeFSSetting: "NativeFSSetting",
+    NativeFSRequest: "NativeFSRequest",
+    NativeFSResponse: "NativeFSResponse"
 }
 
 export const UIConfig = {

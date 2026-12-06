@@ -4,7 +4,7 @@ declare global {
     interface Window {
         AddResolution: (Resolution: string, Extension: string, Size: number, ID: string) => void
         AddAudio: (Bitrate: number, Extension: string, Size: number, ID: string) => void
-        
+
         FFMpegBridge: any
         CreateWorker: () => any
         SetIsAudio: (boolean: boolean) => any
@@ -14,20 +14,26 @@ declare global {
 }
 
 import { ProxyFetch, Response, SpawnWorker } from 'src/proxy/HttpWorker'
-import { DynamicPromise as promise_init } from 'src/downloader/utility/Promise'
-import { GetPyodide, StandardHandler } from 'src/downloader/helper/Pyodide'
-import { Config, Bridge, PatchWorker } from 'src/downloader/core/FFmpeg'
-import PythonScript from "src/downloader/core/Download.py?raw"
+import { Debugger } from 'core/helper/Debug'
+import { StandardHandler } from 'core/helper/STDHandler'
+import { GetAssets, GetDecompressedModule } from 'core/utility/Assets'
+import { NativeFS, SetNativeFSPort, OnNativeFSResponse } from 'core/utility/NativeFS'
+import { DynamicPromise } from 'core/utility/Promise'
+import { GetPyodide } from 'core/helper/Pyodide'
+import { Config, Bridge, PatchWorker } from 'core/core/FFmpeg'
+import PythonScript from "core/core/Download.py?raw"
 
-import { Debugger } from 'src/downloader/helper/Debug'
-import { GetAssets } from 'src/downloader/utility/Assets'
 import { General, Messages } from 'src/Config'
 import axios from "xior"
 
 const Debug = new Debugger("Worker")
-let Download = promise_init<string>()
-let Format = promise_init<string>()
-let Evaluation = promise_init<string>()
+let Download = DynamicPromise<string>()
+let Format = DynamicPromise<string>()
+let Evaluation = DynamicPromise<string>()
+// The directory handle can't cross from the youtube.com page to this extension
+// origin, so only the "user picked a folder" flag is sent. All file I/O goes
+// through NativeFS() requests handled by the content script.
+let NativeFSSetting = DynamicPromise<{ useNativeFS: boolean }>()
 
 let Runtime: PyodideInterface
 let Request: MessagePort
@@ -44,7 +50,7 @@ const Receive = (event: MessageEvent<any>) => {
 
     if (General.ShowLogs.Messages)
         console.log("IFrame->Worker", message)
-    
+
     switch (message.type) {
         case Messages.VideoURL:
             Download.Resolve(message.dlurl)
@@ -58,6 +64,12 @@ const Receive = (event: MessageEvent<any>) => {
         case Messages.DownloadVideo:
             Format.Resolve(message.format)
             break
+        case Messages.NativeFSSetting:
+            NativeFSSetting.Resolve({ useNativeFS: Boolean(message.useNativeFS) })
+            break
+        case Messages.NativeFSResponse:
+            OnNativeFSResponse(message)
+            break
     }
 }
 
@@ -67,31 +79,54 @@ async function MainWorker() {
     PatchWorker()
 
     Debug.Log("Loading Python")
+    const wheelsPromise = Promise.all([ GetWheel('yt-dlp'), GetWheel('yt-dlp-ytse') ])
     const pyodide = await GetPyodide()
 
     {
         Runtime = pyodide
         pyodide.FS.mkdirTree("/usr/lib")
-        Request.postMessage({ type: Messages.RuntimeInitialization })
-        Debug.Log("Loading cryptography libraries...")
-        await Promise.all(["libcrypto.so", "libssl.so"].map(async f => pyodide.FS.writeFile(
-            `/usr/lib/${f}`, new Uint8Array(
-                await (
-                    await fetch(
-                        GetAssets(`/libs/pyodide/openssl-1.1.1w/${f}`)
-                    )
-                ).arrayBuffer()
-            )
-        )))
-        await pyodide.loadPackage(GetAssets(`/libs/pyodide/openssl-1.1.1w/ssl.whl`))
-
         pyodide.FS.mkdirTree("/lib/python3.12/site-packages/pyodide_http_fork")
-        Debug.Log("Loading HTTP Proxy client...")
-        await Promise.all(["__init__.py", "_core.py", "_requests.py", "_streaming.py", "_urllib.py"].map(async f => pyodide.FS.writeFile(`/lib/python3.12/site-packages/pyodide_http_fork/${f}`, await (await fetch(GetAssets(`/libs/pyodide_http_fork/pyodide_http/${f}`))).text())))
+        Request.postMessage({ type: Messages.RuntimeInitialization })
+        Debug.Log("Loading cryptography and HTTP proxy libraries...")
+
+        await Promise.all([
+            ...["libcrypto.so", "libssl.so"].map(async f => {
+                const decompressed = await GetDecompressedModule(`/libs/pyodide/openssl-1.1.1w/${f}.br`, "application/octet-stream", true)
+                pyodide.FS.writeFile(`/usr/lib/${f}`, decompressed)
+            }),
+            ...["__init__.py", "_core.py", "_requests.py", "_streaming.py", "_urllib.py"].map(async f => pyodide.FS.writeFile(
+                `/lib/python3.12/site-packages/pyodide_http_fork/${f}`,
+                await (await fetch(GetAssets(`/libs/pyodide_http_fork/pyodide_http/${f}`))).text()
+            )),
+            pyodide.loadPackage(GetAssets(`/libs/pyodide/openssl-1.1.1w/ssl.whl`))
+        ])
     }
-    
-    await pyodide.loadPackage(await Promise.all([ GetWheel('yt-dlp'), GetWheel('yt-dlp-ytse') ]))
+
+    await pyodide.loadPackage(await wheelsPromise)
     Debug.Log("Fully initialized python runtime")
+
+    const nativeFSMountPromise = NativeFSSetting.Promise.then((nativeFSConfig) => {
+        if (nativeFSConfig.useNativeFS) {
+            Config.UseNativeFS = true
+            Debug.Log("Using direct NativeFS streaming at " + General.OutputFolder)
+        }
+    })
+
+    Object.assign(self, {
+        NativeFSActive: () => Config.UseNativeFS,
+        NativeFSWriteChunk: (filename: string, offset: number, data: Uint8Array, truncate: boolean) => {
+            // Copy out of wasm memory, then transfer the copy to avoid a second clone.
+            const copy = new Uint8Array(data.byteLength)
+            copy.set(data)
+            return NativeFS("write", { name: filename, offset, data: copy, truncate }, [copy.buffer])
+        },
+        NativeFSClose: (filename: string) => NativeFS("close", { name: filename }),
+        NativeFSRename: (oldName: string, newName: string) => NativeFS("rename", { oldName, newName }),
+        NativeFSUnlink: (filename: string) => NativeFS("unlink", { name: filename }),
+        NativeFSGetSize: (filename: string) => NativeFS<number>("size", { name: filename }),
+        // [size, mtimeSeconds] or null when the file doesn't exist
+        NativeFSStat: (filename: string) => NativeFS<[number, number] | null>("stat", { name: filename })
+    })
 
     pyodide.globals.set("url", await Download.Promise)
     pyodide.globals.set("output_folder", General.OutputFolder)
@@ -105,11 +140,24 @@ async function MainWorker() {
     Format.Promise.then((Format) => { IsAudio = Format.startsWith("worstvideo") })
 
     await pyodide.runPythonAsync(PythonScript)
-    
+
+    // Don't hang forever if the setting message was lost.
+    await Promise.race([
+        nativeFSMountPromise,
+        new Promise<void>(resolve => setTimeout(resolve, 5000))
+    ])
+
+    if (Config.UseNativeFS) {
+        const files = await NativeFS<string[]>("list")
+        const filename = files.find((f: string) => (IsAudio ? f.includes("m4a") || f.includes("webm") : true))
+        Request.postMessage({ type: Messages.VideoDownloaded, Name: filename })
+        return
+    }
+
     const files = pyodide.FS.readdir(General.OutputFolder).filter((f: string) => f !== '.' && f !== '..' )
     const filename = files.find((f: string) => (IsAudio ? f.includes("m4a") || f.includes("webm") : true))
     const fileBytes = pyodide.FS.readFile(General.OutputFolder + "/" + filename)
-    
+
     files.forEach(file => pyodide.FS.unlink(General.OutputFolder + "/" + file))
 
     const blobURL = URL.createObjectURL(new Blob([fileBytes as BlobPart], { type: "video/mp4" }))
@@ -120,33 +168,35 @@ onmessage = event => {
     if (event.data === "init") {
         Request = event.ports[0]
         Request.onmessage = Receive
+        Request.onmessageerror = (e) => console.error("[Worker] messageerror", e)
+        SetNativeFSPort(Request)
 
         Config.Debug = new Debugger("FFMpeg", Request)
         Debug.SetLoggingPort(Request)
         Debug.Log("Intiailizing download worker...")
-        
+
         {
             self.CreateWorker = SpawnWorker
             self.FFMpegBridge = Bridge
             self.SetIsAudio = (b) => { Config.DisableUnlink = b }
 
             self.Sandbox = async (code) => {
-                Evaluation = promise_init()
+                Evaluation = DynamicPromise()
                 Request.postMessage({ type: Messages.Sandbox, code })
                 return await Evaluation.Promise
             }
         }
-        
+
         {
             self.AddResolution = (resolution, extension, size, id) => {
                 if (extension.toLowerCase() !== "mp4" || !size) return
                 const dimensions = resolution.split('x').map(Number)
                 const shortSide = Math.min(...dimensions)
                 if (isNaN(shortSide)) return
-                Request.postMessage({ 
-                    type: Messages.PushVideoQuality, 
-                    resolution: shortSide, 
-                    size, id 
+                Request.postMessage({
+                    type: Messages.PushVideoQuality,
+                    resolution: shortSide,
+                    size, id
                 })
             }
 

@@ -1,5 +1,5 @@
 import { Video, AudioLines, Download, XCircle, Loader2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { FormatBytes } from 'functions/Format'
@@ -14,6 +14,17 @@ import Preferences, { PreferenceContext } from 'hooks/preferences/Youtube'
 
 import FetchVideoInfo from 'functions/Video'
 import { IsDevelopment } from 'hooks/utilities/Development'
+import { Messages } from 'src/Config'
+
+function pickOutputDirectory() {
+    const useNativeFS = PreferenceContext.getState().UseNativeFS
+    window.postMessage(
+        useNativeFS
+            ? { type: Messages.NativeFSSetting, requestPicker: true }
+            : { type: Messages.NativeFSSetting, useNativeFS: false },
+        "*"
+    )
+}
 
 const types = [
     "rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-primary to-secondary text-accent-text",
@@ -34,7 +45,7 @@ interface FileTypeTabsProps {
     onChange: (type: FileType) => void
 }
 
-const HandleDownload = (
+const HandleDownload = async (
     qualities: BaseQuality[],
     selection: string,
     setLocation: (to: string) => void
@@ -62,8 +73,9 @@ const HandleDownload = (
                 <button
                     key="confirm-download"
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                         state.SetDisplay(false)
+                        await pickOutputDirectory()
                         setLocation("/download")
                     }}
                     className="accent px-3 py-1 text-xs"
@@ -76,6 +88,7 @@ const HandleDownload = (
         return
     }
 
+    await pickOutputDirectory()
     setLocation("/download")
 }
 
@@ -104,18 +117,25 @@ function FileTypeTabs({ type, onChange }: FileTypeTabsProps) {
 export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t: FileType) => void }) {
     const qualities = VideoData((state) => state.Qualities)
     const defaultQuality = Preferences((state) => state.DefaultQuality)
-    const data = VideoData()
+    const setDownloadedQualityID = VideoData((state) => state.setDownloadedQualityID)
+    const setSelectionId = VideoData((state) => state.setSelectionId)
     
     const [selectedVideoId, setSelectedVideoId] = useState<string>("")
     const [selectedAudioId, setSelectedAudioId] = useState<string>("")
 
-    const videoQualities = qualities
-        .filter((q): q is VideoQuality => q.type === "video" && q.resolution <= 1080 && q.size <= Math.pow(2, 32))
-        .sort((a, b) => b.resolution - a.resolution)
+    const videoQualities = useMemo(
+        () => qualities
+            .filter((q): q is VideoQuality => q.type === "video" && q.resolution <= 1080 && q.size <= Math.pow(2, 32))
+            .sort((a, b) => b.resolution - a.resolution),
+        [qualities]
+    )
 
-    const audioQualities = qualities
-        .filter((q): q is AudioQuality => q.type === "audio" && q.size <= Math.pow(2, 32))
-        .sort((a, b) => b.bitrate - a.bitrate)
+    const audioQualities = useMemo(
+        () => qualities
+            .filter((q): q is AudioQuality => q.type === "audio" && q.size <= Math.pow(2, 32))
+            .sort((a, b) => b.bitrate - a.bitrate),
+        [qualities]
+    )
 
     useEffect(() => {
         if (videoQualities.length > 0 && !videoQualities.some(q => q.id === selectedVideoId)) {
@@ -139,8 +159,8 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
             ? `${currentSelection}+ba[acodec^=mp4a]/${currentSelection}+ba[ext=m4a]/${currentSelection}+ba/${currentSelection}`
             : `worstvideo[ext=mp4]+${currentSelection}`
 
-        data.setDownloadedQualityID(format)
-        data.setSelectionId(currentSelection)
+        setDownloadedQualityID(format)
+        setSelectionId(currentSelection)
     }, [type, currentSelection])
 
     const navigate = useNavigate()
@@ -196,7 +216,8 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
 }
 
 export function RightPanel() {
-    const { video, channel } = VideoData()
+    const video = VideoData((state) => state.video)
+    const channel = VideoData((state) => state.channel)
 
     return (
         <div className="flex flex-col justify-between flex-1 min-w-0 overflow-hidden h-full">
@@ -209,8 +230,12 @@ export function RightPanel() {
 }
 
 export function Main() {
-    const { DefaultFormat, StaticPlaceholders } = Preferences()
-    const { url, channel, videoInfoStatus, videoInfoError } = VideoData()
+    const DefaultFormat = Preferences((state) => state.DefaultFormat)
+    const StaticPlaceholders = Preferences((state) => state.StaticPlaceholders)
+    const url = VideoData((state) => state.url)
+    const channel = VideoData((state) => state.channel)
+    const videoInfoStatus = VideoData((state) => state.videoInfoStatus)
+    const videoInfoError = VideoData((state) => state.videoInfoError)
     const [type, setType] = useState<FileType>(DefaultFormat)
     const IsDev = IsDevelopment()
 

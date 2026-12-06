@@ -8,7 +8,7 @@ const encoder = new TextEncoder()
 const connections: Record<number, Connection> = {}
 let nextConnectionID = 1
 
-function writeError(intBuffer: Int32Array, byteBuffer: Uint8Array, error: unknown): void {
+const WriteErr = (intBuffer: Int32Array, byteBuffer: Uint8Array, error: unknown): void => {
     const message = error instanceof Error ? error.message : String(error)
     const errorBytes = encoder.encode(message)
     const len = Math.min(errorBytes.length, byteBuffer.length)
@@ -92,7 +92,7 @@ self.addEventListener("message", async (event: MessageEvent<WorkerMessage>): Pro
         } catch (error) {
             console.log("Request exception:", error)
             delete connections[data.getMore]
-            writeError(intBuffer, byteBuffer, error)
+            WriteErr(intBuffer, byteBuffer, error)
         }
         return
     }
@@ -131,7 +131,7 @@ self.addEventListener("message", async (event: MessageEvent<WorkerMessage>): Pro
         Atomics.notify(intBuffer, 0)
     } catch (error) {
         console.log("Request exception:", error)
-        writeError(intBuffer, byteBuffer, error)
+        WriteErr(intBuffer, byteBuffer, error)
     }
 })
 

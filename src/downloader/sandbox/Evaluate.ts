@@ -1,4 +1,4 @@
-export async function Sandbox(raw: string) {
+export const Sandbox = async (raw: string): Promise<string> => {
     return new Promise((resolve) => {
         const code = raw.replaceAll("await import('npm:", "await import('https://esm.sh/")
         const iframe = document.createElement("iframe")

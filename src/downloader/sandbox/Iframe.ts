@@ -20,6 +20,8 @@ const ReceiveFromBackground = (event: MessageEvent<any>) => {
         case Messages.ProxyResult:
         case Messages.SandboxResult:
         case Messages.DownloadVideo:
+        case Messages.NativeFSSetting:
+        case Messages.NativeFSResponse:
             worker_port.postMessage(message)
             break
         case Messages.VideoURL:
@@ -55,24 +57,25 @@ function ReceiveFromWorker(event: MessageEvent<any>) {
 
     switch (message.type) {
         case Messages.Console:
-            respond.postMessage(message)
-            break
         case Messages.Sandbox:
-            respond.postMessage(message)
-            break
-        case Messages.RequestProxiedFetch:
-            proxy.postMessage(message)
-            break
         case Messages.RuntimeInitialization:
-            respond.postMessage(message)
-            break
         case Messages.PushVideoQuality:
-            respond.postMessage(message)
-            break
         case Messages.PushAudioQuality:
             respond.postMessage(message)
             break
+
+        case Messages.RequestProxiedFetch:
+            proxy.postMessage(message)
+            break
+        case Messages.NativeFSRequest:
+            respond.postMessage(message, message.data?.buffer ? [message.data.buffer] : [])
+            break
         case Messages.VideoDownloaded:
+            if (!message.blobURL) {
+                respond.postMessage(message)
+                break
+            }
+
             let a = document.createElement("a")
             document.body.appendChild(a)
             

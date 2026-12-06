@@ -1,6 +1,7 @@
 import Switch from "components/ui/Switch"
 import ThemeContext from "hooks/themes/Display"
 import PreferenceContext from "hooks/preferences/Youtube"
+import OptionDescription from "frontend/components/ui/pages/SettingsDescription"
 
 export function Preference() {
     const Settings = PreferenceContext()
@@ -36,12 +37,13 @@ export function Preference() {
                 </div>
 
                 <div className="w-full justify-between flex items-center text-sm font-medium">
-                    <div className="flex flex-col leading-3.5">
-                        <p>Confirmation</p>
-                        <p className="text-xs font-normal text-muted w-50">
-                            Ask to confirm the downloaded video & format to prevent unneccessary waste of resources
-                        </p>
+                    <div className="w-80">
+                        <OptionDescription
+                            Title="Confirmation"
+                            Description="Ask to confirm the downloaded video & format to prevent unneccessary waste of resources"
+                        />
                     </div>
+                    
                     <Switch
                         Checked={Settings.Confirmation}
                         OnChecked={(v) => Settings.SetConfirmation(v)}
@@ -49,12 +51,11 @@ export function Preference() {
                 </div>
 
                 <div className="w-full justify-between flex items-center text-sm font-medium">
-                    <div className="flex flex-col leading-3.5">
-                        <p>Close on completion</p>
-                        <p className="text-xs font-normal text-muted w-50">
-                            Close this pop-up after done downloading
-                        </p>
-                    </div>
+                    <OptionDescription
+                        Title="Close on completion"
+                        Description="Close this pop-up after done downloading"
+                    />
+
                     <Switch
                         Checked={Settings.CloseOnCompletion}
                         OnChecked={(v) => Settings.SetCloseOnCompletion(v)}
@@ -75,12 +76,11 @@ export function Preference() {
                 </div>
 
                 <div className="w-full justify-between flex items-center text-sm font-medium">
-                    <div className="flex flex-col leading-3.5">
-                        <p>Send anonymized analytics</p>
-                        <p className="text-xs font-normal text-muted w-50">
-                            Allow the extension to send analytics for our website
-                        </p>
-                    </div>
+                    <OptionDescription
+                        Title="Send anonymized analytics"
+                        Description="Allow the extension to send analytics for our website"
+                    />
+                
                     <Switch
                         Checked={Settings.SendAnonymizedAnalytics}
                         OnChecked={(v) => Settings.SetSendAnonymizedAnalytics(v)}
@@ -88,12 +88,11 @@ export function Preference() {
                 </div>
 
                 <div className="w-full justify-between flex items-center text-sm font-medium">
-                    <div className="flex flex-col leading-3.5">
-                        <p>Automatic error report</p>
-                        <p className="text-xs font-normal text-muted w-50">
-                            When an error occur, this optionw will report the trace and the error to our server if it's enabled
-                        </p>
-                    </div>
+                    <OptionDescription
+                        Title="Automatic error report"
+                        Description="When an error occur, this optionw will report the trace and the error to our server if it's enabled"
+                    />
+
                     <Switch
                         Checked={Settings.AutomaticErrorReport}
                         OnChecked={(v) => Settings.SetAutomaticErrorReport(v)}
@@ -101,12 +100,11 @@ export function Preference() {
                 </div>
 
                 <div className="w-full justify-between flex items-center text-sm font-medium">
-                    <div className="flex flex-col leading-3.5">
-                        <p>Check for updates</p>
-                        <p className="text-xs font-normal text-muted w-50">
-                            Automatically check for new updates on launch
-                        </p>
-                    </div>
+                    <OptionDescription
+                        Title="Check for updates"
+                        Description="Automatically check for new updates on launch"
+                    />
+
                     <Switch
                         Checked={Settings.AutoCheckUpdates}
                         OnChecked={(v) => Settings.SetAutoCheckUpdates(v)}

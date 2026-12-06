@@ -43,6 +43,7 @@ export default defineConfig({
   resolve: {
     alias: {
       'src': path.resolve(__dirname, 'src'),
+      'core': path.resolve(__dirname, 'src', 'downloader'),      
 
       "frontend": path.resolve(__dirname, 'frontend'),
       "components": path.resolve(__dirname, 'frontend', 'components'),

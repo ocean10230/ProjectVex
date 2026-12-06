@@ -2,7 +2,7 @@ export default function Channel({
     channel
 }: { channel?: Channel }) {
     return (
-        <div className="flex items-center justify-between p-3 rounded-xl bg-bg2 border border-border">
+        <div className="flex items-center justify-between p-3 rounded-lg bg-bg2 border border-border">
             <div className="flex items-center gap-2">
                 <div className="overflow-hidden size-8 primary-element rounded-full">
                     {

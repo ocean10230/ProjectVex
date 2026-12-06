@@ -2,8 +2,8 @@ import { FormatDuration } from "functions/Format"
 
 export default function VideoPreviewCard({ video }: { video?: YoutubeVideoInfo }) {
     return (
-        <div className="flex flex-col gap-2 p-3 rounded-xl bg-bg2 border border-border w-full min-w-0">
-            <div className="w-full flex items-center gap-2 primary-element p-0 relative rounded-xl overflow-hidden">
+        <div className="flex flex-col gap-2 p-3 rounded-lg bg-bg2 border border-border w-full min-w-0">
+            <div className="w-full flex items-center gap-2 primary-element p-0 relative rounded-lg overflow-hidden">
                 <div className="w-full aspect-video rounded-lg overflow-hidden relative">
                     {
                         video?.snippet.thumbnails && <img 

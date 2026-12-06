@@ -11,13 +11,8 @@ export function About() {
 
     const checkUpdate = async () => {
         setUpdateStatus("checking")
-
         const latest = await fetchLatestVersion()
-        if (!latest) {
-            setUpdateStatus("idle")
-            return
-        }
-
+        if (!latest) return setUpdateStatus("idle")
         setUpdateStatus(latest === manifest.version ? "latest" : "available")
     }
 

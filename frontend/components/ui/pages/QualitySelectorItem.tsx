@@ -12,7 +12,7 @@ export function QualitySelectorItem({
 }: QualityItemProps & { isSkeleton?: boolean, index: number }) {
     if (isSkeleton) {
         return (
-            <div className="flex items-center justify-between p-2 px-3.25 rounded-xl border border-s1 bg-s shrink-0">
+            <div className="flex items-center justify-between p-2 px-3.25 rounded-lg border border-s1 bg-s shrink-0">
                 <div className="flex flex-col gap-1.5">
                     <div className="h-4 w-14 rounded-md bg-linear-to-r from-s1 to-s2 animate-pulse" />
                     <div className="h-3 w-22 rounded-md bg-linear-to-r from-s1 to-s2 animate-pulse" />
@@ -35,7 +35,7 @@ export function QualitySelectorItem({
             }}
 
             onClick={onSelect}
-            className={`flex items-center justify-between p-2 px-3.25 rounded-xl border shrink-0 cursor-pointer transition-colors duration-200 ${
+            className={`flex items-center justify-between p-2 px-3.25 rounded-lg border shrink-0 cursor-pointer transition-colors duration-200 ${
                 selected ? "bg-primary/20 border-primary/20" : "bg-s border-s1 hover:border-border hover:bg-s2/40"
             }`}
         >

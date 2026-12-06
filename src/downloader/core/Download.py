@@ -1,6 +1,6 @@
-
 import os
 import io
+import builtins
 import importlib
 import pyodide_http_fork as pyodide_http
 
@@ -10,7 +10,10 @@ from pyodide.ffi import run_sync, to_js
 from yt_dlp.utils import _utils
 from yt_dlp.postprocessor import ffmpeg
 from yt_dlp import downloader
-from js import FFMpegBridge, Object, Sandbox, AddResolution, AddAudio, SetIsAudio
+from js import (
+    FFMpegBridge, Object, Sandbox, AddResolution, AddAudio, SetIsAudio,
+    NativeFSActive, NativeFSWriteChunk, NativeFSClose, NativeFSRename, NativeFSUnlink, NativeFSGetSize, NativeFSStat
+)
 
 def RunSync(func):
     try:
@@ -76,6 +79,151 @@ def live_filter(info, *, incomplete):
         return "Livestreams cannot be downloaded"
 
 os.makedirs(output_folder, exist_ok=True)
+
+_OUTPUT_PREFIX = output_folder.rstrip("/") + "/"
+_CHUNK_FLUSH_SIZE = 4 * 1024 * 1024
+
+class _NativeFSWritableFile(io.RawIOBase):
+    def __init__(self, rel_name, append=False, truncate=False):
+        self._name = rel_name
+        self._buf = bytearray()
+        self._truncate = truncate
+        self._pos = 0
+        if append:
+            size = RunSync(NativeFSGetSize(rel_name))
+            if size > 0:
+                self._pos = size
+        self._closed = False
+
+    def writable(self):
+        return True
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self._pos + len(self._buf)
+
+    def _flush_buf(self):
+        if self._buf:
+            RunSync(NativeFSWriteChunk(self._name, self._pos, to_js(bytes(self._buf)), self._truncate))
+            self._pos += len(self._buf)
+            self._buf.clear()
+            self._truncate = False
+
+    def seek(self, offset, whence=io.SEEK_SET):
+        self._flush_buf()
+        if whence == io.SEEK_SET:
+            self._pos = offset
+        elif whence == io.SEEK_CUR:
+            self._pos += offset
+        elif whence == io.SEEK_END:
+            size = RunSync(NativeFSGetSize(self._name))
+            self._pos = max(0, (size if size >= 0 else 0) + offset)
+        return self._pos
+
+    def write(self, b):
+        data = memoryview(b)
+        self._buf.extend(data)
+        if len(self._buf) >= _CHUNK_FLUSH_SIZE:
+            self._flush_buf()
+        return len(data)
+
+    def flush(self):
+        if not self._closed:
+            self._flush_buf()
+
+    def close(self):
+        if not self._closed:
+            self._flush_buf()
+            RunSync(NativeFSClose(self._name))
+            self._closed = True
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        self.close()
+
+def _is_native_path(path):
+    return isinstance(path, str) and path.startswith(_OUTPUT_PREFIX) and NativeFSActive()
+
+def _rel_name(path):
+    return path[len(_OUTPUT_PREFIX):]
+
+_orig_open = builtins.open
+_orig_rename = os.rename
+_orig_replace = os.replace
+_orig_remove = os.remove
+_orig_unlink = os.unlink
+_orig_exists = os.path.exists
+_orig_isfile = os.path.isfile
+_orig_getsize = os.path.getsize
+_orig_stat = os.stat
+
+def _patched_stat(path, *args, **kwargs):
+    # yt-dlp's ffmpeg merger does os.stat(path).st_mtime on its input files.
+    # os.path.getmtime/getsize/etc. call os.stat at call time, so this covers them too.
+    if _is_native_path(path):
+        info = RunSync(NativeFSStat(_rel_name(path)))
+        if info is None:
+            import errno
+            raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), path)
+        size, mtime = info.to_py()
+        # 10 required fields, then float st_atime / st_mtime / st_ctime
+        return os.stat_result((0o100644, 0, 0, 1, 0, 0, int(size), int(mtime), int(mtime), int(mtime), mtime, mtime, mtime))
+    return _orig_stat(path, *args, **kwargs)
+
+def _patched_open(file, mode="r", *args, **kwargs):
+    if _is_native_path(file) and ("w" in mode or "a" in mode) and "b" in mode:
+        return _NativeFSWritableFile(_rel_name(file), append=("a" in mode), truncate=("w" in mode))
+    return _orig_open(file, mode, *args, **kwargs)
+
+def _patched_rename(src, dst, *args, **kwargs):
+    if _is_native_path(src) and _is_native_path(dst):
+        RunSync(NativeFSRename(_rel_name(src), _rel_name(dst)))
+        return
+    return _orig_rename(src, dst, *args, **kwargs)
+
+def _patched_replace(src, dst, *args, **kwargs):
+    if _is_native_path(src) and _is_native_path(dst):
+        RunSync(NativeFSRename(_rel_name(src), _rel_name(dst)))
+        return
+    return _orig_replace(src, dst, *args, **kwargs)
+
+def _patched_remove(path, *args, **kwargs):
+    if _is_native_path(path):
+        RunSync(NativeFSUnlink(_rel_name(path)))
+        return
+    return _orig_remove(path, *args, **kwargs)
+
+def _patched_exists(path):
+    if _is_native_path(path):
+        return RunSync(NativeFSGetSize(_rel_name(path))) >= 0
+    return _orig_exists(path)
+
+def _patched_isfile(path):
+    if _is_native_path(path):
+        return RunSync(NativeFSGetSize(_rel_name(path))) >= 0
+    return _orig_isfile(path)
+
+def _patched_getsize(path):
+    if _is_native_path(path):
+        size = RunSync(NativeFSGetSize(_rel_name(path)))
+        if size < 0:
+            raise FileNotFoundError(path)
+        return size
+    return _orig_getsize(path)
+
+builtins.open = _patched_open
+os.rename = _patched_rename
+os.replace = _patched_replace
+os.remove = _patched_remove
+os.unlink = _patched_unlink = _patched_remove
+os.path.exists = _patched_exists
+os.path.isfile = _patched_isfile
+os.path.getsize = _patched_getsize
+os.stat = _patched_stat
 
 ydl_opts = {
     "outtmpl": output_folder + "/%(title)s.%(ext)s",

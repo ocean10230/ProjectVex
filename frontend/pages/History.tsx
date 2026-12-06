@@ -10,8 +10,8 @@ export function DownloadHistory() {
 
     const sortedHistory = useMemo(() => {
         const list = [...history]
-        if (sortOrder === "Oldest") return list.sort((a, b) => a.title.localeCompare(b.title))
-        if (sortOrder === "Newest") return list.sort((a, b) => b.title.localeCompare(a.title))
+        if (sortOrder === "Oldest") return list.sort((a, b) => a.timestamp - b.timestamp)
+        if (sortOrder === "Newest") return list.sort((a, b) => b.timestamp - a.timestamp)
         return list
     }, [history, sortOrder])
 

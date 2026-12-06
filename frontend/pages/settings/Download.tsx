@@ -1,4 +1,5 @@
 import Switch from "components/ui/Switch"
+import OptionDescription from "frontend/components/ui/pages/SettingsDescription"
 import PreferenceContext from "hooks/preferences/Youtube"
 import ThemeContext from "hooks/themes/Display"
 
@@ -30,15 +31,29 @@ export function DownloadSetting() {
                 </div>
 
                 <div className="w-full justify-between flex items-center text-sm font-medium">
-                    <div>
-                        <p>Save history</p>
-                        <p className="w-3/4 text-xs text-muted">Save metadata of the videos that were downloaded</p>
-                    </div>
+                    <OptionDescription
+                        Title="Save history"
+                        Description="Save some metadata of the videos that were downloaded"
+                    />
 
                     <div>
                         <Switch
                             Checked={Settings.SaveHistory}
                             OnChecked={(v) => Settings.SetSaveHistory(v)}
+                        />
+                    </div>
+                </div>
+
+                <div className="w-full justify-between flex items-center text-sm font-medium">
+                    <OptionDescription
+                        Title="Use NativeFS"
+                        Description="Save all the files your selected directory instead of storing it inside your RAM"
+                    />
+
+                    <div>
+                        <Switch
+                            Checked={Settings.UseNativeFS}
+                            OnChecked={(v) => Settings.SetUseNativeFS(v)}
                         />
                     </div>
                 </div>

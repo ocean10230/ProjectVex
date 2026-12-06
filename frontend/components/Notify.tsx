@@ -19,7 +19,7 @@ export default function Notify(message: string, Icon?: LucideIcon) {
             <AnimatePresence mode="wait">
                 {t.visible && (
                     <motion.div 
-                        className={`backdrop-blur-xl flex items-center gap-2 p-1.5 not-compacted:p-2.25 border ${borderColor} rounded-xl shadow-lg`}
+                        className={`backdrop-blur-xl flex items-center gap-2 p-1.5 not-compacted:p-2.25 border ${borderColor} rounded-lg shadow-lg`}
                         initial={{ x: 50, opacity: 0 }}
                         animate={{ x: 0, opacity: 1 }}
                         exit={{ x: 50, opacity: 0 }}

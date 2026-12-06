@@ -82,11 +82,82 @@ const start = async () => {
     const onResize = () => tweenContainerPosition(container, currentPosition, true)
     window.addEventListener("resize", onResize)
 
+    // The directory handle must stay in this (youtube.com) origin: handles can't be
+    // structured-cloned to the extension origin. The worker asks us to do file I/O.
+    let dirHandle: FileSystemDirectoryHandle | undefined
+    const openStreams = new Map<string, FileSystemWritableFileStream>()
+
+    const closeStream = async (name: string) => {
+        const s = openStreams.get(name)
+        if (s) {
+            openStreams.delete(name)
+            await s.close()
+        }
+    }
+
+    const nativeFSOp = async (m: any): Promise<any> => {
+        const dir = dirHandle
+        if (!dir) throw new Error("No directory selected")
+
+        switch (m.op) {
+            case "write": {
+                let s = openStreams.get(m.name)
+                if (!s) {
+                    const fh = await dir.getFileHandle(m.name, { create: true })
+                    s = await fh.createWritable({ keepExistingData: !m.truncate })
+                    openStreams.set(m.name, s)
+                }
+                await s.write({ type: "write", position: m.offset, data: m.data })
+                return
+            }
+            case "close":
+                return closeStream(m.name)
+            case "unlink":
+                await closeStream(m.name)
+                await dir.removeEntry(m.name).catch(() => {})
+                return
+            case "size":
+                try { return (await (await dir.getFileHandle(m.name)).getFile()).size }
+                catch { return -1 }
+            case "stat":
+                try {
+                    const f = await (await dir.getFileHandle(m.name)).getFile()
+                    return [f.size, f.lastModified / 1000]
+                } catch { return null }
+            case "getFile":
+                return (await dir.getFileHandle(m.name)).getFile()
+            case "writeFile": {
+                const w = await (await dir.getFileHandle(m.name, { create: true })).createWritable()
+                await w.write(m.data)
+                await w.close()
+                return
+            }
+            case "rename": {
+                await closeStream(m.oldName)
+                const file = await (await dir.getFileHandle(m.oldName)).getFile()
+                const w = await (await dir.getFileHandle(m.newName, { create: true })).createWritable()
+                await w.write(file)
+                await w.close()
+                await dir.removeEntry(m.oldName)
+                return
+            }
+            case "list": {
+                const names: string[] = []
+                for await (const [n, h] of (dir as any).entries()) if (h.kind === "file") names.push(n)
+                return names
+            }
+            default:
+                throw new Error("Unknown NativeFS op: " + m.op)
+        }
+    }
+
     iframe.onload = () => {
         const iframe_channel = new MessageChannel()
         const proxy = new MessageChannel()
+        let pendingNativeFS: Promise<void> | null = null
 
         const iframe_port = iframe_channel.port1
+        iframe_port.onmessageerror = (e) => console.error("[Vex] messageerror", e)
 
         iframe.contentWindow?.postMessage("content_init", "*", [iframe_channel.port2, proxy.port2])
         proxy.port1.onmessage = (e) => Fetch(e.data.request).then(result => iframe_port.postMessage({ type: Messages.ProxyResult, response: result }, [result.body]))
@@ -107,14 +178,47 @@ const start = async () => {
                     }))
 
                     break
+                case Messages.DownloadVideo:
+                    if (pendingNativeFS) {
+                        pendingNativeFS.then(() => iframe_port.postMessage(message))
+                    } else {
+                        iframe_port.postMessage(message)
+                    }
+                    break
                 case Messages.RuntimeInitialization:
                 case Messages.PushVideoQuality:
                 case Messages.PushAudioQuality:
                 case Messages.Console:
-                case Messages.DownloadVideo:
                 case Messages.VideoDownloaded:
                 case Messages.StopDownload:
                     iframe_port.postMessage(message)
+                    break
+                case Messages.NativeFSSetting:
+                    if (message.requestPicker) {
+                        pendingNativeFS = (async () => {
+                            dirHandle = undefined
+                            try {
+                                if ("showDirectoryPicker" in window) {
+                                    dirHandle = await (window as unknown as { showDirectoryPicker: (opts?: { mode?: string }) => Promise<FileSystemDirectoryHandle> }).showDirectoryPicker({ mode: "readwrite" })
+                                } else if (navigator.storage?.getDirectory) {
+                                    dirHandle = await navigator.storage.getDirectory()
+                                }
+                            } catch {
+                                dirHandle = undefined
+                            }
+                            iframe_port.postMessage({
+                                type: Messages.NativeFSSetting,
+                                useNativeFS: Boolean(dirHandle)
+                            })
+                        })()
+                    } else {
+                        iframe_port.postMessage(message)
+                    }
+                    break
+                case Messages.NativeFSRequest:
+                    nativeFSOp(message)
+                        .then(result => iframe_port.postMessage({ type: Messages.NativeFSResponse, id: message.id, result }))
+                        .catch(e => iframe_port.postMessage({ type: Messages.NativeFSResponse, id: message.id, error: String(e) }))
                     break
                 case Messages.IframePosition: {
                     const nextPos = (message.Position ?? message.position) as Position

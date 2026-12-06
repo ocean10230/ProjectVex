@@ -14,6 +14,7 @@ const defaultValues = {
     DefaultQuality: "Best" as DefaultQualityType,
     FileNameTemplate: "{title}",
     SaveHistory: true,
+    UseNativeFS: false,
 }
 
 export const PreferenceContext = create<SettingsState>()(
@@ -31,6 +32,7 @@ export const PreferenceContext = create<SettingsState>()(
             SetDefaultQuality: (DefaultQuality) => set({ DefaultQuality }),
             SetFileNameTemplate: (FileNameTemplate) => set({ FileNameTemplate }),
             SetSaveHistory: (SaveHistory) => set({ SaveHistory }),
+            SetUseNativeFS: (UseNativeFS) => set({ UseNativeFS }),
             ResetSettings: () => set(defaultValues),
         }),
         {
