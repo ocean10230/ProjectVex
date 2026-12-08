@@ -20,14 +20,32 @@ export function DownloadSetting() {
 
             <div className="flex flex-col gap-3">
                 <div className="w-full justify-between flex items-center text-sm font-medium">
-                    <p>File name template</p>
+                    <OptionDescription
+                        Title="Custom file name template"
+                        Description="Use a custom template for output file names instead of the default format"
+                    />
+
+                    <div>
+                        <Switch
+                            Checked={Settings.UseCustomFileNameTemplate}
+                            OnChecked={(v) => Settings.SetUseCustomFileNameTemplate(v)}
+                        />
+                    </div>
+                </div>
+
+                <div className="w-full flex flex-col gap-1 text-sm font-medium">
                     <input
                         type="text"
+                        disabled={!Settings.UseCustomFileNameTemplate}
                         value={Settings.FileNameTemplate}
                         onInput={(e) => Settings.SetFileNameTemplate((e.target as HTMLInputElement).value)}
-                        placeholder="{title}/{creator}/{id}"
-                        className="p-1 px-2 bg-s2 border outline-none border-muted/50 focus-within:border-primary rounded-lg text-sm font-normal"
+                        placeholder="{title} - {creator} [{id}]"
+                        className="transition-opacity duration-200 p-1 px-2 bg-s2 border outline-none border-muted/50 focus-within:border-primary rounded-lg text-sm font-normal disabled:opacity-40 disabled:cursor-not-allowed"
                     />
+                    
+                    <p className="text-xs font-normal text-muted">
+                        Variables: {"{title}"}, {"{creator}"}, {"{id}"}, {"{date}"}, {"{resolution}"}, {"{ext}"}
+                    </p>
                 </div>
 
                 <div className="w-full justify-between flex items-center text-sm font-medium">

@@ -1,6 +1,8 @@
 import { Sandbox } from "src/downloader/sandbox/Evaluate"
 import { Fetch } from "src/proxy/HttpProxy"
 import { General, Messages, UIConfig } from 'src/Config'
+import { Debugger } from "src/downloader/helper/Debug"
+import { getByteSize } from "./Bytes"
 
 const { Inset, Width, Height } = UIConfig
 
@@ -82,8 +84,6 @@ const start = async () => {
     const onResize = () => tweenContainerPosition(container, currentPosition, true)
     window.addEventListener("resize", onResize)
 
-    // The directory handle must stay in this (youtube.com) origin: handles can't be
-    // structured-cloned to the extension origin. The worker asks us to do file I/O.
     let dirHandle: FileSystemDirectoryHandle | undefined
     const openStreams = new Map<string, FileSystemWritableFileStream>()
 
@@ -95,44 +95,77 @@ const start = async () => {
         }
     }
 
-    const nativeFSOp = async (m: any): Promise<any> => {
+    const FSdebugger = new Debugger("NativeFS")
+
+    const nativeFSOp = async (m: NativeFSOpHandlerData): Promise<any> => {
         const dir = dirHandle
-        if (!dir) throw new Error("No directory selected")
+        const shouldLog = General.ShowLogs.FilesystemBridge
+        if (!dir) {
+            if (shouldLog) FSdebugger.Log("Aborted op:", m.op, "- No directory selected")
+            throw new Error("No directory selected")
+        }
 
         switch (m.op) {
             case "write": {
                 let s = openStreams.get(m.name)
+
                 if (!s) {
+                    if (shouldLog)
+                        FSdebugger.Log(
+                            `Writing`, getByteSize(m.data), 'into', m.name, `(keepExistingData: ${!m.truncate})`
+                        )
+
                     const fh = await dir.getFileHandle(m.name, { create: true })
                     s = await fh.createWritable({ keepExistingData: !m.truncate })
                     openStreams.set(m.name, s)
                 }
+
                 await s.write({ type: "write", position: m.offset, data: m.data })
                 return
             }
             case "close":
+                if (shouldLog) FSdebugger.Log(`Closing stream:`, m.name)
                 return closeStream(m.name)
             case "unlink":
+                if (shouldLog) FSdebugger.Log(`Unlinking file:`, m.name)
                 await closeStream(m.name)
                 await dir.removeEntry(m.name).catch(() => {})
                 return
             case "size":
-                try { return (await (await dir.getFileHandle(m.name)).getFile()).size }
-                catch { return -1 }
+                try {
+                    const size = (await (await dir.getFileHandle(m.name)).getFile()).size
+                    if (shouldLog) FSdebugger.Log(`Size of ${m.name}: ${size} bytes`)
+                    return size
+                } catch {
+                    if (shouldLog) FSdebugger.Log(`Size check failed (missing): ${m.name}`)
+                    return -1
+                }
             case "stat":
                 try {
                     const f = await (await dir.getFileHandle(m.name)).getFile()
+                    if (shouldLog)
+                        FSdebugger.Log(`Stat ${m.name}: size=${f.size}, mtime=${f.lastModified / 1000}`)
+                    
                     return [f.size, f.lastModified / 1000]
-                } catch { return null }
-            case "getFile":
-                return (await dir.getFileHandle(m.name)).getFile()
+                } catch {
+                    if (shouldLog) FSdebugger.Log(`Stat failed (missing): ${m.name}`)
+                    return null
+                }
+            case "getFile": {
+                if (shouldLog) FSdebugger.Log(`Reading File snapshot: ${m.name}`)
+                const file = await (await dir.getFileHandle(m.name)).getFile()
+                return file
+            }
             case "writeFile": {
+                const byteLen = (m.data as Uint8Array | ArrayBuffer)?.byteLength ?? "unknown"
+                if (shouldLog) FSdebugger.Log(`Writing full file: ${m.name} (${byteLen} bytes)`)
                 const w = await (await dir.getFileHandle(m.name, { create: true })).createWritable()
-                await w.write(m.data)
+                await w.write(m.data as NativeFSData & WriteParams)
                 await w.close()
                 return
             }
             case "rename": {
+                if (shouldLog) FSdebugger.Log(`Renaming: ${m.oldName} -> ${m.newName}`)
                 await closeStream(m.oldName)
                 const file = await (await dir.getFileHandle(m.oldName)).getFile()
                 const w = await (await dir.getFileHandle(m.newName, { create: true })).createWritable()
@@ -143,10 +176,14 @@ const start = async () => {
             }
             case "list": {
                 const names: string[] = []
-                for await (const [n, h] of (dir as any).entries()) if (h.kind === "file") names.push(n)
+                for await (const [n, h] of (dir as any).entries())
+                    if (h.kind === "file") names.push(n)
+                
+                if (shouldLog) FSdebugger.Log(`Listed directory (${names.length} files):`, names)
                 return names
             }
             default:
+                if (shouldLog) FSdebugger.Log("Unknown NativeFS op:", m.op)
                 throw new Error("Unknown NativeFS op: " + m.op)
         }
     }
@@ -198,11 +235,11 @@ const start = async () => {
                         pendingNativeFS = (async () => {
                             dirHandle = undefined
                             try {
-                                if ("showDirectoryPicker" in window) {
+                                if ("showDirectoryPicker" in window)
                                     dirHandle = await (window as unknown as { showDirectoryPicker: (opts?: { mode?: string }) => Promise<FileSystemDirectoryHandle> }).showDirectoryPicker({ mode: "readwrite" })
-                                } else if (navigator.storage?.getDirectory) {
+                                else if (navigator.storage?.getDirectory)
                                     dirHandle = await navigator.storage.getDirectory()
-                                }
+                                
                             } catch {
                                 dirHandle = undefined
                             }

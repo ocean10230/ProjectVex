@@ -20,7 +20,7 @@ const DEFAULT_UPDATE_STATE: UpdateState = {
 
 let hasCheckedThisLaunch = false
 
-export async function fetchLatestVersion(): Promise<string | null> {
+export const fetchLatestVersion = async (): Promise<string | null> => {
     try {
         const res = await axios.get(RELEASES_API_URL)
         const tag = res.data?.tag_name
@@ -30,7 +30,7 @@ export async function fetchLatestVersion(): Promise<string | null> {
     }
 }
 
-async function readUpdateState(): Promise<UpdateState> {
+const readUpdateState = async(): Promise<UpdateState> => {
     try {
         const raw = await extensionStorage.getItem(UPDATE_STATE_KEY)
         if (!raw) return DEFAULT_UPDATE_STATE
@@ -44,11 +44,11 @@ async function readUpdateState(): Promise<UpdateState> {
     }
 }
 
-async function writeUpdateState(state: UpdateState): Promise<void> {
+const writeUpdateState = async (state: UpdateState): Promise<void> => {
     await extensionStorage.setItem(UPDATE_STATE_KEY, JSON.stringify(state))
 }
 
-async function runUpdateCheck(): Promise<void> {
+const runUpdateCheck = async (): Promise<void> => {
     if (!PreferenceContext.getState().AutoCheckUpdates) return
 
     const currentVersion = chrome.runtime?.getManifest?.()?.version

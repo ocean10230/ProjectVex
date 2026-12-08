@@ -1,10 +1,5 @@
 import { Messages } from "src/Config"
 
-// Worker-side RPC client. The directory handle lives in the content script
-// (youtube.com origin) because handles can't be structured-cloned across origins.
-// Requests go worker -> Iframe.ts -> content script (ui.init.ts) and responses
-// come back the same way, carrying only cloneable data (ArrayBuffer, File, string).
-
 let port: MessagePort
 let nextId = 0
 
@@ -22,7 +17,7 @@ export const OnNativeFSResponse = (m: { id: number; result?: any; error?: string
 }
 
 export const NativeFS = <T = any>(
-    op: string,
+    op: NativeFSOpcode,
     args: Record<string, unknown> = {},
     transfer: Transferable[] = []
 ) => new Promise<T>((resolve, reject) => {

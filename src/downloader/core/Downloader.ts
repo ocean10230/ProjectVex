@@ -30,9 +30,6 @@ const Debug = new Debugger("Worker")
 let Download = DynamicPromise<string>()
 let Format = DynamicPromise<string>()
 let Evaluation = DynamicPromise<string>()
-// The directory handle can't cross from the youtube.com page to this extension
-// origin, so only the "user picked a folder" flag is sent. All file I/O goes
-// through NativeFS() requests handled by the content script.
 let NativeFSSetting = DynamicPromise<{ useNativeFS: boolean }>()
 
 let Runtime: PyodideInterface

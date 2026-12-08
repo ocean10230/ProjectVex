@@ -35,7 +35,6 @@ const FORWARDED_MESSAGES = new Set([
     Messages.NativeFSSetting,
 ])
 
-// --- Progress Controller ---
 const progressController = {
     currentProgress: 0,
     targetProgress: 0,
@@ -141,7 +140,7 @@ const progressController = {
 // --- Message Routing ---
 let respond: MessagePort | undefined
 
-function handlePortMessage(e: MessageEvent) {
+const HandleMessageFromBackend = (e: MessageEvent) => {
     const message = e.data
     if (!message || typeof message !== 'object') return
 
@@ -196,9 +195,17 @@ function handlePortMessage(e: MessageEvent) {
 }
 
 function handleConsoleMessage(text: string, Console: ReturnType<typeof ConsoleContext.getState>) {
+    if (text.includes("ttps://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp")) {
+        progressController.stop()
+        Notify('Authentication required, please retain from using the extensions', X)
+        Console.SetProgress({ Status: 3, Processing: 'Authentication error' })
+        Console.Add('[Worker] Unknown error')
+        return
+    }
+    
     if (text.includes('Error') && text.includes('pyodide')) {
         progressController.stop()
-        Notify('Detected unknown error, please report through the github repository', X)
+        Notify('Detected unknown error, please refresh the page', X)
         Console.SetProgress({ Status: 3, Processing: 'Unknown Error' })
         Console.Add('[Worker] Unknown error')
         return
@@ -260,14 +267,13 @@ window.addEventListener('message', (event: MessageEvent) => {
     if (!data) return
 
     if (data === 'content_init' && event.ports[0]) {
-        // Clean up previous port if content_init fires more than once
         if (respond) {
-            respond.removeEventListener('message', handlePortMessage)
+            respond.removeEventListener('message', HandleMessageFromBackend)
             respond.close()
         }
 
         respond = event.ports[0]
-        respond.addEventListener('message', handlePortMessage)
+        respond.addEventListener('message', HandleMessageFromBackend)
         respond.start()
 
         respond.postMessage({

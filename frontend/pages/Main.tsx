@@ -9,22 +9,11 @@ import Channel from 'components/ui/pages/Channel'
 import VideoPreviewCard from 'components/ui/pages/VideoPreviewCard'
 
 import { VideoData } from 'hooks/utilities/VideoData'
-import { ModalContext } from 'hooks/utilities/Modal'
-import Preferences, { PreferenceContext } from 'hooks/preferences/Youtube'
+import Preferences from 'hooks/preferences/Youtube'
 
 import FetchVideoInfo from 'functions/Video'
 import { IsDevelopment } from 'hooks/utilities/Development'
-import { Messages } from 'src/Config'
-
-function pickOutputDirectory() {
-    const useNativeFS = PreferenceContext.getState().UseNativeFS
-    window.postMessage(
-        useNativeFS
-            ? { type: Messages.NativeFSSetting, requestPicker: true }
-            : { type: Messages.NativeFSSetting, useNativeFS: false },
-        "*"
-    )
-}
+import { HandleDownload } from 'functions/Download'
 
 const types = [
     "rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-primary to-secondary text-accent-text",
@@ -45,52 +34,6 @@ interface FileTypeTabsProps {
     onChange: (type: FileType) => void
 }
 
-const HandleDownload = async (
-    qualities: BaseQuality[],
-    selection: string,
-    setLocation: (to: string) => void
-) => {
-    const selected = qualities.find(e => e.id === selection)
-    if (!selected) return
-
-    const { Confirmation } = PreferenceContext.getState()
-    if (Confirmation) {
-        const state = ModalContext.getState()
-
-        state.SetContent({
-            Content: `Are you sure that you will download ${FormatBytes(selected.size)} worth of ${selected.type} in ${selected.extension}?`,
-            Title: "Confirmation",
-            CloseButton: false,
-            Actions: [
-                <button
-                    key="cancel-download"
-                    type="button"
-                    onClick={() => state.SetDisplay(false)}
-                    className="px-3 py-1 text-xs rounded-md bg-s2 hover:bg-s1 cursor-pointer transition-colors duration-150"
-                >
-                    Cancel
-                </button>,
-                <button
-                    key="confirm-download"
-                    type="button"
-                    onClick={async () => {
-                        state.SetDisplay(false)
-                        await pickOutputDirectory()
-                        setLocation("/download")
-                    }}
-                    className="accent px-3 py-1 text-xs"
-                >
-                    Confirm
-                </button>,
-            ],
-        })
-        state.SetDisplay(true)
-        return
-    }
-
-    await pickOutputDirectory()
-    setLocation("/download")
-}
 
 function FileTypeTabs({ type, onChange }: FileTypeTabsProps) {
     return (

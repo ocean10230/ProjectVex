@@ -34,7 +34,7 @@ const ReceiveFromBackground = (event: MessageEvent<any>) => {
     }
 }
 
-function ReceiveFromWorker(event: MessageEvent<any>) {
+const ReceiveFromWorker = (event: MessageEvent<any>) => {
     let message = event.data
     if (General.ShowLogs.Messages)
         console.log("Worker->IFrame", message)

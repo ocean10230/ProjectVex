@@ -14,7 +14,7 @@ interface YouTubeListResponse<T> {
     error?: { message?: string }
 }
 
-function getVideoId(value: string) {
+const getVideoId = (value: string) => {
     try {
         const parsed = new URL(value)
         const host = parsed.hostname.toLowerCase()

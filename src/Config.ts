@@ -6,7 +6,9 @@ export const General = {
         Messages: false,
         Frontend: false,
         Proxies: false,
-        "YT-DLP_Download": false
+        "YT-DLP_Download": false,
+        Systems: false,
+        FilesystemBridge: true,
     }
 }
 

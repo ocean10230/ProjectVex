@@ -12,6 +12,7 @@ declare interface SettingsState {
 
     DefaultFormat: DefaultFormatType
     DefaultQuality: DefaultQualityType
+    UseCustomFileNameTemplate: boolean
     FileNameTemplate: string
     SaveHistory: boolean
     UseNativeFS: boolean
@@ -25,6 +26,7 @@ declare interface SettingsState {
     SetAutoCheckUpdates: (AutoCheckUpdates: boolean) => void
     SetDefaultFormat: (DefaultFormat: DefaultFormatType) => void
     SetDefaultQuality: (DefaultQuality: DefaultQualityType) => void
+    SetUseCustomFileNameTemplate: (UseCustomFileNameTemplate: boolean) => void
     SetFileNameTemplate: (FileNameTemplate: string) => void
     SetSaveHistory: (SaveHistory: boolean) => void
     SetUseNativeFS: (UseNativeFS: boolean) => void
