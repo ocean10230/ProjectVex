@@ -34,22 +34,6 @@ const ReceiveFromBackground = (event: MessageEvent<any>) => {
     }
 }
 
-window.addEventListener('message', event => {
-    if (event.data === "content_init") {
-        respond = event.ports[0]
-        proxy = event.ports[1]
-        respond.onmessage = ReceiveFromBackground
-
-        Debug.SetLoggingPort(respond)
-
-        main().catch(e => {
-            console.error(e)
-            Debug.Log("Fatal error: " + e.toString() + "\n" + e.stack)
-            throw e
-        })
-    }
-})
-
 function ReceiveFromWorker(event: MessageEvent<any>) {
     let message = event.data
     if (General.ShowLogs.Messages)
@@ -92,6 +76,23 @@ function ReceiveFromWorker(event: MessageEvent<any>) {
             break
     }
 }
+
+
+window.addEventListener('message', event => {
+    if (event.data === "content_init") {
+        respond = event.ports[0]
+        proxy = event.ports[1]
+        respond.onmessage = ReceiveFromBackground
+
+        Debug.SetLoggingPort(respond)
+
+        main().catch(e => {
+            console.error(e)
+            Debug.Log("Fatal error: " + e.toString() + "\n" + e.stack)
+            throw e
+        })
+    }
+})
 
 async function main() {
     const worker_channel = new MessageChannel()
