@@ -1,7 +1,6 @@
-import type { LucideIcon } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
-export function SettingTab({ Title, Icon, Selected, Path }: { Title: string, Icon: LucideIcon, Selected: boolean, Path: string }) {
+export function SettingTab({ Title, Icon, Selected, Path }: SettingTabProps) {
     const navigate = useNavigate()
 
     return  <div className={`

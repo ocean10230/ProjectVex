@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check,  X, type LucideIcon } from 'lucide-react'
 
 import toast from 'react-hot-toast'
-import Transition from "frontend/motion/Transition"
+import Transition from "motion/Transition"
 
 export default function Notify(message: string, Icon?: LucideIcon) {
     const isError = Icon === X

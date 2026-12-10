@@ -47,7 +47,6 @@ const ReceiveFromWorker = (event: MessageEvent<any>) => {
         case Messages.PushAudioQuality:
             respond.postMessage(message)
             break
-
         case Messages.RequestProxiedFetch:
             proxy.postMessage(message)
             break

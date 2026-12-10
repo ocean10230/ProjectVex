@@ -1,25 +1,9 @@
-import { type ReactNode } from "preact/compat";
 import { create } from "zustand";
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from "lucide-react";
 import Transition from "motion/Transition";
 
-type ActionsType = ReactNode[]
-
-interface BaseContext {
-    Title: string | ReactNode
-    Content: string | ReactNode
-    Actions: ActionsType
-    CloseButton?: boolean
-}
-
-interface ModalContext extends BaseContext {
-    Display: boolean
-    SetContent: (data: BaseContext) => void
-    SetDisplay: (Display: boolean, CloseButton?: boolean) => void
-}
-
-export const ModalContext = create<ModalContext>()((set) => ({
+export const ModalContext = create<ModalInterface>()((set) => ({
     Display: false,
     Title: "",
     Content: "",
@@ -28,7 +12,8 @@ export const ModalContext = create<ModalContext>()((set) => ({
 
     SetContent: ({ Actions, Title, Content, CloseButton = false }) =>
         set((prev) => ({ ...prev, Actions, Title, Content, CloseButton })),
-    SetDisplay: (Display, CloseButton) => set((prev) => ({ ...prev, Display, CloseButton })),
+    SetDisplay: (Display, CloseButton) =>
+        set((prev) => ({ ...prev, Display, CloseButton })),
 }))
 
 export default function ModalRenderer() {

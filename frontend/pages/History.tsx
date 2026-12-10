@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { Clock, Trash2 } from 'lucide-react'
 import { UseHistory } from 'hooks/downloads/History'
-import Dropdown from 'components/ui/Dropdown'
+import Dropdown from 'components/ui/elements/Dropdown'
 import { TimeAgo } from 'functions/Format'
 
 export function DownloadHistory() {

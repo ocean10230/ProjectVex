@@ -3,16 +3,11 @@ import axios, { AxiosError } from "xior"
 
 import { General, APIConfig } from "src/Config"
 
-import { ApiKeyPromptBody } from "components/ui/pages/APIKeyPrompt"
+import { ApiKeyPromptBody } from "components/ui/prompt/APIKeyPrompt"
 
 import { VideoData } from "hooks/utilities/VideoData"
 import { ModalContext } from "hooks/utilities/Modal"
 import PreferenceContext from "hooks/preferences/Youtube"
-
-interface YouTubeListResponse<T> {
-    items?: T[]
-    error?: { message?: string }
-}
 
 const getVideoId = (value: string) => {
     try {

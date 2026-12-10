@@ -1,5 +1,5 @@
-import Switch from "components/ui/Switch"
-import OptionDescription from "frontend/components/ui/pages/SettingsDescription"
+import Switch from "components/ui/elements/Switch"
+import OptionDescription from "components/ui/pages/settings/SettingsDescription"
 import PreferenceContext from "hooks/preferences/Youtube"
 import ThemeContext from "hooks/themes/Display"
 

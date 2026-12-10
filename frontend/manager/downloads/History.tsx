@@ -1,22 +1,6 @@
 import { create } from "zustand"
 import { persist, createJSONStorage, type StateStorage } from "zustand/middleware"
 
-export interface DownloadItem {
-    id: string
-    title: string
-    quality: string
-    size: string
-    timestamp: number
-    thumbnail: string
-}
-
-interface HistoryStore {
-    history: DownloadItem[]
-    add: (item: DownloadItem) => void
-    remove: (id: string) => void
-    clear: () => void
-}
-
 const chromeLocalStorage: StateStorage = {
     getItem: async (name) => {
         const res = await chrome.storage.local.get(name)

@@ -1,0 +1,1 @@
+declare type DownloadSidebarProps = { type: FileType; setType: (t: FileType) => void }

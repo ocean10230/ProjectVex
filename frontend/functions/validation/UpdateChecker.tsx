@@ -8,11 +8,6 @@ const UPDATE_STATE_KEY = "vex-update-state"
 const NOTIFY_INTERVAL_LAUNCHES = 3
 const RELEASES_API_URL = "https://api.github.com/repos/ocean10230/ProjectVex/releases/latest"
 
-interface UpdateState {
-    lastNotifiedVersion: string | null
-    launchesSinceLastNotify: number
-}
-
 const DEFAULT_UPDATE_STATE: UpdateState = {
     lastNotifiedVersion: null,
     launchesSinceLastNotify: 0,

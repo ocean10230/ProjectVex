@@ -1,15 +1,12 @@
 import Transition from "motion/Transition"
-import { Radio } from "components/ui/Radio"
+import { Radio } from "components/ui/elements/Radio"
 import { motion } from 'framer-motion'
 
 export function QualitySelectorItem({ 
-    resolution, 
-    detail, 
-    selected, 
-    onSelect, 
-    isSkeleton = false,
-    index = 0
-}: QualityItemProps & { isSkeleton?: boolean, index: number }) {
+    resolution, detail, 
+    selected, onSelect, 
+    isSkeleton = false, index = 0
+}: QualityItemProps) {
     if (isSkeleton) {
         return (
             <div className="flex items-center justify-between p-2 px-3.25 rounded-lg border border-s1 bg-s shrink-0">

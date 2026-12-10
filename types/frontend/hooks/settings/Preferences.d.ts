@@ -1,7 +1,7 @@
 declare type DefaultFormatType = "video" | "audio"
 declare type DefaultQualityType = "Best" | "Lightest"
 
-declare interface SettingsState {
+declare interface PreferenceState {
     YoutubeApiKey: string
     Confirmation: boolean
     CloseOnCompletion: boolean

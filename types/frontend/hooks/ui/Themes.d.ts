@@ -10,3 +10,11 @@ declare interface BaseContext {
     Scale: ScaleType;
     Position: Position
 }
+
+declare interface ThemeContext extends BaseContext {
+    SetColor: (Color: ColorType) => void;
+    SetTheme: (Theme: ThemeType) => void;
+    SetCompacted: (Compacted: boolean) => void;
+    SetScale: (Scale: ScaleType) => void;
+    SetPosition: (Position: Position) => void;
+}

@@ -1,16 +1,10 @@
 import { useEffect, useState } from "react"
-import { useLocation, useNavigate } from "react-router-dom"
-import { ArrowLeft, CheckCircle2, Download, Loader2, XCircle } from "lucide-react"
+import { useLocation } from "react-router-dom"
+import { CheckCircle2, Download, Loader2, X, XCircle } from "lucide-react"
 import { VideoData } from "hooks/utilities/VideoData"
-
-interface ThumbnailLocationState {
-    url?: string
-    label?: string
-    filename?: string
-}
+import { Messages } from "src/Config"
 
 export function ThumbnailDownloading() {
-    const navigate = useNavigate()
     const location = useLocation()
     const video = VideoData((state) => state.video)
     const state = (location.state as ThumbnailLocationState) || {}
@@ -104,11 +98,11 @@ export function ThumbnailDownloading() {
                 <div className="flex items-center gap-2 w-full mt-1">
                     <button
                         type="button"
-                        onClick={() => navigate("/")}
+                        onClick={() => window.postMessage({ type: Messages.ClosePopup }, "*")}
                         className="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg bg-s1 hover:bg-s2 border border-border text-sm cursor-pointer"
                     >
-                        <ArrowLeft className="size-4" />
-                        <span>Back</span>
+                        <X className="size-4" />
+                        <span>Close</span>
                     </button>
 
                     {status === "done" && blobUrl && (

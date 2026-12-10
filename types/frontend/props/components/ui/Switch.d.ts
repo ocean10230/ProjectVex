@@ -1,0 +1,1 @@
+type SwitchProps = { Checked?: boolean, OnChecked?: (Checked: boolean) => void }

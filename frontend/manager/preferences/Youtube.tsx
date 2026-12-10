@@ -20,7 +20,7 @@ const defaultValues = {
     AllowLargeFilesWithNativeFS: false,
 }
 
-export const PreferenceContext = create<SettingsState>()(
+export const PreferenceContext = create<PreferenceState>()(
     persist(
         (set) => ({
             ...defaultValues,

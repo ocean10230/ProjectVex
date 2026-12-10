@@ -1,9 +1,10 @@
 import { FFmpeg, FFFSType } from "@ffmpeg/ffmpeg"
-import { GetPyodide } from "src/downloader/helper/Pyodide"
+import { GetPyodide } from "core/helper/Pyodide"
+import { GetAssets, GetDecompressedModule } from "core/utility/Assets"
+import { NativeFS } from "core/utility/NativeFS"
+import { Debugger } from "core/helper/Debug"
+
 import { General } from "src/Config"
-import { GetAssets, GetDecompressedModule } from "src/downloader/utility/Assets"
-import { NativeFS } from "src/downloader/utility/NativeFS"
-import { Debugger } from "src/downloader/helper/Debug"
 
 let loadPromise: Promise<FFmpeg> | null = null
 export let ffmpeg: FFmpeg | undefined

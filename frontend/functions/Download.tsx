@@ -3,6 +3,7 @@ import { ModalContext } from "hooks/utilities/Modal"
 import { General, Messages } from "src/Config"
 import { GetAvailableMemory } from "./System"
 import { FormatBytes } from "./Format"
+import { useNavigate } from "react-router-dom"
 
 const pickOutputDirectory = () => {
     const useNativeFS = PreferenceContext.getState().UseNativeFS
@@ -19,7 +20,7 @@ const pickOutputDirectory = () => {
 export const HandleDownload = async (
     qualities: BaseQuality[],
     selection: string,
-    setLocation: (to: string) => void
+    setLocation: ReturnType<typeof useNavigate>
 ) => {
     const selected = qualities.find(e => e.id === selection)
     if (!selected) return

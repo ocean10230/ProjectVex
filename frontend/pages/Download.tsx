@@ -6,7 +6,7 @@ import { VideoData } from 'hooks/utilities/VideoData'
 import { ConsoleContext } from 'hooks/utilities/Console'
 import { UseHistory } from 'hooks/downloads/History'
 
-import VideoPreviewCard from 'components/ui/pages/VideoPreviewCard'
+import VideoPreviewCard from 'components/ui/pages/data/VideoPreviewCard'
 
 import { Messages } from 'src/Config'
 import { AnimatePresence, motion } from 'framer-motion'

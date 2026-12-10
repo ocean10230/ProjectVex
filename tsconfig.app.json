@@ -32,12 +32,16 @@
       "functions/*": [ "./frontend/functions/*" ],
       "hooks/*": [ "./frontend/manager/*" ],
       "pages/*": [ "./frontend/pages/*" ],
-      "validation/*": [ "./frontend/validation/*" ],
+      "validation/*": [ "./frontend/functions/validation/*" ],
       "motion/*": [ "./frontend/motion/*" ],
 
       "react": ["./node_modules/preact/compat/"],
       "react-dom": ["./node_modules/preact/compat/"]
     }
   },
-  "include": ["src", "types", "types/backend/API.d.ts", "frontend"]
+  "include": [
+    "src", "types", "frontend",
+    "types/frontend/hooks", "types/frontend/props",
+    "types/backend/api/API.d.ts"
+  ]
 }

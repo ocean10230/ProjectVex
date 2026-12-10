@@ -3,13 +3,7 @@ import { ChevronDown } from "lucide-react"
 import { useEffect, useRef, useState } from "preact/hooks"
 import Transition from "motion/Transition"
 
-interface CustomDropdownProps {
-    options: string[]
-    value: string
-    onChange?: (value: string) => void
-}
-
-export default function Dropdown({ options, value, onChange }: CustomDropdownProps) {
+export default function Dropdown({ options, value, onChange }: DropdownProps) {
     const [isOpen, setIsOpen] = useState(false)
     const dropdownRef = useRef<HTMLDivElement>(null)
 

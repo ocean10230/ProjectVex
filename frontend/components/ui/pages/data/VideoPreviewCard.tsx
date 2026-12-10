@@ -1,6 +1,6 @@
 import { FormatDuration } from "functions/Format"
 
-export default function VideoPreviewCard({ video }: { video?: YoutubeVideoInfo }) {
+export default function VideoPreviewCard({ video }: VideoDisplayProps) {
     return (
         <div className="flex flex-col gap-2 p-3 rounded-lg bg-bg2 border border-border w-full min-w-0">
             <div className="w-full flex items-center gap-2 primary-element p-0 relative rounded-lg overflow-hidden">

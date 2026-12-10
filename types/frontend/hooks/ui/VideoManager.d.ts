@@ -1,6 +1,10 @@
 declare type VideoInfoStatus = "idle" | "loading" | "success" | "error"
 
 declare interface VideoStateManager {
+    url?: string
+    setURL: (data: string) => void
+    clearURL: () => void
+
     video?: YoutubeVideoInfo
     channel?: Channel
     Qualities: Array<AudioQuality | VideoQuality>

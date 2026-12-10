@@ -2,57 +2,45 @@ import { Video, AudioLines, Image as ImageIcon, Download, XCircle, Loader2 } fro
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
+
 import { FormatBytes } from 'functions/Format'
+import FetchVideoInfo from 'functions/Video'
 
 import QualitySelectorItem from 'components/ui/pages/QualitySelectorItem'
-import Channel from 'components/ui/pages/Channel'
-import VideoPreviewCard from 'components/ui/pages/VideoPreviewCard'
+import Channel from 'components/ui/pages/data/Channel'
+import VideoPreviewCard from 'components/ui/pages/data/VideoPreviewCard'
 
 import { VideoData } from 'hooks/utilities/VideoData'
 import Preferences from 'hooks/preferences/Youtube'
-
-import FetchVideoInfo from 'functions/Video'
 import { IsDevelopment } from 'hooks/utilities/Development'
+
 import { HandleDownload } from 'functions/Download'
+import { MOCK_QUALITIES } from 'frontend/mock/Video'
 
 const types = [
     "rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-primary to-secondary text-accent-text",
     "rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-bg2 to-bg2"
 ]
 
-const MOCK_QUALITIES: Array<VideoQuality | AudioQuality> = [
-    { type: "video", resolution: 1080, extension: "mp4", size: 42 * 1024 * 1024, id: "137" },
-    { type: "video", resolution: 720, extension: "mp4", size: 24 * 1024 * 1024, id: "136" },
-    { type: "video", resolution: 480, extension: "mp4", size: 12 * 1024 * 1024, id: "135" },
-    { type: "video", resolution: 360, extension: "mp4", size: 6 * 1024 * 1024, id: "18" },
-    { type: "audio", bitrate: 128, extension: "m4a", size: 4 * 1024 * 1024, id: "140" },
-    { type: "audio", bitrate: 64, extension: "opus", size: 2 * 1024 * 1024, id: "250" },
-]
-
-interface FileTypeTabsProps {
-    type: FileType
-    onChange: (type: FileType) => void
-}
-
-function FileTypeTabs({ type, onChange }: FileTypeTabsProps) {
+function FileTypeSwitch({ type, onChange }: FileTypeSwitchProps) {
     return (
-        <div className="flex items-center p-0.5 rounded-lg bg-linear-135 from-s1 to-s2 focus-within:from-primary transition-colors duration-250 focus-within:to-secondary shrink-0 w-full">
+        <div className="flex items-center p-0.5 rounded-lg bg-linear-135 from-s1 to-s2 transition-colors duration-250 shrink-0 w-full">
             <button 
-                className={"py-1 " + (type === "video" ? types[0] : types[1]) + " rounded-l-md transition-colors duration-200 cursor-pointer"}
+                className={(type === "video" ? types[0] : types[1]) + " rounded-l-md transition-colors duration-200 cursor-pointer"}
                 onClick={() => onChange('video')}
             >
                 <Video className="size-4 shrink-0" />
             </button>
 
             <button 
-                className={"py-1 " + (type === "audio" ? types[0] : types[1]) + " transition-colors duration-200 cursor-pointer"}
+                className={(type === "audio" ? types[0] : types[1]) + " transition-colors duration-200 cursor-pointer"}
                 onClick={() => onChange('audio')}
             >
                 <AudioLines className="size-4 shrink-0" />
             </button>
 
             <button 
-                className={"py-1 " + (type === "thumbnail" ? types[0] : types[1]) + " rounded-r-md transition-colors duration-200 cursor-pointer"}
+                className={(type === "thumbnail" ? types[0] : types[1]) + " rounded-r-md transition-colors duration-200 cursor-pointer"}
                 onClick={() => onChange('thumbnail')}
             >
                 <ImageIcon className="size-4 shrink-0" />
@@ -69,7 +57,7 @@ const THUMBNAIL_VARIANTS = [
     { id: "default", label: "Default", detail: "JPG • 120x90" },
 ]
 
-export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t: FileType) => void }) {
+export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
     const qualities = VideoData((state) => state.Qualities)
     const video = VideoData((state) => state.video)
     const defaultQuality = Preferences((state) => state.DefaultQuality)
@@ -174,7 +162,7 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
     return (
         <div className="flex flex-col w-40/100 shrink-0 bg-bg2 h-full border-r border-border overflow-hidden">
             <div className="p-2 flex flex-col h-full min-h-0">
-                <FileTypeTabs type={type} onChange={setType} />
+                <FileTypeSwitch type={type} onChange={setType} />
 
                 <div className="flex flex-col gap-1 mt-2 overflow-y-auto pr-1 flex-1 min-h-0">
                     <AnimatePresence mode="wait">

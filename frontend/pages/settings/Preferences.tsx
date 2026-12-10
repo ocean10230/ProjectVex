@@ -1,7 +1,8 @@
-import Switch from "components/ui/Switch"
+import Switch from "components/ui/elements/Switch"
 import ThemeContext from "hooks/themes/Display"
 import PreferenceContext from "hooks/preferences/Youtube"
-import OptionDescription from "frontend/components/ui/pages/SettingsDescription"
+import OptionDescription from "components/ui/pages/settings/SettingsDescription"
+import BetaBadge from "components/layout/BetaBadge"
 
 export function Preference() {
     const Settings = PreferenceContext()
@@ -77,7 +78,7 @@ export function Preference() {
 
                 <div className="w-full justify-between flex items-center text-sm font-medium">
                     <OptionDescription
-                        Title={<p>Send anonymized analytics <span className="text-xs p-px font-mono bg-primary/50 border border-secondary/60 px-2 rounded-md leading-0">BETA</span></p>}
+                        Title={<p>Send anonymized analytics <BetaBadge/> </p>}
                         Description="Allow the extension to send analytics for our website"
                     />
                 
@@ -89,7 +90,7 @@ export function Preference() {
 
                 <div className="w-full justify-between flex items-center text-sm font-medium">
                     <OptionDescription
-                        Title={<p>Automatic error report <span className="text-xs p-px font-mono bg-primary/50 border border-secondary/60 px-2 rounded-md leading-0">BETA</span></p>}
+                        Title={<p>Automatic error report <BetaBadge/> </p>}
                         Description="When an error occur, this optionw will report the trace and the error to our server if it's enabled"
                     />
 

@@ -1,37 +1,6 @@
 import { create } from 'zustand'
 
-export type VideoInfoStatus = "idle" | "loading" | "success" | "error"
-
-export interface StateManager {
-    url?: string
-    setURL: (data: string) => void
-    clearURL: () => void
-
-    video?: YoutubeVideoInfo
-    channel?: Channel
-    Qualities: Array<AudioQuality | VideoQuality>
-    videoInfoStatus: VideoInfoStatus
-    videoInfoError?: string
-
-    setVideoData: (data: YoutubeVideoInfo) => void
-    clearVideoData: () => void
-
-    setChannel: (data: Channel) => void
-    clearChannel: () => void
-
-    setQualities: (qualities: Array<AudioQuality | VideoQuality>) => void
-    clearQualities: () => void
-
-    setVideoInfoStatus: (status: VideoInfoStatus, error?: string) => void
-    setDownloadedQualityID: (selected_media: string) => void
-    setSelectionId: (id: string) => void
-
-    pyodide_loaded?: boolean
-    selected_media: string
-    selection_id: string
-}
-
-export const VideoData = create<StateManager>()((set) => ({
+export const VideoData = create<VideoStateManager>()((set) => ({
     selection_id: "",
     setSelectionId: (id) => set(prev => ({ ...prev, selection_id: id })),
 

@@ -2,15 +2,7 @@ import { extensionStorage } from "functions/Storage"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 
-interface ColorContext extends BaseContext {
-    SetColor: (Color: ColorType) => void;
-    SetTheme: (Theme: ThemeType) => void;
-    SetCompacted: (Compacted: boolean) => void;
-    SetScale: (Scale: ScaleType) => void;
-    SetPosition: (Position: Position) => void;
-}
-
-const ThemeContext = create<ColorContext>()(
+const ThemeContext = create<ThemeContext>()(
     persist(
         (set) => ({
             Color: "red",

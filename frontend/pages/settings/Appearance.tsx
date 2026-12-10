@@ -1,5 +1,5 @@
-import Switch from "components/ui/Switch"
-import CustomDropdown from "components/ui/Dropdown"
+import Switch from "components/ui/elements/Switch"
+import CustomDropdown from "components/ui/elements/Dropdown"
 import ThemeContext from "hooks/themes/Display"
 
 const Colors: Array<[ColorType, string]> = [

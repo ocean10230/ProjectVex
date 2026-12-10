@@ -3,7 +3,7 @@ import { useLocation, Outlet } from "react-router-dom"
 import { AnimatePresence } from "framer-motion"
 import { Download, Info, Palette, PersonStanding } from "lucide-react"
 
-import { SettingTab } from "components/ui/pages/SettingTab"
+import { SettingTab } from "components/ui/pages/settings/SettingTab"
 import ColorContext from "hooks/themes/Display"
 
 const Routes: RouteCategory[] = [

@@ -4,21 +4,6 @@ import { GetAssets, GetDecompressedModule } from "src/downloader/utility/Assets"
 import { NativeFS } from "src/downloader/utility/NativeFS"
 import { Debugger } from "src/downloader/helper/Debug"
 
-interface FFmpegCoreModule {
-    FS: any
-    WORKERFS: any
-    exec: (...args: string[]) => number
-    ffprobe: (...args: string[]) => number
-    setLogger: (cb: (data: { type: string; message: string }) => void) => void
-    setProgress: (cb: (data: { progress: number; time: number }) => void) => void
-    reset: () => void
-}
-
-type CreateFFmpegCore = (opts: {
-    mainScriptUrlOrBlob: string
-    locateFile: (path: string, prefix: string) => string
-}) => Promise<FFmpegCoreModule>
-
 let corePromise: Promise<FFmpegCoreModule> | null = null
 let cachedFactory: CreateFFmpegCore | null = null
 let deviceMajor = 64
@@ -26,8 +11,6 @@ let deviceMajor = 64
 export const Config = {
     DisableUnlink: false,
     Debug: new Debugger("FFMpeg"),
-    // True when the user picked a folder. The handle itself lives in the content
-    // script (youtube.com origin); file I/O is proxied through NativeFS().
     UseNativeFS: false,
 }
 
@@ -371,7 +354,6 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joi
             }
         }
 
-        // Release Blob references immediately
         mountTasks.clear()
         mountedEntries.length = 0
 
