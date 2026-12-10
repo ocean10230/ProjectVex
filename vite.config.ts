@@ -50,7 +50,7 @@ export default defineConfig({
       "functions": path.resolve(__dirname, 'frontend', 'functions'),
       "hooks": path.resolve(__dirname, 'frontend', 'manager'),
       "pages": path.resolve(__dirname, 'frontend', 'pages'),
-      "validation": path.resolve(__dirname, 'frontend', 'validation'),
+      "validation": path.resolve(__dirname, 'frontend', 'functions', 'validation'),
       "motion": path.resolve(__dirname, 'frontend', 'motion')
     }
   }
