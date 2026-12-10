@@ -16,6 +16,8 @@ const defaultValues = {
     FileNameTemplate: "{title}",
     SaveHistory: true,
     UseNativeFS: false,
+    AllowHighResWithNativeFS: false,
+    AllowLargeFilesWithNativeFS: false,
 }
 
 export const PreferenceContext = create<SettingsState>()(
@@ -35,6 +37,8 @@ export const PreferenceContext = create<SettingsState>()(
             SetFileNameTemplate: (FileNameTemplate) => set({ FileNameTemplate }),
             SetSaveHistory: (SaveHistory) => set({ SaveHistory }),
             SetUseNativeFS: (UseNativeFS) => set({ UseNativeFS }),
+            SetAllowHighResWithNativeFS: (AllowHighResWithNativeFS) => set({ AllowHighResWithNativeFS }),
+            SetAllowLargeFilesWithNativeFS: (AllowLargeFilesWithNativeFS) => set({ AllowLargeFilesWithNativeFS }),
             ResetSettings: () => set(defaultValues),
         }),
         {

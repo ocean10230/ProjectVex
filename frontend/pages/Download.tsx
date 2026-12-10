@@ -25,13 +25,17 @@ export function VideoDownloading() {
     const logEndRef = useRef<HTMLDivElement>(null)
     const { selected_media, video, Qualities, selection_id } = VideoData()
 
-    const { SaveHistory, CloseOnCompletion } = PreferenceContext()
+    const { SaveHistory, CloseOnCompletion, UseCustomFileNameTemplate, FileNameTemplate } = PreferenceContext()
     const Compacted = ThemeContext(state => state.Compacted)
     const logs = ConsoleContext()
     
     const history = UseHistory()
 
-    useEffect(() => window.postMessage({ type: Messages.DownloadVideo, format: selected_media }, "*"), [])
+    useEffect(() => window.postMessage({
+        type: Messages.DownloadVideo,
+        format: selected_media,
+        fileNameTemplate: UseCustomFileNameTemplate ? FileNameTemplate : null
+    }, "*"), [])
     useEffect(() => logEndRef.current?.scrollIntoView({ behavior: "auto" }) , [logs.logs.length])
 
     useEffect(() => {

@@ -25,6 +25,10 @@ const MappedRoutes = [
   {
     path: "/download",
     element: Pages.VideoDownloading
+  },
+  {
+    path: "/download-thumbnail",
+    element: Pages.ThumbnailDownloading
   }
 ]
 

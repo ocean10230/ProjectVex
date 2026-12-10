@@ -1,4 +1,4 @@
-import { Video, AudioLines, Download, XCircle, Loader2 } from 'lucide-react'
+import { Video, AudioLines, Image as ImageIcon, Download, XCircle, Loader2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
@@ -34,50 +34,113 @@ interface FileTypeTabsProps {
     onChange: (type: FileType) => void
 }
 
-
 function FileTypeTabs({ type, onChange }: FileTypeTabsProps) {
     return (
         <div className="flex items-center p-0.5 rounded-lg bg-linear-135 from-s1 to-s2 focus-within:from-primary transition-colors duration-250 focus-within:to-secondary shrink-0 w-full">
             <button 
-                className={(type === "video" ? types[0] : types[1]) + " rounded-l-md transition-colors duration-200 cursor-pointer"}
+                className={"py-1 " + (type === "video" ? types[0] : types[1]) + " rounded-l-md transition-colors duration-200 cursor-pointer"}
                 onClick={() => onChange('video')}
             >
                 <Video className="size-4 shrink-0" />
-                <span className="truncate">Video</span>
             </button>
 
             <button 
-                className={(type === "audio" ? types[0] : types[1]) + " rounded-r-md transition-colors duration-200 cursor-pointer"}
+                className={"py-1 " + (type === "audio" ? types[0] : types[1]) + " transition-colors duration-200 cursor-pointer"}
                 onClick={() => onChange('audio')}
             >
                 <AudioLines className="size-4 shrink-0" />
-                <span className="truncate">Audio</span>
+            </button>
+
+            <button 
+                className={"py-1 " + (type === "thumbnail" ? types[0] : types[1]) + " rounded-r-md transition-colors duration-200 cursor-pointer"}
+                onClick={() => onChange('thumbnail')}
+            >
+                <ImageIcon className="size-4 shrink-0" />
             </button>
         </div>
     )
 }
 
+const THUMBNAIL_VARIANTS = [
+    { id: "maxresdefault", label: "Max Res", detail: "JPG • 1280x720" },
+    { id: "sddefault", label: "SD", detail: "JPG • 640x480" },
+    { id: "hqdefault", label: "HQ", detail: "JPG • 480x360" },
+    { id: "mqdefault", label: "MQ", detail: "JPG • 320x180" },
+    { id: "default", label: "Default", detail: "JPG • 120x90" },
+]
+
 export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t: FileType) => void }) {
     const qualities = VideoData((state) => state.Qualities)
+    const video = VideoData((state) => state.video)
     const defaultQuality = Preferences((state) => state.DefaultQuality)
+    const useNativeFS = Preferences((state) => state.UseNativeFS)
+    const allowHighResWithNativeFS = Preferences((state) => state.AllowHighResWithNativeFS)
+    const allowLargeFilesWithNativeFS = Preferences((state) => state.AllowLargeFilesWithNativeFS)
     const setDownloadedQualityID = VideoData((state) => state.setDownloadedQualityID)
     const setSelectionId = VideoData((state) => state.setSelectionId)
     
     const [selectedVideoId, setSelectedVideoId] = useState<string>("")
     const [selectedAudioId, setSelectedAudioId] = useState<string>("")
+    const [selectedThumbnailId, setSelectedThumbnailId] = useState<string>("")
+    const [thumbnails, setThumbnails] = useState<Array<{ id: string; label: string; detail: string; url: string }>>([])
+
+    useEffect(() => {
+        const videoId = video?.id
+        if (!videoId) {
+            setThumbnails([])
+            return
+        }
+
+        let cancelled = false
+        Promise.all(
+            THUMBNAIL_VARIANTS.map(
+                (v) =>
+                    new Promise<{ id: string; label: string; detail: string; url: string } | null>((resolve) => {
+                        const url = `https://i.ytimg.com/vi/${videoId}/${v.id}.jpg`
+                        const img = new Image()
+                        img.onload = () => resolve(img.naturalWidth > 0 ? { ...v, url } : null)
+                        img.onerror = () => resolve(null)
+                        img.src = url
+                    })
+            )
+        ).then((results) => {
+            if (cancelled) return
+            const available = results.filter((r): r is NonNullable<typeof r> => r !== null)
+            setThumbnails(available)
+            if (available.length > 0 && !available.some((t) => t.id === selectedThumbnailId)) {
+                const pick = defaultQuality === "Lightest" ? available[available.length - 1] : available[0]
+                setSelectedThumbnailId(pick.id)
+            }
+        })
+
+        return () => {
+            cancelled = true
+        }
+    }, [video?.id, defaultQuality])
+
+    const allowHighRes = useNativeFS && allowHighResWithNativeFS
+    const allowLargeFiles = useNativeFS && allowLargeFilesWithNativeFS
+    const maxFileSize = 2147483648
 
     const videoQualities = useMemo(
         () => qualities
-            .filter((q): q is VideoQuality => q.type === "video" && q.resolution <= 1080 && q.size <= Math.pow(2, 32))
+            .filter((q): q is VideoQuality =>
+                q.type === "video" &&
+                (allowHighRes || q.resolution <= 1080) &&
+                (allowLargeFiles || q.size <= maxFileSize)
+            )
             .sort((a, b) => b.resolution - a.resolution),
-        [qualities]
+        [qualities, allowHighRes, allowLargeFiles]
     )
 
     const audioQualities = useMemo(
         () => qualities
-            .filter((q): q is AudioQuality => q.type === "audio" && q.size <= Math.pow(2, 32))
+            .filter((q): q is AudioQuality =>
+                q.type === "audio" &&
+                (allowLargeFiles || q.size <= maxFileSize)
+            )
             .sort((a, b) => b.bitrate - a.bitrate),
-        [qualities]
+        [qualities, allowLargeFiles]
     )
 
     useEffect(() => {
@@ -92,11 +155,11 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
     }, [qualities, defaultQuality])
 
     const currentQualities = type === "video" ? videoQualities : audioQualities
-    const currentSelection = type === "video" ? selectedVideoId : selectedAudioId
-    const handleSelect = type === "video" ? setSelectedVideoId : setSelectedAudioId
+    const currentSelection = type === "thumbnail" ? selectedThumbnailId : type === "video" ? selectedVideoId : selectedAudioId
+    const handleSelect = type === "thumbnail" ? setSelectedThumbnailId : type === "video" ? setSelectedVideoId : setSelectedAudioId
 
     useEffect(() => {
-        if (!currentSelection) return
+        if (!currentSelection || type === "thumbnail") return
 
         const format = type === "video"
             ? `${currentSelection}+ba[acodec^=mp4a]/${currentSelection}+ba[ext=m4a]/${currentSelection}+ba/${currentSelection}`
@@ -115,7 +178,26 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
 
                 <div className="flex flex-col gap-1 mt-2 overflow-y-auto pr-1 flex-1 min-h-0">
                     <AnimatePresence mode="wait">
-                        {currentQualities.length < 1 ? (
+                        {type === "thumbnail" ? (
+                            thumbnails.length < 1 ? (
+                                <>
+                                    <QualitySelectorItem index={0} onSelect={() => {}} isSkeleton={true} detail='' selected={false} resolution='' />
+                                    <QualitySelectorItem index={0} onSelect={() => {}} isSkeleton={true} detail='' selected={false} resolution='' />
+                                    <QualitySelectorItem index={0} onSelect={() => {}} isSkeleton={true} detail='' selected={false} resolution='' />
+                                </>
+                            ) : (
+                                thumbnails.map((item, idx) => (
+                                    <QualitySelectorItem
+                                        index={thumbnails.length < 3 ? idx + Math.sin(idx) : idx}
+                                        key={item.id}
+                                        resolution={item.label}
+                                        detail={item.detail}
+                                        selected={selectedThumbnailId === item.id}
+                                        onSelect={() => setSelectedThumbnailId(item.id)}
+                                    />
+                                ))
+                            )
+                        ) : currentQualities.length < 1 ? (
                             <>
                                 <QualitySelectorItem index={0} onSelect={() => {}} isSkeleton={true} detail='' selected={false} resolution='' />
                                 <QualitySelectorItem index={0} onSelect={() => {}} isSkeleton={true} detail='' selected={false} resolution='' />
@@ -146,7 +228,22 @@ export function DownloadSidebar({ type, setType }: { type: FileType; setType: (t
                 </div>
 
                 <button 
-                    onClick={() => HandleDownload(currentQualities, currentSelection, navigate)} 
+                    onClick={() => {
+                        if (type === "thumbnail") {
+                            const picked = thumbnails.find((t) => t.id === selectedThumbnailId)
+                            if (!picked) return
+                            const baseName = (video?.snippet.title || video?.id || "thumbnail").replace(/[\\/:*?"<>|]/g, "_")
+                            navigate("/download-thumbnail", {
+                                state: {
+                                    url: picked.url,
+                                    label: picked.label,
+                                    filename: `${baseName}_${picked.id}.jpg`,
+                                },
+                            })
+                            return
+                        }
+                        HandleDownload(currentQualities, currentSelection, navigate)
+                    }} 
                     disabled={!currentSelection}
                     className="w-full mt-3 accent shrink-0"
                 >

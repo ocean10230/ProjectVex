@@ -1,5 +1,5 @@
 import ThemeContext from "hooks/themes/Display"
-import { PlayIcon, ExternalLink, Tag, Bug, RefreshCw } from "lucide-react"
+import { PlayIcon, ExternalLink, Tag, Bug, RefreshCw, Globe } from "lucide-react"
 import { useState } from "react"
 import { fetchLatestVersion } from "validation/UpdateChecker"
 
@@ -58,6 +58,21 @@ export function About() {
             <div className="flex flex-col gap-1.5">
                 <p className="text-xs text-muted font-medium uppercase tracking-wide">Links</p>
                 <div className="flex flex-col gap-1.5">
+                    <a
+                        href="https://projectvex.vercel.app/"
+                        target="_blank"
+                        className="flex items-center justify-between p-2 px-3 rounded-lg bg-s1 border border-border hover:border-muted/40 transition-colors"
+                    >
+                        <div className="flex items-center gap-2">
+                            <Globe className="size-3.5 text-muted" />
+                            <div>
+                                <p className="text-xs font-semibold">Website</p>
+                                <p className="text-xs text-muted">View the official website of the project</p>
+                            </div>
+                        </div>
+                        <ExternalLink className="size-3 text-muted" />
+                    </a>
+                    
                     <a
                         href="https://github.com/ocean10230/ProjectVex"
                         target="_blank"

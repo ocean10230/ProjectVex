@@ -31,12 +31,14 @@ export default function VideoPreviewCard({ video }: { video?: YoutubeVideoInfo }
                         {video?.snippet.title || "Loading..."}
                     </p>
                     
-                    <p className={
-                        "whitespace-pre wrap-break-word w-full text-xs rounded-b-lg line-clamp-2 "
-                        + (video?.snippet.description ? "text-muted" : "primary-element text-transparent")
-                    }>
-                        {video?.snippet.description || "Description"}
-                    </p>
+                    {(!video?.snippet.title || video?.snippet.description?.trim()) && (
+                        <p className={
+                            "whitespace-pre wrap-break-word w-full text-xs rounded-b-lg line-clamp-2 "
+                            + (video?.snippet.description ? "text-muted" : "primary-element text-transparent")
+                        }>
+                            {video?.snippet.description || "Description"}
+                        </p>
+                    )}
                 </div>
             </div>
         </div>

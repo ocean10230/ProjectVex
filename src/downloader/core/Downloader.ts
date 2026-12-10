@@ -29,6 +29,7 @@ import axios from "xior"
 const Debug = new Debugger("Worker")
 let Download = DynamicPromise<string>()
 let Format = DynamicPromise<string>()
+let FileNameTemplate = DynamicPromise<string | null>()
 let Evaluation = DynamicPromise<string>()
 let NativeFSSetting = DynamicPromise<{ useNativeFS: boolean }>()
 
@@ -60,6 +61,7 @@ const Receive = (event: MessageEvent<any>) => {
             break
         case Messages.DownloadVideo:
             Format.Resolve(message.format)
+            FileNameTemplate.Resolve(message.fileNameTemplate ?? null)
             break
         case Messages.NativeFSSetting:
             NativeFSSetting.Resolve({ useNativeFS: Boolean(message.useNativeFS) })
@@ -128,6 +130,7 @@ async function MainWorker() {
     pyodide.globals.set("url", await Download.Promise)
     pyodide.globals.set("output_folder", General.OutputFolder)
     pyodide.globals.set("desired_format", Format.Promise)
+    pyodide.globals.set("file_name_template", FileNameTemplate.Promise)
 
     pyodide.setStdin({error: true});
     pyodide.setStdout({raw: (byte) => StandardHandler(Debug, byte, "stdout")})

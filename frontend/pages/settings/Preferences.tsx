@@ -24,7 +24,7 @@ export function Preference() {
                         <p>Youtube API Key <span className="bg-clip-text primary-element text-transparent">*</span></p>
                         <p className="text-xs font-normal text-muted">
                             The key for Youtube's processing interface the popup will use to get the metadata
-                            of the video (channel, title, description, etc)
+                            of the video <span className={"compact:hidden"}>(channel, title, description, etc)</span>
                         </p>
                     </div>
 
@@ -40,7 +40,7 @@ export function Preference() {
                     <div className="w-80">
                         <OptionDescription
                             Title="Confirmation"
-                            Description="Ask to confirm the downloaded video & format to prevent unneccessary waste of resources"
+                            Description="Ask to confirm the downloaded file to prevent waste of resources"
                         />
                     </div>
                     
@@ -53,7 +53,7 @@ export function Preference() {
                 <div className="w-full justify-between flex items-center text-sm font-medium">
                     <OptionDescription
                         Title="Close on completion"
-                        Description="Close this pop-up after done downloading"
+                        Description="Automatically close this pop-up after done downloading"
                     />
 
                     <Switch
@@ -77,7 +77,7 @@ export function Preference() {
 
                 <div className="w-full justify-between flex items-center text-sm font-medium">
                     <OptionDescription
-                        Title="Send anonymized analytics"
+                        Title={<p>Send anonymized analytics <span className="text-xs p-px font-mono bg-primary/50 border border-secondary/60 px-2 rounded-md leading-0">BETA</span></p>}
                         Description="Allow the extension to send analytics for our website"
                     />
                 
@@ -89,7 +89,7 @@ export function Preference() {
 
                 <div className="w-full justify-between flex items-center text-sm font-medium">
                     <OptionDescription
-                        Title="Automatic error report"
+                        Title={<p>Automatic error report <span className="text-xs p-px font-mono bg-primary/50 border border-secondary/60 px-2 rounded-md leading-0">BETA</span></p>}
                         Description="When an error occur, this optionw will report the trace and the error to our server if it's enabled"
                     />
 

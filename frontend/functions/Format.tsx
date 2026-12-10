@@ -1,5 +1,8 @@
 export const FormatBytes = (bytes: number): string => {
     if (!bytes) return "N/A"
+
+    const kb = bytes / 1024
+    if (kb < 1024) return `${Math.round(kb)}MB`
     
     const mb = bytes / (1024 * 1024)
     if (mb < 1024) return `${Math.round(mb)}MB`

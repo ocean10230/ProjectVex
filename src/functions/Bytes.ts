@@ -4,7 +4,6 @@ export const getByteSize = (data: unknown): number => {
     if (data instanceof ArrayBuffer) return data.byteLength
     if (data instanceof Blob) return data.size
     if (typeof data === "string") {
-        // Zero-allocation exact UTF-8 byte count (no TextEncoder buffer spike)
         let bytes = 0
         for (let i = 0; i < data.length; i++) {
             const code = data.charCodeAt(i)

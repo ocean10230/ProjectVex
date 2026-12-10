@@ -5,9 +5,10 @@ import { Appearance } from 'pages/settings/Appearance'
 import { DownloadHistory } from 'pages/History'
 import { About } from 'pages/settings/Information'
 import { VideoDownloading } from 'pages/Download'
+import { ThumbnailDownloading } from 'pages/ThumbnailDownload'
 import { Preference } from 'pages/settings/Preferences'
 
 export default {
     Main, Settings, DownloadSetting, Appearance,
-    DownloadHistory, About, VideoDownloading, Preference
+    DownloadHistory, About, VideoDownloading, ThumbnailDownloading, Preference
 }

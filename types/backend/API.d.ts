@@ -75,4 +75,4 @@ declare interface Statistics {
   videoCount: string
 }
 
-type FileType = "video" | "audio"
+type FileType = "video" | "audio" | "thumbnail"

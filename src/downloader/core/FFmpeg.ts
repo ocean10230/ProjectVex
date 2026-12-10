@@ -67,6 +67,7 @@ const LoadFFMpeg = (): Promise<FFmpeg> => {
             return instance
         })().catch((err) => {
             loadPromise = null
+            Config.Debug.Error("Failed to initialize FFMpeg")
             throw err
         })
     }
@@ -84,9 +85,6 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joi
         const useNativeFS = Config.UseNativeFS
         const outPrefix = `${General.OutputFolder}/`
 
-        // Unified mount table for /input (WORKERFS):
-        // Both NativeFS files and Pyodide MEMFS files are mounted as Blobs/Files so FFmpeg
-        // streams directly from them without copying into FFmpeg's Wasm heap.
         const mountTasks = new Map<string, Promise<{ name: string; data: Blob }>>()
         let tempCount = 0
 
@@ -170,7 +168,6 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joi
             args.length = 0
             args.push(...cleanedArgs)
 
-            // Map output path to FFmpeg root (/) so only the final muxed output touches FFmpeg MEMFS
             const lastIdx = args.length - 1
             if (lastIdx >= 0 && !args[lastIdx].startsWith("-")) {
                 const outArg = stripFileScheme(args[lastIdx])

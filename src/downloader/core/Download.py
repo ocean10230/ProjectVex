@@ -1,4 +1,5 @@
 import os
+import re
 import io
 import builtins
 import importlib
@@ -258,6 +259,44 @@ with YoutubeDL(ydl_opts) as ydl:
                 AddAudio(f.get("abr"), f.get("ext"), size_bytes, fmt_id)
 
     selection = await desired_format
+    template = await file_name_template
+
+    if info.get("title"):
+        cleaned_title = re.sub(r"#\S+", "", info["title"])
+        cleaned_title = re.sub(r"\s+", " ", cleaned_title).strip()
+        info["title"] = cleaned_title or info.get("id") or "video"
+
+    is_ad_channel = not (info.get("channel") or info.get("uploader")) or not (
+        info.get("uploader_url") or info.get("channel_url") or info.get("uploader_id")
+    )
+
+    if template and isinstance(template, str) and template.strip():
+        safe_tmpl = template.strip().replace("/", "_").replace("\\", "_")
+        replacements = {
+            "{title}": "%(title)s",
+            "{creator}": "%(creator,uploader,channel)s",
+            "{id}": "%(id)s",
+            "{date}": "%(upload_date)s",
+            "{resolution}": "%(resolution)s",
+            "{ext}": "%(ext)s",
+        }
+        has_ext = "{ext}" in safe_tmpl
+        for key, val in replacements.items():
+            safe_tmpl = safe_tmpl.replace(key, val)
+        if not has_ext:
+            safe_tmpl += ".%(ext)s"
+
+        outtmpl_path = output_folder + "/" + safe_tmpl
+        if isinstance(ydl.params.get("outtmpl"), dict):
+            ydl.params["outtmpl"]["default"] = outtmpl_path
+        else:
+            ydl.params["outtmpl"] = outtmpl_path
+    elif is_ad_channel:
+        outtmpl_path = output_folder + "/random_ads.%(ext)s"
+        if isinstance(ydl.params.get("outtmpl"), dict):
+            ydl.params["outtmpl"]["default"] = outtmpl_path
+        else:
+            ydl.params["outtmpl"] = outtmpl_path
 
     if isinstance(selection, str):
         fmt = selection

@@ -16,6 +16,8 @@ declare interface SettingsState {
     FileNameTemplate: string
     SaveHistory: boolean
     UseNativeFS: boolean
+    AllowHighResWithNativeFS: boolean
+    AllowLargeFilesWithNativeFS: boolean
 
     SetYoutubeApiKey: (YoutubeApiKey: string) => void
     SetConfirmation: (Confirmation: boolean) => void
@@ -30,5 +32,7 @@ declare interface SettingsState {
     SetFileNameTemplate: (FileNameTemplate: string) => void
     SetSaveHistory: (SaveHistory: boolean) => void
     SetUseNativeFS: (UseNativeFS: boolean) => void
+    SetAllowHighResWithNativeFS: (AllowHighResWithNativeFS: boolean) => void
+    SetAllowLargeFilesWithNativeFS: (AllowLargeFilesWithNativeFS: boolean) => void
     ResetSettings: () => void
 }
