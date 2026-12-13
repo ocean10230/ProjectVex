@@ -5,6 +5,7 @@ declare global {
         AddResolution: (Resolution: string, Extension: string, Size: number, ID: string) => void
         AddAudio: (Bitrate: number, Extension: string, Size: number, ID: string) => void
 
+       
         FFMpegBridge: any
         CreateWorker: () => any
         SetIsAudio: (boolean: boolean) => any
@@ -13,35 +14,29 @@ declare global {
     }
 }
 
+import { General, Messages } from 'src/Config'
 import { ProxyFetch, Response, SpawnWorker } from 'src/proxy/HttpWorker'
 import { Debugger } from 'core/helper/Debug'
 import { StandardHandler } from 'core/helper/STDHandler'
-import { GetAssets, GetDecompressedModule } from 'core/utility/Assets'
+import { GetAssets, GetDecompressedModule, GetWheel } from 'core/utility/Assets'
 import { NativeFS, SetNativeFSPort, OnNativeFSResponse } from 'core/utility/NativeFS'
 import { DynamicPromise } from 'core/utility/Promise'
 import { GetPyodide } from 'core/helper/Pyodide'
-import { Config, Bridge, PatchWorker } from 'core/core/FFmpeg'
+import { Config, Bridge, LoadFFMpeg, PatchWorker } from 'core/core/FFmpeg'
 import PythonScript from "core/core/Download.py?raw"
 
-import { General, Messages } from 'src/Config'
-import axios from "xior"
-
 const Debug = new Debugger("Worker")
-let Download = DynamicPromise<string>()
-let Format = DynamicPromise<string>()
-let FileNameTemplate = DynamicPromise<string | null>()
-let Evaluation = DynamicPromise<string>()
-let NativeFSSetting = DynamicPromise<{ useNativeFS: boolean }>()
+const Promises = {
+    URL: DynamicPromise<string>(),
+    Format: DynamicPromise<string>(),
+    FileName: DynamicPromise<string | null>(),
+    Evaluate: DynamicPromise<string>(),
+    Settings: DynamicPromise<{ useNativeFS: boolean }>()
+
+}
 
 let Runtime: PyodideInterface
 let Request: MessagePort
-
-const GetWheel = async (name: string) => {
-    Debug.Log("Loading library " + name)
-    const Response = await axios.get(`https://pypi.org/pypi/${name}/json`)
-    const Library = Response.data.urls.find((file: { url: string, packagetype: string }) => file.packagetype === "bdist_wheel")
-    return Library.url
-}
 
 const Receive = (event: MessageEvent<any>) => {
     let message = event.data
@@ -51,20 +46,24 @@ const Receive = (event: MessageEvent<any>) => {
 
     switch (message.type) {
         case Messages.VideoURL:
-            Download.Resolve(message.dlurl)
+            Promises.URL.Resolve(message.dlurl)
             break
         case Messages.ProxyResult:
             Response?.Resolve(Runtime?.toPy(message.response))
             break
         case Messages.SandboxResult:
-            Evaluation.Resolve(message.result)
+            Promises.Evaluate.Resolve(message.result)
             break
         case Messages.DownloadVideo:
-            Format.Resolve(message.format)
-            FileNameTemplate.Resolve(message.fileNameTemplate ?? null)
+            if (message.preloadFFmpeg) LoadFFMpeg().catch(() => {})
+            Promises.Format.Resolve(message.format)
+            Promises.FileName.Resolve(message.fileNameTemplate ?? null)
+            break
+        case Messages.PreloadFFmpeg:
+            LoadFFMpeg().catch(() => {})
             break
         case Messages.NativeFSSetting:
-            NativeFSSetting.Resolve({ useNativeFS: Boolean(message.useNativeFS) })
+            Promises.Settings.Resolve({ useNativeFS: Boolean(message.useNativeFS) })
             break
         case Messages.NativeFSResponse:
             OnNativeFSResponse(message)
@@ -78,9 +77,13 @@ async function MainWorker() {
     PatchWorker()
 
     Debug.Log("Loading Python")
-    const wheelsPromise = Promise.all([ GetWheel('yt-dlp'), GetWheel('yt-dlp-ytse') ])
+    const wheelsPromise = Promise.all([ GetWheel(Debug, 'yt-dlp'), GetWheel(Debug, 'yt-dlp-ytse') ])
     const pyodide = await GetPyodide()
 
+    let IsAudio = false
+    Promises.Format.Promise.then((Format) => { IsAudio = Format.startsWith("worstvideo") })
+
+    // Library initialization
     {
         Runtime = pyodide
         pyodide.FS.mkdirTree("/usr/lib")
@@ -99,68 +102,68 @@ async function MainWorker() {
             )),
             pyodide.loadPackage(GetAssets(`/libs/pyodide/openssl-1.1.1w/ssl.whl`))
         ])
+
+        await pyodide.loadPackage(await wheelsPromise)
+        Debug.Log("Fully initialized python runtime")
     }
 
-    await pyodide.loadPackage(await wheelsPromise)
-    Debug.Log("Fully initialized python runtime")
+    // Global initialization
+    {
+        Debug.Log("Setting globals and handlers...")
+        pyodide.globals.set("url", await Promises.URL.Promise)
+        pyodide.globals.set("output_folder", General.OutputFolder)
+        pyodide.globals.set("desired_format", Promises.Format.Promise)
+        pyodide.globals.set("file_name_template", Promises.FileName.Promise)
 
-    const nativeFSMountPromise = NativeFSSetting.Promise.then((nativeFSConfig) => {
-        if (nativeFSConfig.useNativeFS) {
-            Config.UseNativeFS = true
-            Debug.Log("Using direct NativeFS streaming at " + General.OutputFolder)
-        }
-    })
-
-    Object.assign(self, {
-        NativeFSActive: () => Config.UseNativeFS,
-        NativeFSWriteChunk: (filename: string, offset: number, data: Uint8Array, truncate: boolean) => {
-            // Copy out of wasm memory, then transfer the copy to avoid a second clone.
-            const copy = new Uint8Array(data.byteLength)
-            copy.set(data)
-            return NativeFS("write", { name: filename, offset, data: copy, truncate }, [copy.buffer])
-        },
-        NativeFSClose: (filename: string) => NativeFS("close", { name: filename }),
-        NativeFSRename: (oldName: string, newName: string) => NativeFS("rename", { oldName, newName }),
-        NativeFSUnlink: (filename: string) => NativeFS("unlink", { name: filename }),
-        NativeFSGetSize: (filename: string) => NativeFS<number>("size", { name: filename }),
-        // [size, mtimeSeconds] or null when the file doesn't exist
-        NativeFSStat: (filename: string) => NativeFS<[number, number] | null>("stat", { name: filename })
-    })
-
-    pyodide.globals.set("url", await Download.Promise)
-    pyodide.globals.set("output_folder", General.OutputFolder)
-    pyodide.globals.set("desired_format", Format.Promise)
-    pyodide.globals.set("file_name_template", FileNameTemplate.Promise)
-
-    pyodide.setStdin({error: true});
-    pyodide.setStdout({raw: (byte) => StandardHandler(Debug, byte, "stdout")})
-    pyodide.setStderr({raw: (byte) => StandardHandler(Debug, byte, "stderr")})
-
-    let IsAudio = false
-    Format.Promise.then((Format) => { IsAudio = Format.startsWith("worstvideo") })
-
-    await pyodide.runPythonAsync(PythonScript)
-
-    // Don't hang forever if the setting message was lost.
-    await Promise.race([
-        nativeFSMountPromise,
-        new Promise<void>(resolve => setTimeout(resolve, 5000))
-    ])
-
-    if (Config.UseNativeFS) {
-        const files = await NativeFS<string[]>("list")
-        const filename = files.find((f: string) => (IsAudio ? f.includes("m4a") || f.includes("webm") : true))
-        Request.postMessage({ type: Messages.VideoDownloaded, Name: filename })
-        return
+        pyodide.setStdin({error: true});
+        pyodide.setStdout({raw: (byte) => StandardHandler(Debug, byte, "stdout")})
+        pyodide.setStderr({raw: (byte) => StandardHandler(Debug, byte, "stderr")})
     }
 
-    const files = pyodide.FS.readdir(General.OutputFolder).filter((f: string) => f !== '.' && f !== '..' )
+    // NativeFS initialization & Execution
+    {
+        const nativeFSMountPromise = Promises.Settings.Promise.then((nativeFSConfig) => {
+            if (nativeFSConfig.useNativeFS) {
+                Config.UseNativeFS = true
+                Debug.Log("Using direct NativeFS streaming at " + General.OutputFolder)
+            }
+        })
+
+        Object.assign(self, {
+            NativeFSActive: () => Config.UseNativeFS,
+            NativeFSWriteChunk: (filename: string, offset: number, data: Uint8Array, truncate: boolean) => {
+                const copy = new Uint8Array(data.byteLength)
+                copy.set(data)
+                return NativeFS("write", { name: filename, offset, data: copy, truncate }, [copy.buffer])
+            },
+            NativeFSClose: (filename: string) => NativeFS("close", { name: filename }),
+            NativeFSRename: (oldName: string, newName: string) => NativeFS("rename", { oldName, newName }),
+            NativeFSUnlink: (filename: string) => NativeFS("unlink", { name: filename }),
+            NativeFSGetSize: (filename: string) => NativeFS<number>("size", { name: filename }),
+            NativeFSStat: (filename: string) => NativeFS<[number, number] | null>("stat", { name: filename })
+        })
+
+        await pyodide.runPythonAsync(PythonScript)
+
+        await Promise.race([
+            nativeFSMountPromise,
+            new Promise<void>(resolve => setTimeout(resolve, 5000))
+        ])
+    }
+
+    const files = Config.UseNativeFS
+        ? await NativeFS<string[]>("list")
+        : pyodide.FS.readdir(General.OutputFolder).filter((f: string) => f !== '.' && f !== '..' )
+    
     const filename = files.find((f: string) => (IsAudio ? f.includes("m4a") || f.includes("webm") : true))
+    
+    if (Config.UseNativeFS) 
+        return Request.postMessage({ type: Messages.VideoDownloaded, Name: filename })
+    
     const fileBytes = pyodide.FS.readFile(General.OutputFolder + "/" + filename)
+    const blobURL = URL.createObjectURL(new Blob([fileBytes as BlobPart], { type: "video/mp4" }))
 
     files.forEach(file => pyodide.FS.unlink(General.OutputFolder + "/" + file))
-
-    const blobURL = URL.createObjectURL(new Blob([fileBytes as BlobPart], { type: "video/mp4" }))
     Request.postMessage({ type: Messages.VideoDownloaded, blobURL, Name: filename })
 }
 
@@ -168,7 +171,7 @@ onmessage = event => {
     if (event.data === "init") {
         Request = event.ports[0]
         Request.onmessage = Receive
-        Request.onmessageerror = (e) => console.error("[Worker] messageerror", e)
+        Request.onmessageerror = (e) => Debug.Warn("[Worker] MessageError", e)
         SetNativeFSPort(Request)
 
         Config.Debug = new Debugger("FFMpeg", Request)
@@ -181,9 +184,9 @@ onmessage = event => {
             self.SetIsAudio = (b) => { Config.DisableUnlink = b }
 
             self.Sandbox = async (code) => {
-                Evaluation = DynamicPromise()
+                Promises.Evaluate = DynamicPromise()
                 Request.postMessage({ type: Messages.Sandbox, code })
-                return await Evaluation.Promise
+                return await Promises.Evaluate.Promise
             }
         }
 
@@ -207,8 +210,7 @@ onmessage = event => {
         }
 
         MainWorker().catch(e => {
-            console.error(e)
-            Debug.Log(`Error: \n${e.toString()}\n${e.stack}`)
+            Debug.Warn(`Error: \n${e.toString()}\n${e.stack}`)
             throw e
         })
     }

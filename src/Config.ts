@@ -22,6 +22,7 @@ export const Messages = {
     RequestProxiedFetch: "Proxy",
     ProxyResult: "ProxyResult",
     DownloadVideo: "DownloadFormat",
+    PreloadFFmpeg: "PreloadFFmpeg",
 
     RuntimeInitialization: "PyodideInitialized",
     Sandbox: "Evaluate",
@@ -29,6 +30,7 @@ export const Messages = {
 
     Console: "PushDebugLogs",
     IframePosition: "ChangeIframePosition",
+    IframeScale: "ChangeIframeScale",
 
     ClosePopup: "ClosePopup",
     StopDownload: "TerminateDownloadWorker",

@@ -1,6 +1,6 @@
-type RouteItem = [LucideIcon, string, string]
+declare type RouteItem = [LucideIcon, string, string]
 
-interface RouteCategory {
+declare interface RouteCategory {
   title: string
   page: RouteItem[]
 }

@@ -6,17 +6,27 @@ import { getByteSize } from "./Bytes"
 
 const { Inset, Width, Height } = UIConfig
 
-const getTargetCoords = (pos: Position): { x: number; y: number } => {
+const SCALE_FACTORS: Record<ScaleType, number> = {
+    small: 0.85,
+    normal: 1,
+    large: 1.15,
+}
+
+const getTargetCoords = (pos: Position, scale: ScaleType = "normal"): { x: number; y: number } => {
+    const factor = SCALE_FACTORS[scale] ?? 1
+    const scaledWidth = Math.round(Width * factor)
+    const scaledHeight = Math.round(Height * factor)
+
     const vw = document.documentElement.clientWidth
     const vh = document.documentElement.clientHeight
 
     const leftX = Inset
-    const centerX = Math.max(Inset, (vw - Width) / 2)
-    const rightX = Math.max(Inset, vw - Width - Inset)
+    const centerX = Math.max(Inset, (vw - scaledWidth) / 2)
+    const rightX = Math.max(Inset, vw - scaledWidth - Inset)
 
     const topY = Inset
-    const centerY = Math.max(Inset, (vh - Height) / 2)
-    const bottomY = Math.max(Inset, vh - Height - Inset)
+    const centerY = Math.max(Inset, (vh - scaledHeight) / 2)
+    const bottomY = Math.max(Inset, vh - scaledHeight - Inset)
 
     const map: Record<Position, { x: number; y: number }> = {
         tl: { x: leftX, y: topY },
@@ -33,8 +43,8 @@ const getTargetCoords = (pos: Position): { x: number; y: number } => {
     return map[pos] ?? map.tr
 }
 
-const tweenContainerPosition = (el: HTMLElement, pos: Position, instant = false) => {
-    const { x, y } = getTargetCoords(pos)
+const tweenContainerPosition = (el: HTMLElement, pos: Position, scale: ScaleType = "normal", instant = false) => {
+    const { x, y } = getTargetCoords(pos, scale)
 
     if (instant) {
         const prevTransition = el.style.transition
@@ -60,6 +70,7 @@ const start = async () => {
     const iframe = document.createElement("iframe")
 
     let currentPosition: Position = "tr"
+    let currentScale: ScaleType = "normal"
 
     container.id = "YT-DLP_Container"
     Object.assign(container.style, {
@@ -73,7 +84,7 @@ const start = async () => {
         transition: "transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1)",
     })
 
-    tweenContainerPosition(container, currentPosition, true)
+    tweenContainerPosition(container, currentPosition, currentScale, true)
 
     Object.assign(iframe.style, {
         width: "100%",
@@ -81,7 +92,7 @@ const start = async () => {
         border: "none",
     })
 
-    const onResize = () => tweenContainerPosition(container, currentPosition, true)
+    const onResize = () => tweenContainerPosition(container, currentPosition, currentScale, true)
     window.addEventListener("resize", onResize)
 
     let dirHandle: FileSystemDirectoryHandle | undefined
@@ -228,6 +239,7 @@ const start = async () => {
                 case Messages.Console:
                 case Messages.VideoDownloaded:
                 case Messages.StopDownload:
+                case Messages.PreloadFFmpeg:
                     iframe_port.postMessage(message)
                     break
                 case Messages.NativeFSSetting:
@@ -261,7 +273,18 @@ const start = async () => {
                     const nextPos = (message.Position ?? message.position) as Position
                     if (nextPos) {
                         currentPosition = nextPos
-                        tweenContainerPosition(container, currentPosition)
+                        tweenContainerPosition(container, currentPosition, currentScale)
+                    }
+                    break
+                }
+                case Messages.IframeScale: {
+                    const nextScale = (message.Scale ?? message.scale) as ScaleType
+                    if (nextScale && SCALE_FACTORS[nextScale]) {
+                        currentScale = nextScale
+                        const factor = SCALE_FACTORS[currentScale]
+                        container.style.width = `${Math.round(Width * factor)}px`
+                        container.style.height = `${Math.round(Height * factor)}px`
+                        tweenContainerPosition(container, currentPosition, currentScale)
                     }
                     break
                 }

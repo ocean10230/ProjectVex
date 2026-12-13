@@ -1,11 +1,5 @@
 import { IsDevelopment } from "hooks/utilities/Development"
 
-export interface SystemMemoryInfo {
-    totalBytes: number
-    availableBytes: number
-    source: "chrome.system.memory" | "deviceMemory" | "fallback"
-}
-
 const GB = 1024 ** 3
 
 export const GetAvailableMemory = async (): Promise<SystemMemoryInfo> => {

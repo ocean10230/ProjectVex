@@ -2,26 +2,26 @@ import { FormatDuration } from "functions/Format"
 
 export default function VideoPreviewCard({ video }: VideoDisplayProps) {
     return (
-        <div className="flex flex-col gap-2 p-3 rounded-lg bg-bg2 border border-border w-full min-w-0">
-            <div className="w-full flex items-center gap-2 primary-element p-0 relative rounded-lg overflow-hidden">
-                <div className="w-full aspect-video rounded-lg overflow-hidden relative">
+        <div className="video-preview">
+            <div className="thumbnail">
+                <div className="image">
                     {
                         video?.snippet.thumbnails && <img 
                             src={video?.snippet.thumbnails.high.url} 
                             alt={video?.snippet.title || "Video thumbnail"} 
-                            className="w-full h-full object-cover"
+                            className="object-cover w-full h-full"
                         />
                     }
                 </div>
 
                 
-                <div className="text-accent-text px-2 p-1 absolute bottom-1 right-1 text-xs bg-linear-135 from-primary/50 to-secondary/50 backdrop-blur-xs rounded-full">
+                <div className="duration">
                     {FormatDuration(video?.contentDetails.duration)}
                 </div>
             </div>
 
-            <div className="flex flex-col gap-1 w-full min-w-0">
-                <div className="flex flex-col items-center justify-between w-full min-w-0">
+            <div className="metadata">
+                <div className="wrapper">
                     <p
                         className={
                             (!video?.snippet.title && "primary-element text-transparent")

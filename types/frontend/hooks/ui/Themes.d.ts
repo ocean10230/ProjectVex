@@ -8,7 +8,11 @@ declare interface BaseContext {
     Theme: ThemeType;
     Compacted: boolean;
     Scale: ScaleType;
-    Position: Position
+    Position: Position;
+    Font: string;
+    Tracking: number;
+    Leading: number;
+    UseMonaco: boolean;
 }
 
 declare interface ThemeContext extends BaseContext {
@@ -17,4 +21,8 @@ declare interface ThemeContext extends BaseContext {
     SetCompacted: (Compacted: boolean) => void;
     SetScale: (Scale: ScaleType) => void;
     SetPosition: (Position: Position) => void;
+    SetFont: (Font: string) => void;
+    SetTracking: (Tracking: number) => void;
+    SetLeading: (Leading: number) => void;
+    SetUseMonaco: (UseMonaco: boolean) => void;
 }

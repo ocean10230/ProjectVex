@@ -1,4 +1,7 @@
+import { Debugger } from "core/helper/Debug"
 import brotliInit from "brotli-dec-wasm"
+import axios from "xior"
+
 export const GetAssets = (Path: string) => new URL(Path, self.location.origin).toString()
 
 export const DecompressBrotli = async (response: Response): Promise<Uint8Array> => {
@@ -18,4 +21,11 @@ export const GetDecompressedModule = async (path: `${string}.br`, mime?: string,
 
     const mimeType = path.endsWith(".wasm.br") ? "application/wasm" : "application/javascript"
     return URL.createObjectURL(new Blob([bytes as BlobPart], { type: mime || mimeType }))
+}
+
+export const GetWheel = async (Debug: Debugger, name: string) => {
+    Debug.Log("Loading library " + name)
+    const Response = await axios.get(`https://pypi.org/pypi/${name}/json`)
+    const Library = Response.data.urls.find((file: { url: string, packagetype: string }) => file.packagetype === "bdist_wheel")
+    return Library.url
 }

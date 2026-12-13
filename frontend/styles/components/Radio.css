@@ -1,0 +1,4 @@
+@layer components {
+    .radio { @apply size-3.5 rounded-full border-border flex items-center justify-center transition-colors duration-200 }
+    .radio .fill { @apply size-1.5 bg-white rounded-full transition-opacity duration-200 }
+}

@@ -1,0 +1,5 @@
+@layer components {
+    .channel { @apply flex items-center justify-between p-3 rounded-lg bg-bg2 border border-border }
+    .channel .wrapper { @apply flex items-center gap-2 }
+    .channel .avatar { @apply overflow-hidden size-8 primary-element rounded-full }
+}

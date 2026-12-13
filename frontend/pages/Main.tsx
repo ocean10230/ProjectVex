@@ -1,4 +1,4 @@
-import { Video, AudioLines, Image as ImageIcon, Download, XCircle, Loader2 } from 'lucide-react'
+import { Download, XCircle, Loader2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
@@ -15,47 +15,8 @@ import Preferences from 'hooks/preferences/Youtube'
 import { IsDevelopment } from 'hooks/utilities/Development'
 
 import { HandleDownload } from 'functions/Download'
-import { MOCK_QUALITIES } from 'frontend/mock/Video'
-
-const types = [
-    "rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-primary to-secondary text-accent-text",
-    "rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-bg2 to-bg2"
-]
-
-function FileTypeSwitch({ type, onChange }: FileTypeSwitchProps) {
-    return (
-        <div className="flex items-center p-0.5 rounded-lg bg-linear-135 from-s1 to-s2 transition-colors duration-250 shrink-0 w-full">
-            <button 
-                className={(type === "video" ? types[0] : types[1]) + " rounded-l-md transition-colors duration-200 cursor-pointer"}
-                onClick={() => onChange('video')}
-            >
-                <Video className="size-4 shrink-0" />
-            </button>
-
-            <button 
-                className={(type === "audio" ? types[0] : types[1]) + " transition-colors duration-200 cursor-pointer"}
-                onClick={() => onChange('audio')}
-            >
-                <AudioLines className="size-4 shrink-0" />
-            </button>
-
-            <button 
-                className={(type === "thumbnail" ? types[0] : types[1]) + " rounded-r-md transition-colors duration-200 cursor-pointer"}
-                onClick={() => onChange('thumbnail')}
-            >
-                <ImageIcon className="size-4 shrink-0" />
-            </button>
-        </div>
-    )
-}
-
-const THUMBNAIL_VARIANTS = [
-    { id: "maxresdefault", label: "Max Res", detail: "JPG • 1280x720" },
-    { id: "sddefault", label: "SD", detail: "JPG • 640x480" },
-    { id: "hqdefault", label: "HQ", detail: "JPG • 480x360" },
-    { id: "mqdefault", label: "MQ", detail: "JPG • 320x180" },
-    { id: "default", label: "Default", detail: "JPG • 120x90" },
-]
+import { MOCK_QUALITIES, THUMBNAIL_VARIANTS } from 'frontend/mock/Video'
+import { FileTypeSwitch } from 'frontend/components/ui/pages/FileTypeSwitch'
 
 export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
     const qualities = VideoData((state) => state.Qualities)
@@ -160,11 +121,11 @@ export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
     const navigate = useNavigate()
 
     return (
-        <div className="flex flex-col w-40/100 shrink-0 bg-bg2 h-full border-r border-border overflow-hidden">
-            <div className="p-2 flex flex-col h-full min-h-0">
+        <div className="sidebar">
+            <div className="wrapper">
                 <FileTypeSwitch type={type} onChange={setType} />
 
-                <div className="flex flex-col gap-1 mt-2 overflow-y-auto pr-1 flex-1 min-h-0">
+                <div className="container">
                     <AnimatePresence mode="wait">
                         {type === "thumbnail" ? (
                             thumbnails.length < 1 ? (
@@ -248,8 +209,8 @@ export function RightPanel() {
     const channel = VideoData((state) => state.channel)
 
     return (
-        <div className="flex flex-col justify-between flex-1 min-w-0 overflow-hidden h-full">
-            <div className="px-2 pt-2 flex flex-col gap-2 min-h-0 overflow-y-auto pr-1 w-full flex-1">
+        <div className="download">
+            <div className="content">
                 <VideoPreviewCard video={video} />
                 <Channel channel={channel} />
             </div>
@@ -286,7 +247,7 @@ export function Main() {
 
     if (isLoading && !StaticPlaceholders) {
         return (
-            <div className="flex items-center justify-center flex-col gap-1 w-full h-full">
+            <div className="main-error">
                 <div className="flex gap-2 items-center bg-linear-135 from-primary to-secondary text-transparent text-2xl font-semibold bg-clip-text">
                     <Loader2 className="size-8 animate-spin duration-500 text-primary" />
                     <p className="flex items-center gap-2">Loading content</p>
@@ -298,14 +259,14 @@ export function Main() {
     }
 
     if (videoInfoStatus === "error") 
-        return <div className="flex items-center justify-center flex-col gap-1 w-full h-full">
+        return <div className="main-error">
             <p className="flex items-center gap-2 text-red-500 text-2xl font-semibold"><XCircle /> Video fetch error</p>
             <p className="w-1/2 text-center text-text/85">{videoInfoError || "Could not load information for this video."}</p>
         </div>
     
 
     return (
-        <div className="flex flex-1 overflow-hidden w-full h-screen">
+        <div className="main">
             <DownloadSidebar type={type} setType={setType} />
             <RightPanel />
         </div>

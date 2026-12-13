@@ -1,7 +1,20 @@
 import Switch from "components/ui/elements/Switch"
+import CustomDropdown from "components/ui/elements/Dropdown"
 import OptionDescription from "components/ui/pages/settings/SettingsDescription"
 import PreferenceContext from "hooks/preferences/Youtube"
 import ThemeContext from "hooks/themes/Display"
+
+const FFmpegLoadLabels: Record<FFmpegLoadModeType, string> = {
+    on_demand: "When needed",
+    on_load: "On Startup",
+    on_download: "Download start",
+}
+
+const FFmpegLoadByLabel: Record<string, FFmpegLoadModeType> = {
+    "When needed": "on_demand",
+    "On Startup": "on_load",
+    "Download start": "on_download",
+}
 
 export function DownloadSetting() {
     const Settings = PreferenceContext()
@@ -19,10 +32,10 @@ export function DownloadSetting() {
             }
 
             <div className="flex flex-col gap-3">
-                <div className="w-full justify-between flex items-center text-sm font-medium">
+                <div className="option">
                     <OptionDescription
-                        Title="Custom file name template"
-                        Description="Use a custom template for output file names instead of the default format"
+                        Title="File name template"
+                        Description="Use a custom output file names instead of the default format"
                     />
 
                     <div>
@@ -44,11 +57,11 @@ export function DownloadSetting() {
                     />
                     
                     <p className="text-xs font-normal text-muted">
-                        Variables: {"{title}"}, {"{creator}"}, {"{id}"}, {"{date}"}, {"{resolution}"}, {"{ext}"}
+                        Variables: {"{title}"}, {"{creator}"}, {"{id}"}, {"{date}"}, {"{resolution}"}, {"{ext}"}, {"{format_id}"}
                     </p>
                 </div>
 
-                <div className="w-full justify-between flex items-center text-sm font-medium">
+                <div className="option">
                     <OptionDescription
                         Title="Save history"
                         Description="Save some metadata of the videos that were downloaded"
@@ -62,7 +75,21 @@ export function DownloadSetting() {
                     </div>
                 </div>
 
-                <div className="w-full justify-between flex items-center text-sm font-medium">
+                <div className="option">
+                    <OptionDescription
+                        Title="Bridge load when"
+                        Description="Adjust the time the extension intialize FFMpeg"
+                    />
+
+                    <CustomDropdown
+                        value={FFmpegLoadLabels[Settings.FFmpegLoadMode] ?? "When needed"}
+                        className="w-full"
+                        options={["When needed", "On Startup", "Download start"]}
+                        onChange={(v) => Settings.SetFFmpegLoadMode(FFmpegLoadByLabel[v] ?? "on_demand")}
+                    />
+                </div>
+
+                <div className="option">
                     <OptionDescription
                         Title="Use NativeFS"
                         Description="Save all the files your selected directory instead of storing it inside your RAM"
@@ -76,7 +103,7 @@ export function DownloadSetting() {
                     </div>
                 </div>
 
-                <div className={`w-full justify-between flex items-center text-sm font-medium ${!Settings.UseNativeFS ? "opacity-40 pointer-events-none" : ""}`}>
+                <div className={`option ${!Settings.UseNativeFS ? "opacity-40 pointer-events-none" : ""}`}>
                     <OptionDescription
                         Title="Allow 1080p+ videos"
                         Description="Do not filter out video resolutions above 1080p when NativeFS is enabled"
@@ -90,7 +117,7 @@ export function DownloadSetting() {
                     </div>
                 </div>
 
-                <div className={`w-full justify-between flex items-center text-sm font-medium ${!Settings.UseNativeFS ? "opacity-40 pointer-events-none" : ""}`}>
+                <div className={`option ${!Settings.UseNativeFS ? "opacity-40 pointer-events-none" : ""}`}>
                     <OptionDescription
                         Title="Allow 2GB+ files"
                         Description="Don't filter out 2GB+ file (MEMFS limit) when NativeFS is on"

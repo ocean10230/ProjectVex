@@ -1,8 +1,8 @@
 export function Radio({ selected }: RadioProps) {
-  return <div className={`size-3.5 rounded-full border-border flex items-center justify-center transition-colors duration-200 ${
+  return <div className={`radio ${
         selected ? "bg-primary" : "bg-primary/0 border"
     }`}>
-        <div className={`size-1.5 bg-white rounded-full transition-opacity duration-200 ${
+        <div className={`fill ${
             selected ? "opacity-100" : "opacity-0"
         }`}></div>
     </div>

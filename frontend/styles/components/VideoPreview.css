@@ -1,0 +1,9 @@
+@layer components {
+    .video-preview { @apply flex flex-col gap-2 p-3 rounded-lg bg-bg2 border border-border w-full min-w-0 }
+    .video-preview .thumbnail { @apply w-full flex items-center gap-2 primary-element p-0 relative rounded-lg overflow-hidden }
+    .video-preview .thumbnail .image { @apply w-full aspect-video rounded-lg overflow-hidden relative }
+    .video-preview .thumbnail .duration { @apply text-accent-text px-2 p-1 absolute bottom-1 right-1 text-xs bg-linear-135 from-primary/50 to-secondary/50 backdrop-blur-xs rounded-full }
+
+    .video-preview .metadata { @apply flex flex-col gap-1 w-full min-w-0 }
+    .video-preview .metadata .wrapper { @apply flex flex-col items-center justify-between w-full min-w-0 }
+}

@@ -277,8 +277,7 @@ with YoutubeDL(ydl_opts) as ydl:
             "{creator}": "%(creator,uploader,channel)s",
             "{id}": "%(id)s",
             "{date}": "%(upload_date)s",
-            "{resolution}": "%(resolution)s",
-            "{ext}": "%(ext)s",
+            "{resolution}": "%(resolution)s"
         }
         has_ext = "{ext}" in safe_tmpl
         for key, val in replacements.items():

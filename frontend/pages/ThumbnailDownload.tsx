@@ -40,20 +40,15 @@ export function ThumbnailDownloading() {
     const handleCopyImage = async () => {
         if (!blobData) return
         try {
-            await navigator.clipboard.write([
-                new ClipboardItem({ [blobData.type || "image/png"]: blobData })
-            ])
+            await navigator.clipboard.write([ new ClipboardItem({ [blobData.type || "image/png"]: blobData }) ])
             setCopied(true)
             setTimeout(() => setCopied(false), 2000)
         } catch {
-            // Fallback: copy URL if image clipboard write is not supported
             try {
                 await navigator.clipboard.writeText(url)
                 setCopied(true)
                 setTimeout(() => setCopied(false), 2000)
-            } catch {
-                // Ignore clipboard errors
-            }
+            } catch {}
         }
     }
 
@@ -98,20 +93,18 @@ export function ThumbnailDownloading() {
     }, [url, attempt, triggerSave])
 
     return (
-        <div className="flex flex-col w-full h-full p-4 gap-4 items-center justify-center bg-bg">
-            <div className="flex flex-col gap-3 w-full max-w-md bg-bg2 border border-border rounded-xl p-4 shadow-sm">
-
-                {/* Preview */}
-                <div className="relative w-full h-48 rounded-lg border border-border bg-black/20 overflow-hidden flex items-center justify-center">
+        <div className="thumbnail">
+            <div className="modal">
+                <div className="preview">
                     {url && !imgError ? (
                         <img
                             src={url}
                             alt={label}
                             onLoad={(e) => {
                                 const img = e.currentTarget
-                                if (img.naturalWidth && img.naturalHeight) {
+                                if (img.naturalWidth && img.naturalHeight)
                                     setDimensions({ width: img.naturalWidth, height: img.naturalHeight })
-                                }
+                                
                             }}
                             onError={() => setImgError(true)}
                             className="w-full h-full object-contain"
@@ -137,8 +130,7 @@ export function ThumbnailDownloading() {
                     </span>
                 </div>
 
-                {/* Metadata & Status */}
-                <div className="flex items-center justify-between gap-2 text-xs">
+                <div className="status">
                     <div className="flex items-center gap-2 font-medium min-w-0">
                         {status === "downloading" && (
                             <>
@@ -174,8 +166,7 @@ export function ThumbnailDownloading() {
                     )}
                 </div>
 
-                {/* Actions */}
-                <div className="flex items-center gap-2 w-full mt-1">
+                <div className="actions">
                     <button
                         type="button"
                         onClick={() => window.postMessage({ type: Messages.ClosePopup }, "*")}

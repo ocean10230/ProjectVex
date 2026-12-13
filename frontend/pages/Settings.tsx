@@ -26,9 +26,8 @@ export function Settings() {
     const colors = ColorContext()
 
     return (
-        <div className="flex items-center gap-1 h-full">
-            {/* Sidebar */}
-            <div className="transform p-2 px-3 h-full flex flex-col gap-2 compact:w-[36%] w-4/10 shrink-0 bg-bg2 border-r border-border">
+        <div className="settings">
+            <div className="sidebar">
                 {Routes.map((Route, i) => (
                     <Fragment key={i}>
                         <div className="flex flex-col gap-1.5">
@@ -51,12 +50,12 @@ export function Settings() {
             </div>
 
             {/* Dynamic Content Display Area */}
-            <div className="h-full flex-1 p-2 compact:py-3 overflow-y-auto relative">
+            <div className="content">
                 <AnimatePresence>
                     <Outlet />
                 </AnimatePresence>
 
-                <div className="pointer-events-none left-0 -bottom-5 sticky w-full h-17.5 bg-linear-to-b from-transparent to-bg" />
+                <div className="fade" />
             </div>
         </div>
     );

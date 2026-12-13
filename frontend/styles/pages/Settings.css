@@ -1,0 +1,75 @@
+@layer components {
+    .settings {
+        @apply flex items-center gap-1 h-full;
+    }
+
+    .settings .sidebar {
+        @apply transform p-2 px-3 h-full flex flex-col gap-2 compact:w-[36%] w-4/10 shrink-0 bg-bg2 border-r border-border;
+    }
+
+    .settings .content {
+        @apply h-full flex-1 p-2 compact:py-3 overflow-y-auto relative;
+    }
+
+    .settings .fade {
+        @apply pointer-events-none left-0 -bottom-5 sticky w-full h-17.5 bg-linear-to-b from-transparent to-bg;
+    }
+
+    .css-section {
+        @apply flex flex-col gap-2;
+    }
+
+    .css-header {
+        @apply w-full flex items-center justify-between;
+    }
+
+    .css-list {
+        @apply flex flex-col gap-1.5;
+    }
+
+    .css-layer {
+        @apply flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-border/60 bg-s2/80 hover:bg-s1/70 transition-colors;
+    }
+
+    .css-layer-drop {
+        @apply border-primary bg-s1;
+    }
+
+    .css-layer-disabled {
+        @apply opacity-55;
+    }
+
+    .css-layer-handle {
+        @apply cursor-grab active:cursor-grabbing text-muted hover:text-text shrink-0;
+    }
+
+    .css-layer-name {
+        @apply text-xs font-medium truncate;
+    }
+
+    .css-layer-badge {
+        @apply shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-s1 border border-border/60 text-muted;
+    }
+
+    .css-layer-actions {
+        @apply flex items-center gap-0.5 shrink-0;
+    }
+
+    .css-layer-lock {
+        @apply p-1 text-muted/70;
+    }
+
+    .css-editor {
+        @apply flex flex-col gap-1.5 py-0.5;
+    }
+
+    .css-editor-meta {
+        @apply text-[11px] text-muted;
+    }
+}
+
+@layer components {
+    .option {
+        @apply w-full justify-between flex items-center text-sm font-medium
+    }
+}

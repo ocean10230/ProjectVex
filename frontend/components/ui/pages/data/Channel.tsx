@@ -2,9 +2,9 @@ export default function Channel({
     channel
 }: ChannelDisplayProps) {
     return (
-        <div className="flex items-center justify-between p-3 rounded-lg bg-bg2 border border-border">
-            <div className="flex items-center gap-2">
-                <div className="overflow-hidden size-8 primary-element rounded-full">
+        <div className="channel">
+            <div className="wrapper">
+                <div className="avatar">
                     {
                         channel && <img src={channel?.snippet.thumbnails.high.url} referrerpolicy="no-referrer" />
                     }

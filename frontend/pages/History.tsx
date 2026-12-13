@@ -16,9 +16,8 @@ export function DownloadHistory() {
     }, [history, sortOrder])
 
     return (
-        <div className="flex flex-col h-full bg-bg2 p-3 gap-3 overflow-hidden">
-            {/* Header with Title and Sorting Dropdown */}
-            <div className="flex items-center justify-between shrink-0">
+        <div className="history">
+            <div className="header">
                 <p className="font-semibold text-sm text-foreground">Download History</p>
                 <Dropdown
                     value={sortOrder}
@@ -28,7 +27,7 @@ export function DownloadHistory() {
             </div>
 
             {/* History List - Scrollable */}
-            <div className="flex-1 overflow-y-auto flex flex-col gap-2 min-h-0 pr-1">
+            <div className="list">
                 {sortedHistory.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full text-center text-muted text-xs gap-1">
                         <Clock className="size-8 stroke-1 text-muted/50" />

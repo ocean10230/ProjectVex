@@ -33,42 +33,42 @@ const MappedRoutes = [
 ]
 
 export function App() {
-  ThemeHandlers()
-  DownloadHandlers()
-  ValidateApiKey()
-  CheckForUpdates()
+    ThemeHandlers()
+    DownloadHandlers()
+    ValidateApiKey()
+    CheckForUpdates()
   
-  return (
-    <div
-      className="right-0 bg-bg text-text relative rounded-lg flex flex-col w-140 h-115 position:relative border-border border overflow-hidden"
-    >
-        <ModalRenderer />
+    return (
+        <div className="shell">
+            <div className="wrapper">
+                <ModalRenderer />
 
-        <HashRouter>
-            <Header />
-            
-            <Toaster 
-                position="bottom-right"
-                containerStyle={{
-                    position: 'absolute',
-                    bottom: 6,
-                    right: 7,
-                    zIndex: 100,
-                    pointerEvents: 'none'
-                }}
-            />
+                <HashRouter>
+                    <Header />
+                    
+                    <Toaster 
+                        position="bottom-right"
+                        containerStyle={{
+                            position: 'absolute',
+                            bottom: 6,
+                            right: 7,
+                            zIndex: 100,
+                            pointerEvents: 'none'
+                        }}
+                    />
 
-            <Routes>
-                {MappedRoutes.map((e) => <Route path={e.path} element={<PageWrapper key={e.path}><e.element/></PageWrapper>} />)}
+                    <Routes>
+                        {MappedRoutes.map((e) => <Route path={e.path} element={<PageWrapper key={e.path}><e.element/></PageWrapper>} />)}
 
-                <Route path="/settings/*" element={<PageWrapper key="danhbeo"><Pages.Settings/></PageWrapper>}>
-                    <Route path="download" element={<PageWrapper key="download"><Pages.DownloadSetting/></PageWrapper>} />
-                    <Route path="appearance" element={<PageWrapper key="appearance"><Pages.Appearance/></PageWrapper>} />
-                    <Route path="preference" element={<PageWrapper key="preferences"><Pages.Preference/></PageWrapper>} />
-                    <Route path="about" element={<PageWrapper key="about"><Pages.About/></PageWrapper>} />
-                </Route>
-            </Routes>
-        </HashRouter>
-    </div>
-  )
+                        <Route path="/settings/*" element={<PageWrapper key="danhbeo"><Pages.Settings/></PageWrapper>}>
+                            <Route path="download" element={<PageWrapper key="download"><Pages.DownloadSetting/></PageWrapper>} />
+                            <Route path="appearance" element={<PageWrapper key="appearance"><Pages.Appearance/></PageWrapper>} />
+                            <Route path="preference" element={<PageWrapper key="preferences"><Pages.Preference/></PageWrapper>} />
+                            <Route path="about" element={<PageWrapper key="about"><Pages.About/></PageWrapper>} />
+                        </Route>
+                    </Routes>
+                </HashRouter>
+            </div>
+        </div>
+    )
 }

@@ -1,0 +1,5 @@
+@layer components {
+    .transitioner .history { @apply flex flex-col h-full bg-bg2 p-3 gap-3 overflow-hidden }
+    .transitioner .history .header { @apply flex items-center justify-between shrink-0 }
+    .transitioner .history .list { @apply flex-1 overflow-y-auto flex flex-col gap-2 min-h-0 pr-1 }
+}

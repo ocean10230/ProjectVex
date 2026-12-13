@@ -1,0 +1,33 @@
+@layer components {
+    .notification {
+        @apply rounded-lg shadow-lg backdrop-blur-xl flex items-center gap-2 p-1.5 not-compact:p-2.25 border 
+    }
+
+    .modal-backdrop {
+        @apply z-999 pointer-events-none bg-bg/50 backdrop-blur-xs absolute top-0 left-0 w-full h-full flex items-center justify-center;
+    }
+
+    .modal {
+        @apply bg-s1 pointer-events-auto p-3 rounded-2xl border border-muted/10 w-84 min-h-40 max-h-88 flex flex-col;
+    }
+
+    .modal-header {
+        @apply flex items-center justify-between border-b border-muted/20 pb-2;
+    }
+
+    .modal-title {
+        @apply text-sm font-medium;
+    }
+
+    .modal-close {
+        @apply p-1.5 bg-s2 rounded-md cursor-pointer hover:bg-s1 transition-colors duration-150;
+    }
+
+    .modal-body {
+        @apply text-sm mt-2 mb-4 flex-1 text-text/80;
+    }
+
+    .modal-actions {
+        @apply flex items-center justify-end gap-1.5;
+    }
+}

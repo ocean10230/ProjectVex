@@ -37,7 +37,7 @@ export function Preference() {
                     />
                 </div>
 
-                <div className="w-full justify-between flex items-center text-sm font-medium">
+                <div className="option">
                     <div className="w-80">
                         <OptionDescription
                             Title="Confirmation"
@@ -51,7 +51,7 @@ export function Preference() {
                     />
                 </div>
 
-                <div className="w-full justify-between flex items-center text-sm font-medium">
+                <div className="option">
                     <OptionDescription
                         Title="Close on completion"
                         Description="Automatically close this pop-up after done downloading"
@@ -63,7 +63,7 @@ export function Preference() {
                     />
                 </div>
 
-                <div className="w-full justify-between flex items-center text-sm font-medium">
+                <div className="option">
                     <div className="flex flex-col leading-3.5">
                         <p>Static placeholders</p>
                         <p className="text-xs font-normal text-muted w-50">
@@ -76,7 +76,7 @@ export function Preference() {
                     />
                 </div>
 
-                <div className="w-full justify-between flex items-center text-sm font-medium">
+                <div className="option">
                     <OptionDescription
                         Title={<p>Send anonymized analytics <BetaBadge/> </p>}
                         Description="Allow the extension to send analytics for our website"
@@ -88,7 +88,7 @@ export function Preference() {
                     />
                 </div>
 
-                <div className="w-full justify-between flex items-center text-sm font-medium">
+                <div className="option">
                     <OptionDescription
                         Title={<p>Automatic error report <BetaBadge/> </p>}
                         Description="When an error occur, this optionw will report the trace and the error to our server if it's enabled"
@@ -100,7 +100,7 @@ export function Preference() {
                     />
                 </div>
 
-                <div className="w-full justify-between flex items-center text-sm font-medium">
+                <div className="option">
                     <OptionDescription
                         Title="Check for updates"
                         Description="Automatically check for new updates on launch"

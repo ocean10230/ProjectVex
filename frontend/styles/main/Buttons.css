@@ -1,0 +1,23 @@
+@layer base {
+    button:not([role="switch"]) {
+        @apply flex items-center gap-2 p-1.5
+        px-3 rounded-lg justify-center not-disabled:cursor-pointer
+        text-[14px] bg-linear-135 from-s2 to-s2
+        hover:from-s1 hover:to-s1 not-disabled:hover:text-text/90
+        border border-border/50 hover:border-border/30 disabled:opacity-50;
+    }
+
+    button.accent {
+        @apply transition-colors duration-150 text-accent-text not-disabled:text-accent-text/90 not-disabled:hover:text-accent-text/90 border-none primary-element hover:from-primary hover:to-secondary;
+    }
+}
+
+@layer components {
+    .icon-btn {
+        @apply p-1 rounded border-none bg-transparent hover:bg-s1 text-muted hover:text-text disabled:opacity-25;
+    }
+
+    .danger-btn {
+        @apply text-red-400 hover:text-red-500 hover:bg-red-500/15 border-red-500/20;
+    }
+}

@@ -20,6 +20,7 @@ const ReceiveFromBackground = (event: MessageEvent<any>) => {
         case Messages.ProxyResult:
         case Messages.SandboxResult:
         case Messages.DownloadVideo:
+        case Messages.PreloadFFmpeg:
         case Messages.NativeFSSetting:
         case Messages.NativeFSResponse:
             worker_port.postMessage(message)

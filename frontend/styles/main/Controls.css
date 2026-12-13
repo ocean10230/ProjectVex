@@ -1,0 +1,61 @@
+@layer components {
+    .switch {
+        @apply shrink-0 border border-muted/20 bg-linear-135 relative inline-flex h-6 w-10 items-center justify-start rounded-full p-0.5 transition-colors duration-300 ease-in-out cursor-pointer;
+    }
+
+    .switch[aria-checked="true"] {
+        @apply from-primary to-secondary;
+    }
+
+    .switch[aria-checked="false"] {
+        @apply from-s2 to-s2;
+    }
+
+    .switch-thumb {
+        @apply shrink-0 inline-block size-4.5 transform rounded-full bg-white shadow-md transition-transform duration-300 ease-in-out translate-x-0;
+    }
+
+    .switch[aria-checked="true"] .switch-thumb {
+        @apply translate-x-4;
+    }
+
+    .switch-sm {
+        @apply ml-1 shrink-0 border border-muted/20 bg-linear-135 relative inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors duration-200 cursor-pointer;
+    }
+
+    .switch-sm[aria-checked="true"] {
+        @apply from-primary to-secondary;
+    }
+
+    .switch-sm[aria-checked="false"] {
+        @apply from-s1 to-s1;
+    }
+
+    .switch-sm-thumb {
+        @apply inline-block size-3 rounded-full bg-white shadow transition-transform duration-200 translate-x-0;
+    }
+
+    .switch-sm[aria-checked="true"] .switch-sm-thumb {
+        @apply translate-x-3;
+    }
+
+    .input {
+        @apply px-2 py-1 bg-s2 border border-border focus:border-primary rounded-lg text-xs font-medium outline-none text-text;
+    }
+
+    .textarea {
+        @apply w-full resize-none font-mono text-xs leading-4.5 p-2 bg-s2 border border-border focus:border-primary rounded-lg outline-none text-text;
+    }
+
+    .slider {
+        @apply w-full h-1.5 bg-s2 border border-border rounded-full appearance-none cursor-pointer outline-none;
+    }
+
+    .slider::-webkit-slider-thumb {
+        @apply appearance-none size-3.5 rounded-full bg-linear-135 from-primary to-secondary border border-white/20 shadow cursor-pointer transition-transform duration-150;
+    }
+
+    .slider::-webkit-slider-thumb:hover {
+        @apply scale-110;
+    }
+}

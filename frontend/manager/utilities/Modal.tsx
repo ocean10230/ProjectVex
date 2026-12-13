@@ -27,16 +27,16 @@ export default function ModalRenderer() {
                     exit={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={Transition}
-                    className="z-50 pointer-events-none bg-bg/50 backdrop-blur-xs absolute top-0 left-0 w-full h-full flex items-center justify-center"
+                    className="modal-backdrop"
                 >
-                    <div className="bg-s1 pointer-events-auto p-3 rounded-2xl border border-muted/10 w-64 min-h-40 max-h-68 flex flex-col">
-                        <div className="flex items-center justify-between border-b border-muted/20 pb-2">
-                            <p className="text-sm font-medium">{Context.Title}</p>
+                    <div className="modal">
+                        <div className="modal-header">
+                            <p className="modal-title">{Context.Title}</p>
                             {Context.CloseButton && (
                                 <button
                                     type="button"
                                     role="region"
-                                    className="p-1.5 bg-s2 rounded-md cursor-pointer hover:bg-s1 transition-colors duration-150"
+                                    className="modal-close"
                                     onClick={() => Context.SetDisplay(false)}
                                 >
                                     <X className="size-3" />
@@ -44,11 +44,11 @@ export default function ModalRenderer() {
                             )}
                         </div>
 
-                        <div className="text-sm my-1 flex-1 text-text/80">
+                        <div className="modal-body">
                             {Context.Content}
                         </div>
 
-                        <div className="flex items-center justify-end gap-1">
+                        <div className="modal-actions">
                             {Context.Actions.map((Action) => Action)}
                         </div>
                     </div>

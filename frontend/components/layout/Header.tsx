@@ -12,16 +12,16 @@ export default function Header() {
     const cannotNav = (/\/download/).test(location.pathname)
     const canNavBack = (/\/settings\/(.+)|\/history/).test(location.pathname)
 
-    return <header className="shrink-0 bg-bg2 flex items-center justify-between p-3 border-b border-border">
-        <div className="flex items-center gap-2 font-semibold">
+    return <header className="header">
+        <div className="logo">
             <Logo />
             { chrome.runtime?.getManifest().name || "ProjectDev" }
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="actions">
             {
                 canNavBack ?
-                <button onClick={() => navigate("/")} className="px-2 w-fit flex items-center gap-0.5"><ChevronLeft className="size-4 smooth"/> Back</button>
+                <button onClick={() => navigate("/")} className="back"><ChevronLeft className="size-4 smooth"/> Back</button>
                 : !cannotNav && <>
                     <button title="Settings" onClick={() => navigate("/settings/download")}>
                         <Settings className="size-4" />

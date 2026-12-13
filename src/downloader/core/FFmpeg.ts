@@ -48,7 +48,7 @@ const fetchAsBlob = async (file: string | URL | File | Blob): Promise<Blob> => {
     return res.blob()
 }
 
-const LoadFFMpeg = (): Promise<FFmpeg> => {
+export const LoadFFMpeg = (): Promise<FFmpeg> => {
     if (!loadPromise) {
         loadPromise = (async () => {
             log("loading")

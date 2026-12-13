@@ -1,0 +1,40 @@
+@utility transform {
+    @apply duration-350;
+    transition-property: color, background, background-color, margin, margin-top, margin-bottom, margin-left, margin-right, transform, translate, gap, width, padding, padding-left, padding-right, padding-top, padding-bottom;
+}
+
+@utility primary-element {
+    @apply bg-linear-135 from-primary to-secondary;
+}
+
+@layer base {
+    html, body {
+        @apply transition-colors duration-300
+    }
+
+    body {
+        @apply flex justify-end text-[16px] select-none;
+    }
+
+    *::-webkit-scrollbar {
+        @apply w-1.25 bg-s1;
+    }
+
+    *::-webkit-scrollbar-thumb {
+        @apply transition-colors bg-linear-to-b from-primary/80 to-secondary/70 rounded-full;
+    }
+
+    .transitioner {
+        @apply flex flex-col flex-1 overflow-hidden
+    }
+}
+
+@layer components {
+    .shell {
+        @apply right-0 bg-bg text-text relative rounded-lg flex flex-col w-140 h-115 border-border border overflow-hidden;
+    }
+
+    .shell > .wrapper {
+        @apply relative z-10 flex flex-col flex-1 overflow-hidden;
+    }
+}
