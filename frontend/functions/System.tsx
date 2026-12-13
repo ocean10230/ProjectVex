@@ -4,7 +4,7 @@ const GB = 1024 ** 3
 
 export const GetAvailableMemory = async (): Promise<SystemMemoryInfo> => {
     if (IsDevelopment()) {
-        const deviceMemGiB = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4
+        const deviceMemGiB = (navigator as NavigatorWithDeviceMemory).deviceMemory ?? 4
         const totalBytes = deviceMemGiB * GB
         
         return {
@@ -18,7 +18,7 @@ export const GetAvailableMemory = async (): Promise<SystemMemoryInfo> => {
         const chromeAny = (globalThis as any).chrome
 
         if (!chrome.system) {
-            const info: { capacity: number; availableCapacity: number } =
+            const info: ChromeMemoryInfo =
                 await new Promise((resolve) => chromeAny.system.memory.getInfo(resolve))
 
             return {

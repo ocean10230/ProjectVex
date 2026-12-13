@@ -26,6 +26,6 @@ export const GetDecompressedModule = async (path: `${string}.br`, mime?: string,
 export const GetWheel = async (Debug: Debugger, name: string) => {
     Debug.Log("Loading library " + name)
     const Response = await axios.get(`https://pypi.org/pypi/${name}/json`)
-    const Library = Response.data.urls.find((file: { url: string, packagetype: string }) => file.packagetype === "bdist_wheel")
+    const Library = Response.data.urls.find((file: PyodideReleaseFile) => file.packagetype === "bdist_wheel")
     return Library.url
 }

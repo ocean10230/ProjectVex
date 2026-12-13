@@ -94,7 +94,7 @@ const mountNativeStreamOutput = (
     devicePath: string,
     targetFilename: string,
     pendingWrites: Promise<unknown>[],
-    state: { hasSeekedBackward: boolean }
+    state: ProxySeekState
 ) => {
     let cursor = 0
     let maxWritten = 0
@@ -170,7 +170,7 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joi
         const useNativeFS = Config.UseNativeFS
         const outPrefix = `${General.OutputFolder}/`
 
-        const mountTasks = new Map<string, Promise<{ name: string; data: Blob }>>()
+        const mountTasks = new Map<string, Promise<FFmpegMountTask>>()
         let tempCount = 0
 
         const mountRemoteInput = (url: string): string => {

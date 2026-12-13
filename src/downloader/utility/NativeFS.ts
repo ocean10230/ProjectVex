@@ -7,7 +7,7 @@ const pending = new Map<number, { resolve: (v: any) => void; reject: (e: Error) 
 
 export const SetNativeFSPort = (p: MessagePort) => { port = p }
 
-export const OnNativeFSResponse = (m: { id: number; result?: any; error?: string }) => {
+export const OnNativeFSResponse = (m: NativeFSResponse) => {
     const p = pending.get(m.id)
     if (!p) return
     pending.delete(m.id)

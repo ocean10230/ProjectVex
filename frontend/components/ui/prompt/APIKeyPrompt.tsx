@@ -3,7 +3,7 @@ import { ModalContext } from "hooks/utilities/Modal"
 import PreferenceContext from "hooks/preferences/Youtube"
 import axios from "xior"
 
-export function ApiKeyPromptBody({ errorMessage }: { errorMessage?: string }) {
+export function ApiKeyPromptBody({ errorMessage }: ApiKeyPromptBodyProps) {
     const [keyInput, setKeyInput] = useState(() => PreferenceContext.getState().YoutubeApiKey)
     const [customMsg, setMsg] = useState("")
     const [validating, setValidating] = useState(false)

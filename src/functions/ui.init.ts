@@ -12,7 +12,7 @@ const SCALE_FACTORS: Record<ScaleType, number> = {
     large: 1.15,
 }
 
-const getTargetCoords = (pos: Position, scale: ScaleType = "normal"): { x: number; y: number } => {
+const getTargetCoords = (pos: Position, scale: ScaleType = "normal"): TargetCoords => {
     const factor = SCALE_FACTORS[scale] ?? 1
     const scaledWidth = Math.round(Width * factor)
     const scaledHeight = Math.round(Height * factor)
@@ -248,7 +248,7 @@ const start = async () => {
                             dirHandle = undefined
                             try {
                                 if ("showDirectoryPicker" in window)
-                                    dirHandle = await (window as unknown as { showDirectoryPicker: (opts?: { mode?: string }) => Promise<FileSystemDirectoryHandle> }).showDirectoryPicker({ mode: "readwrite" })
+                                    dirHandle = await (window as unknown as DirectoryPickerWindow).showDirectoryPicker({ mode: "readwrite" })
                                 else if (navigator.storage?.getDirectory)
                                     dirHandle = await navigator.storage.getDirectory()
                                 

@@ -12,3 +12,13 @@ declare type NativeFSOpHandlerData =  {
     oldName: string,
     newName: string
 }
+
+declare interface NativeFSResponse {
+    id: number
+    result?: any
+    error?: string
+}
+
+declare interface DirectoryPickerWindow {
+    showDirectoryPicker: (opts?: { mode?: string }) => Promise<FileSystemDirectoryHandle>
+}

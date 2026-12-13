@@ -31,7 +31,7 @@ const Promises = {
     Format: DynamicPromise<string>(),
     FileName: DynamicPromise<string | null>(),
     Evaluate: DynamicPromise<string>(),
-    Settings: DynamicPromise<{ useNativeFS: boolean }>()
+    Settings: DynamicPromise<DownloaderSettings>()
 
 }
 

@@ -22,7 +22,7 @@ export function ThumbnailDownloading() {
     const [status, setStatus] = useState<"downloading" | "done" | "error">("downloading")
     const [blobUrl, setBlobUrl] = useState<string>("")
     const [blobData, setBlobData] = useState<Blob | null>(null)
-    const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null)
+    const [dimensions, setDimensions] = useState<ThumbnailDimensions | null>(null)
     const [errorMsg, setErrorMsg] = useState<string>("")
     const [copied, setCopied] = useState(false)
     const [imgError, setImgError] = useState(false)

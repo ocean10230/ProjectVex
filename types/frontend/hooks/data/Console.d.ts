@@ -1,5 +1,10 @@
+declare interface ConsoleLogEntry {
+    text: string
+    time: number
+}
+
 declare interface ConsoleInterface {
-    logs: Array<{ text: string, time: number }>
+    logs: ConsoleLogEntry[]
     Add: (text: string) => void
     Clear: () => void
 

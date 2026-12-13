@@ -31,7 +31,7 @@ export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
     const [selectedVideoId, setSelectedVideoId] = useState<string>("")
     const [selectedAudioId, setSelectedAudioId] = useState<string>("")
     const [selectedThumbnailId, setSelectedThumbnailId] = useState<string>("")
-    const [thumbnails, setThumbnails] = useState<Array<{ id: string; label: string; detail: string; url: string }>>([])
+    const [thumbnails, setThumbnails] = useState<ThumbnailItem[]>([])
 
     useEffect(() => {
         const videoId = video?.id
@@ -44,7 +44,7 @@ export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
         Promise.all(
             THUMBNAIL_VARIANTS.map(
                 (v) =>
-                    new Promise<{ id: string; label: string; detail: string; url: string } | null>((resolve) => {
+                    new Promise<ThumbnailItem | null>((resolve) => {
                         const url = `https://i.ytimg.com/vi/${videoId}/${v.id}.jpg`
                         const img = new Image()
                         img.onload = () => resolve(img.naturalWidth > 0 ? { ...v, url } : null)

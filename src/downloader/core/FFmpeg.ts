@@ -86,7 +86,7 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joi
         const useNativeFS = Config.UseNativeFS
         const outPrefix = `${General.OutputFolder}/`
 
-        const mountTasks = new Map<string, Promise<{ name: string; data: Blob }>>()
+        const mountTasks = new Map<string, Promise<FFmpegMountTask>>()
         let tempCount = 0
 
         const mountRemoteInput = (url: string): string => {
@@ -202,7 +202,7 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joi
         const stdoutChunks: string[] = []
         const stderrChunks: string[] = []
 
-        const onLog = ({ type, message }: { type: string; message: string }) => {
+        const onLog = ({ type, message }: FFmpegLogData) => {
             if (type === "stdout") {
                 stdoutChunks.push(message)
                 log(message)
@@ -214,7 +214,7 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joi
         }
 
         const onProgress = General.ShowLogs.FFMpeg
-            ? ({ progress, time }: { progress: number; time: number }) => log(progress, time)
+            ? ({ progress, time }: FFmpegProgressData) => log(progress, time)
             : undefined
 
         ff.on("log", onLog)

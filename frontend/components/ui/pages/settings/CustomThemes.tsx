@@ -12,12 +12,6 @@ import { ModalContext } from "hooks/utilities/Modal"
 import Notify from "components/Notify"
 import Switch from "components/ui/elements/Switch"
 
-interface CSSDraft {
-    name: string
-    css: string
-    enabled: boolean
-}
-
 const getFileName = (layers: CSSLayer[]): string => {
     const existing = new Set(layers.map((l) => l.name.toLowerCase()))
     if (!existing.has("custom.css")) return "custom.css"
@@ -33,14 +27,7 @@ function CSSEditorFields({
     onNameChange,
     onCssChange,
     onEnabledChange,
-}: {
-    name: string;
-    css: string;
-    enabled: boolean;
-    onNameChange: (name: string) => void;
-    onCssChange: (css: string) => void;
-    onEnabledChange: (enabled: boolean) => void;
-}) {
+}: CSSEditorFieldsProps) {
     const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key !== "Tab") return
         e.preventDefault()
@@ -89,10 +76,7 @@ function CSSEditorFields({
 function CreateCSSEditorBody({
     initialDraft,
     draftRef,
-}: {
-    initialDraft: CSSDraft;
-    draftRef: { current: CSSDraft };
-}) {
+}: CreateCSSEditorBodyProps) {
     const [draft, setDraft] = useState<CSSDraft>(initialDraft)
 
     const updateDraft = (patch: Partial<CSSDraft>) => {
@@ -115,7 +99,7 @@ function CreateCSSEditorBody({
     )
 }
 
-function EditCSSEditorBody({ layerId }: { layerId: string }) {
+function EditCSSEditorBody({ layerId }: EditCSSEditorBodyProps) {
     const layer = CustomCSSContext((s) => s.layers.find((l) => l.id === layerId && !l.isBase))
     const UpdateLayer = CustomCSSContext((s) => s.UpdateLayer)
     const ToggleLayer = CustomCSSContext((s) => s.ToggleLayer)

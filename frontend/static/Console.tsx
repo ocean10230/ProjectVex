@@ -1,6 +1,6 @@
 const now = Date.now()
 
-export const MOCK_CONSOLE_LOGS: Array<{ text: string; time: number }> = [
+export const MOCK_CONSOLE_LOGS: ConsoleLogEntry[] = [
     { text: "[Worker] Initializing Pyodide runtime...", time: now - 14000 },
     { text: "[Worker] YT-DLP ready (2026.03.17)", time: now - 12200 },
     { text: "[Worker] Extracting metadata for 2c12kPi-v10...", time: now - 10500 },

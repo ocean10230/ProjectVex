@@ -25,10 +25,7 @@ function ensureMonacoEnvironment() {
 export default function MonacoCSSEditor({
     value,
     onChange,
-}: {
-    value: string
-    onChange: (value: string) => void
-}) {
+}: MonacoCSSEditorProps) {
     const containerRef = useRef<HTMLDivElement>(null)
     const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null)
     const onChangeRef = useRef(onChange)
