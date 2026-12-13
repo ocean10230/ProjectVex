@@ -234,34 +234,31 @@ export function Main() {
     useEffect(() => setType(DefaultFormat), [DefaultFormat])
 
     useEffect(() => {
-        if (IsDev) {
+        IsDev &&
             VideoData.setState((prev) => ({
                 ...prev,
                 pyodide_loaded: true,
                 Qualities: prev.Qualities.length > 0 ? prev.Qualities : MOCK_QUALITIES,
             }))
-        }
+        
     }, [IsDev])
 
     const isLoading = !url || videoInfoStatus === "idle" || videoInfoStatus === "loading"
 
-    if (isLoading && !StaticPlaceholders) {
-        return (
-            <div className="main-error">
-                <div className="flex gap-2 items-center bg-linear-135 from-primary to-secondary text-transparent text-2xl font-semibold bg-clip-text">
-                    <Loader2 className="size-8 animate-spin duration-500 text-primary" />
-                    <p className="flex items-center gap-2">Loading content</p>
-                </div>
-
-                <p className="text-muted w-1/2 text-center leading-4">This should really take long unless something wrong happens</p>
+    if (isLoading && !StaticPlaceholders)
+        return <div className="splash_screen">
+            <div className="loading-text">
+                <Loader2 className="loader" />
+                <p>Loading content</p>
             </div>
-        )
-    }
+
+            <p className="loading-sub">This should really take long unless something wrong happens</p>
+        </div>
 
     if (videoInfoStatus === "error") 
-        return <div className="main-error">
-            <p className="flex items-center gap-2 text-red-500 text-2xl font-semibold"><XCircle /> Video fetch error</p>
-            <p className="w-1/2 text-center text-text/85">{videoInfoError || "Could not load information for this video."}</p>
+        return <div className="splash_screen">
+            <p className="title"><XCircle /> Video fetch error</p>
+            <p className="content">{videoInfoError || "Could not load information for this video."}</p>
         </div>
     
 

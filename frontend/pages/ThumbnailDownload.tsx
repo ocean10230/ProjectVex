@@ -107,47 +107,47 @@ export function ThumbnailDownloading() {
                                 
                             }}
                             onError={() => setImgError(true)}
-                            className="w-full h-full object-contain"
+                            className="image"
                         />
                     ) : (
-                        <div className="flex flex-col items-center gap-1.5 text-xs opacity-60">
-                            <ImageIcon className="size-8" />
+                        <div className="fallback">
+                            <ImageIcon className="icon" />
                             <span>Preview unavailable</span>
                         </div>
                     )}
 
                     {status === "downloading" && (
-                        <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] flex items-center justify-center">
-                            <Loader2 className="size-6 animate-spin text-primary" />
+                        <div className="overlay">
+                            <Loader2 className="spinner" />
                         </div>
                     )}
                 </div>
 
-                <div className="flex items-center gap-2 min-w-0">
-                    <ImageIcon className="size-4 text-primary shrink-0" />
-                    <span className="text-sm font-semibold truncate" title={filename}>
+                <div className="filename">
+                    <ImageIcon className="icon" />
+                    <span className="name" title={filename}>
                         {filename}
                     </span>
                 </div>
 
                 <div className="status">
-                    <div className="flex items-center gap-2 font-medium min-w-0">
+                    <div className="info">
                         {status === "downloading" && (
                             <>
-                                <Loader2 className="size-4 animate-spin text-primary shrink-0" />
-                                <span className="truncate">Downloading thumbnail...</span>
+                                <Loader2 className="icon loading" />
+                                <span className="text">Downloading thumbnail...</span>
                             </>
                         )}
                         {status === "done" && (
                             <>
-                                <CheckCircle2 className="size-4 text-green-500 shrink-0" />
-                                <span className="truncate">Download complete</span>
+                                <CheckCircle2 className="icon success" />
+                                <span className="text">Download complete</span>
                             </>
                         )}
                         {status === "error" && (
                             <>
-                                <XCircle className="size-4 text-red-500 shrink-0" />
-                                <span className="truncate text-red-400" title={errorMsg}>
+                                <XCircle className="icon error" />
+                                <span className="text error" title={errorMsg}>
                                     {errorMsg || "Download failed"}
                                 </span>
                             </>
@@ -155,7 +155,7 @@ export function ThumbnailDownloading() {
                     </div>
 
                     {(dimensions || blobData) && (
-                        <span className="opacity-65 shrink-0 tabular-nums">
+                        <span className="meta">
                             {[
                                 dimensions ? `${dimensions.width}×${dimensions.height}` : null,
                                 blobData ? formatBytes(blobData.size) : null,
@@ -170,9 +170,9 @@ export function ThumbnailDownloading() {
                     <button
                         type="button"
                         onClick={() => window.postMessage({ type: Messages.ClosePopup }, "*")}
-                        className="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg bg-s1 hover:bg-s2 border border-border text-sm cursor-pointer"
+                        className="btn fill"
                     >
-                        <X className="size-4" />
+                        <X className="icon" />
                         <span>Close</span>
                     </button>
 
@@ -180,9 +180,9 @@ export function ThumbnailDownloading() {
                         <button
                             type="button"
                             onClick={() => setAttempt((a) => a + 1)}
-                            className="flex-1 accent"
+                            className="fill accent"
                         >
-                            <RotateCcw className="size-4" />
+                            <RotateCcw className="icon" />
                             <span>Retry</span>
                         </button>
                     )}
@@ -191,10 +191,10 @@ export function ThumbnailDownloading() {
                         <button
                             type="button"
                             onClick={handleCopyImage}
-                            className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-s1 hover:bg-s2 border border-border text-sm cursor-pointer"
+                            className="btn copy"
                             title="Copy image to clipboard"
                         >
-                            {copied ? <Check className="size-4 text-green-500" /> : <Copy className="size-4" />}
+                            {copied ? <Check className="icon copied" /> : <Copy className="icon" />}
                             <span>{copied ? "Copied" : "Copy"}</span>
                         </button>
                     )}
@@ -203,9 +203,9 @@ export function ThumbnailDownloading() {
                         <button
                             type="button"
                             onClick={() => triggerSave(blobUrl)}
-                            className="flex-1 accent"
+                            className="fill accent"
                         >
-                            <Download className="size-4" />
+                            <Download className="icon" />
                             <span>Save Again</span>
                         </button>
                     )}

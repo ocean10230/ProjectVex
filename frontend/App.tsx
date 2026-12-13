@@ -30,13 +30,8 @@ export function App() {
                     
                     <Toaster 
                         position="bottom-right"
-                        containerStyle={{
-                            position: 'absolute',
-                            bottom: 6,
-                            right: 7,
-                            zIndex: 100,
-                            pointerEvents: 'none'
-                        }}
+                        
+                        containerClassName="absolute bottom-2 right-2 z-100 pointer-events-none"
                     />
 
                     <Routes>

@@ -1,10 +1,9 @@
-import ThemeContext from "hooks/themes/Display"
+import SettingHeader from "frontend/components/SettingHeader"
 import { PlayIcon, ExternalLink, Tag, Bug, RefreshCw, Globe } from "lucide-react"
 import { useState } from "react"
 import { fetchLatestVersion } from "validation/UpdateChecker"
 
 export function About() {
-    const Context = ThemeContext()
     const manifest = chrome.runtime?.getManifest()
 
     const [updateStatus, setUpdateStatus] = useState<"idle" | "checking" | "latest" | "available">("idle")
@@ -18,13 +17,7 @@ export function About() {
 
     return (
         <div className="wrapper flex flex-col gap-4">
-            {!Context.Compacted && <>
-                <div>
-                    <p className="font-medium">About</p>
-                    <p className="text-sm text-muted">Extension info & credits</p>
-                </div>
-                <hr className="text-muted/20" />
-            </>}
+            <SettingHeader Title="About" Description="Extension info & credits" />
 
             {/* IDENTITY */}
             <div className="flex items-center gap-3">

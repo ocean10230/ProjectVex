@@ -21,6 +21,19 @@ const handleReturnClick = () => {
     else window.postMessage({ type: Messages.StopDownload }, "*")
 }
 
+const GetConsoleIcon = (text: string) => {
+    if (text.startsWith("[ffmpeg]")) return <svg xmlns="http://www.w3.org/2000/svg" className="icon" x="0" y="0" viewBox="0 0 70 70">
+        <g transform="translate(5,5)">
+            <path fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M 0,0 20,0 0,20 0,40 40,0 60,0 0,60 20,60 60,20 60,40 40,60 60,60"/>
+        </g>
+    </svg>
+
+    if (text.startsWith("[worker]")) return <Monitor className="icon" />
+    if (text.startsWith("download")) return <Download className="icon" />
+    if (text.includes("post-processing")) return <AudioLines className="icon" />
+    if (text.endsWith("!")) return <Check className="icon" />
+}
+
 export function VideoDownloading() {
     const logEndRef = useRef<HTMLDivElement>(null)
     const { selected_media, video, Qualities, selection_id } = VideoData()
@@ -139,50 +152,20 @@ export function VideoDownloading() {
                 </button>
             </div>
 
-            {/* RIGHT — logs */}
-            <div className="w-1/2 h-full flex flex-col">
-                <div className="shrink-0 px-3 py-2 border-b border-border flex items-center justify-between">
-                    <p className="text-xs font-semibold text-muted uppercase tracking-wide">Debug logs</p>
+            <div className="logs">
+                <div className="title">
+                    <p>Debug logs</p>
                 </div>
 
-                <div className="flex-1 min-h-0 overflow-y-auto p-2 flex flex-col gap-0.5 font-mono">
+                <div className="list">
                     {logs.logs.map((log, i) => (
-                        <div key={i} className="flex items-start gap-2 text-xs px-1.5 py-1 rounded-md hover:bg-s1 transition-colors">
-                            <span className="compact:hidden text-muted/40 shrink-0 select-none">
+                        <div key={i} className="item">
+                            <span className="time">
                                 {new Date(log.time).toTimeString().slice(0, 8)}
                             </span>
-                            <span className="text-muted/80 wrap-break-word min-w-0 flex items-center gap-1">
+                            <span className="text">
                                 {
-                                    Compacted &&
-                                    (() => {
-                                        const text = log.text.toLowerCase()
-                                        return <>
-                                        
-                                            {
-                                                text.startsWith("[ffmpeg]") &&
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="shrink-0 stroke-text size-4" x="0" y="0" viewBox="0 0 70 70">
-                                                    <g transform="translate(5,5)">
-                                                        <path fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M 0,0 20,0 0,20 0,40 40,0 60,0 0,60 20,60 60,20 60,40 40,60 60,60"/>
-                                                    </g>
-                                                </svg>
-                                            }
-                                            {
-                                                text.startsWith("[worker]") && <Monitor className="shrink-0 size-4 stroke-text" />
-                                            }
-                                            {
-                                                text.startsWith("download") && <Download className="shrink-0 size-4 stroke-text" />
-                                            }
-                                            {
-                                                text.includes("post-processing") && <AudioLines className="shrink-0 size-4 stroke-text" />
-                                            }
-                                            {
-                                                text.endsWith("!") && <Check className="shrink-0 size-4 stroke-text" />
-                                            }
-                                        
-                                        </>
-                                    })()
-                                    
-
+                                    Compacted && GetConsoleIcon(log.text)
                                 }
                                 {" "}
                                 {
@@ -197,7 +180,7 @@ export function VideoDownloading() {
 
                     {logs.Processing.includes("Download") && 
                     
-                    <div className="flex items-start gap-2 text-xs px-1.5 py-1 rounded-md hover:bg-s1 transition-colors">
+                    <div className="speed">
                         Download status: {logs.Speed || "0 B/s"}                
                     </div>}
 

@@ -30,21 +30,21 @@ export function Settings() {
             <div className="sidebar">
                 {Routes.map((Route, i) => (
                     <Fragment key={i}>
-                        <div className="flex flex-col gap-1.5">
-                        {Route.title && !colors.Compacted && <p className="text-muted text-sm">{Route.title}</p>}
+                        <div className="catagory">
+                            {Route.title && !colors.Compacted && <p className="title">{Route.title}</p>}
 
-                        {Route.page.map((pg) => (
-                            <SettingTab
-                                key={pg[2]}
-                                Selected={location.pathname.includes(pg[2])}
-                                Title={pg[1]}
-                                Icon={pg[0]}
-                                Path={pg[2]}
-                            />
-                        ))}
+                            {Route.page.map((pg) => (
+                                <SettingTab
+                                    key={pg[2]}
+                                    Selected={location.pathname.includes(pg[2])}
+                                    Title={pg[1]}
+                                    Icon={pg[0]}
+                                    Path={pg[2]}
+                                />
+                            ))}
                         </div>
 
-                        {i < Routes.length - 1 && <hr className="opacity-10 my-1" />}
+                        {i < Routes.length - 1 && <hr className="divider" />}
                     </Fragment>
                 ))}
             </div>

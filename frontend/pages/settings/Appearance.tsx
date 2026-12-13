@@ -6,6 +6,7 @@ import CustomCSSSection from "frontend/components/ui/pages/settings/CustomThemes
 import ThemeContext from "hooks/themes/Display"
 import Notify from "components/Notify"
 import { PositionGrid, PositionLabels } from "frontend/static/Labels"
+import SettingHeader from "frontend/components/SettingHeader"
 
 const GoogleFonts = [
     "Inter",
@@ -82,15 +83,9 @@ export function Appearance() {
 
     return (
         <div className="wrapper">
-            {
-                !Context.Compacted && <>
-                    <p className="font-medium">Appearance</p>
-                    <p className="text-sm text-muted">Themes & visual preferences</p>
-                    <hr className="text-muted/20 my-3 compact:my-2" />
-                </>
-            }
+            <SettingHeader Title="Appearance" Description="Themes & visual preferences" />
 
-            <div className="flex flex-col compact:gap-1.5 gap-3">
+            <div className="options list">
                 <div className="z-99 option">
                     <p>UI Scale</p>
                     <CustomDropdown

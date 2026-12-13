@@ -1,4 +1,8 @@
 @layer components {
+    .page-wrapper div.loading-text { @apply flex gap-2 items-center bg-linear-135 from-primary to-secondary text-transparent text-2xl font-semibold bg-clip-text }
+    .page-wrapper div.loading-text .loader { @apply size-8 animate-spin duration-500 text-primary }
+    .page-wrapper .loading-sub { @apply text-muted w-1/2 text-center leading-4 }
+
     .page-wrapper .main {
         @apply flex flex-1 overflow-hidden w-full h-screen
     }
@@ -11,8 +15,16 @@
         @apply px-2 pt-2 flex flex-col gap-2 min-h-0 overflow-y-auto pr-1 w-full flex-1
     }
 
-    .page-wrapper .main-error {
+    .page-wrapper .splash_screen {
         @apply flex items-center justify-center flex-col gap-1 w-full h-full
+    }
+
+    .page-wrapper .splash_screen .title {
+        @apply flex items-center gap-2 text-red-500 text-2xl font-semibold
+    }
+
+    .page-wrapper .splash_screen .content {
+        @apply w-1/2 text-center text-text/85
     }
 }
 
@@ -32,5 +44,12 @@
 @layer components {
     .quality { @apply flex items-center justify-between p-2 px-3.25 rounded-lg border shrink-0 cursor-pointer transition-colors duration-200 }
     .quality .loader { @apply rounded-md bg-linear-to-r from-s1 to-s2 animate-pulse }
-    .quality.skeleton { @apply flex items-center justify-between p-2 px-3.25 rounded-lg border border-s1 bg-s shrink-0 }
+    .quality.skeleton { @apply cursor-default flex items-center justify-between p-2 px-3.25 rounded-lg border border-s1 bg-s shrink-0 }
+
+    .quality:not(.selected) { @apply bg-s border-s1 hover:border-border hover:bg-s2/40 }
+    .quality.selected { @apply bg-primary/20 border-primary/20 bg-primary/20 border-primary/20 }
+
+    .quality .metadata { @apply leading-4 }
+    .quality .metadata .title { @apply font-medium text-[16px] }
+    .quality .metadata .description { @apply text-xs font-medium text-muted }
 }

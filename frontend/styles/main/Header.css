@@ -1,9 +1,9 @@
 @layer base {
-    .wrapper > .header button {
+    .shell > .wrapper > .header button {
         @apply text-muted hover:text-text transition-colors duration-200 p-1 size-7 flex items-center justify-center rounded-sm;
     }
 
-    .wrapper >.header button svg {
+    .shell > .wrapper >.header button svg {
         @apply shrink-0;
     }
 
@@ -13,19 +13,19 @@
 }
 
 @layer components {
-    .wrapper >.header {
+    .shell > .wrapper >.header {
         @apply shrink-0 bg-bg2 flex items-center justify-between p-3 border-b border-border;
     }
 
-    .wrapper >.header .logo {
-        @apply flex items-center gap-2 font-semibold;
+    .shell > .wrapper >.header .logo {
+        @apply flex items-center gap-2 font-semibold text-base;
     }
 
-    .wrapper > .header .actions {
+    .shell > .wrapper > .header .actions {
         @apply flex items-center gap-1;
     }
 
-    .wrapper > .header .back {
+    .shell > .wrapper > .header .back {
         @apply px-2 w-fit flex items-center gap-0.5;
     }
 }

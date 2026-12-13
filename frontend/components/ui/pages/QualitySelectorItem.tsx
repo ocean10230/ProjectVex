@@ -32,13 +32,11 @@ export function QualitySelectorItem({
             }}
 
             onClick={onSelect}
-            className={`quality ${
-                selected ? "bg-primary/20 border-primary/20" : "bg-s border-s1 hover:border-border hover:bg-s2/40"
-            }`}
+            className={`quality ${selected && "selected"}`}
         >
-            <div className="leading-4">
-                <p className="font-medium">{resolution}</p>
-                <p className="text-xs font-medium text-muted">{detail}</p>
+            <div className="metadata">
+                <p className="title">{resolution}</p>
+                <p className="description">{detail}</p>
             </div>
 
             <Radio selected={selected} />

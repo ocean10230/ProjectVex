@@ -3,8 +3,11 @@ import { Clock, Trash2 } from 'lucide-react'
 import { UseHistory } from 'hooks/downloads/History'
 import Dropdown from 'components/ui/elements/Dropdown'
 import { TimeAgo } from 'functions/Format'
+import { IsDevelopment } from 'frontend/manager/utilities/Development'
 
 export function DownloadHistory() {
+    const isDev = IsDevelopment()
+    
     const [sortOrder, setSortOrder] = useState("Newest")
     const { history, clear, remove } = UseHistory()
 
@@ -29,32 +32,31 @@ export function DownloadHistory() {
             {/* History List - Scrollable */}
             <div className="list">
                 {sortedHistory.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-full text-center text-muted text-xs gap-1">
-                        <Clock className="size-8 stroke-1 text-muted/50" />
+                    <div className="central">
+                        <Clock className="icon" />
                         <p>No download history yet</p>
                     </div>
                 ) : (
                     sortedHistory.map((item) => (
                         <div 
                             key={item.id} 
-                            className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-s2 border border-border/50 text-xs text-foreground transition-all hover:border-border"
+                            className="item"
                         >
-                            <div className="flex items-center gap-2 min-w-0">
-                                <div className="w-30 h-auto aspect-video flex items-center justify-center overflow-hidden shrink-0 bg-linear-to-br from-primary to-secondary rounded-md">
-                                
-                                    <img className="w-30 h-auto" referrerpolicy="no-referrer" src={item.thumbnail} />
-                                
+                            <div className="content">
+                                <div className="thumbnail">
+                                    <img referrerpolicy="no-referrer" src={item.thumbnail} />
                                 </div>
+
                                 <div className="min-w-0">
-                                    <p className="font-semibold text-sm truncate">{item.title}</p>
+                                    <p className="title">{item.title}</p>
                                     <p className="text-xs text-muted">{item.quality} • {item.size}</p>
-                                    <p className="text-[11px] text-muted/70 mt-1">{TimeAgo(item.timestamp)}</p>
+                                    <p className="text-[11px] text-muted">{TimeAgo(item.timestamp)}</p>
                                 </div>
                             </div>
 
                             <button
-                                onClick={() => remove(item.id)}
-                                className="p-1.5 rounded-md text-muted hover:text-danger hover:bg-s1 transition-colors shrink-0 cursor-pointer"
+                                onClick={() => !isDev && remove(item.id)}
+                                className="delete"
                                 title="Remove"
                             >
                                 <Trash2 className="size-3.5" />

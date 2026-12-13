@@ -9,7 +9,8 @@
 
 @layer base {
     html, body {
-        @apply transition-colors duration-300
+        @apply transition-colors duration-300 text-[16px];
+        font-family: sans-serif;
     }
 
     body {

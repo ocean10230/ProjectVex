@@ -2,4 +2,16 @@
     .page-wrapper .history { @apply flex flex-col h-full bg-bg2 p-3 gap-3 overflow-hidden }
     .page-wrapper .history .header { @apply flex items-center justify-between shrink-0 }
     .page-wrapper .history .list { @apply flex-1 overflow-y-auto flex flex-col gap-2 min-h-0 pr-1 }
+
+    .page-wrapper .history .central { @apply flex flex-col items-center justify-center h-full text-center text-muted text-xs gap-1 }
+    .page-wrapper .history .central .icon { @apply size-8 stroke-1 text-muted/50 }
+
+    .page-wrapper .history .item { @apply flex items-center justify-between gap-2 p-2.5 rounded-lg bg-s2 border border-border/50 text-xs transition-all hover:border-border }
+
+    .page-wrapper .history .item .content { @apply flex items-center gap-2 min-w-0 }
+    .page-wrapper .history .item .thumbnail { @apply w-30 h-auto aspect-video flex items-center justify-center overflow-hidden shrink-0 bg-linear-to-br from-primary to-secondary rounded-md }
+    .page-wrapper .history .item .thumbnail img { @apply w-30 h-auto }
+    .page-wrapper .history .item .title { @apply font-semibold text-base leading-4 line-clamp-2 }
+
+    .page-wrapper .history .item .delete { @apply p-1.5 rounded-md text-muted hover:text-primary hover:bg-s1 transition-colors shrink-0 cursor-pointer }
 }

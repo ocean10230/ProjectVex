@@ -2,7 +2,7 @@ import Switch from "components/ui/elements/Switch"
 import CustomDropdown from "components/ui/elements/Dropdown"
 import OptionDescription from "components/ui/pages/settings/SettingsDescription"
 import PreferenceContext from "hooks/preferences/Youtube"
-import ThemeContext from "hooks/themes/Display"
+import SettingHeader from "frontend/components/SettingHeader"
 
 const FFmpegLoadLabels: Record<FFmpegLoadingMode, string> = {
     on_demand: "When needed",
@@ -18,20 +18,12 @@ const FFmpegLoadByLabel: Record<string, FFmpegLoadingMode> = {
 
 export function DownloadSetting() {
     const Settings = PreferenceContext()
-    const Context = ThemeContext()
 
     return (
         <div className="wrapper">
-            {
-                !Context.Compacted && <>
-                    <p className="font-medium">Downloads</p>
-                    <p className="text-sm text-muted">File handling and save preferences</p>
+            <SettingHeader Title="Downloads" Description="Backend downloading handler preference" />
 
-                    <hr className="text-muted/20 my-3" />
-                </>
-            }
-
-            <div className="flex flex-col gap-3">
+            <div className="options list">
                 <div className="option">
                     <OptionDescription
                         Title="File name template"

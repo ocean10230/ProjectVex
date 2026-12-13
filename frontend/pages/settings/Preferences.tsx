@@ -1,25 +1,17 @@
 import Switch from "components/ui/elements/Switch"
-import ThemeContext from "hooks/themes/Display"
 import PreferenceContext from "hooks/preferences/Youtube"
 import OptionDescription from "components/ui/pages/settings/SettingsDescription"
 import BetaBadge from "components/layout/BetaBadge"
+import SettingHeader from "frontend/components/SettingHeader"
 
 export function Preference() {
     const Settings = PreferenceContext()
-    const Context = ThemeContext()
 
     return (
         <div className="wrapper">
-            {
-                !Context.Compacted && <>
-                    <p className="font-medium">Preference</p>
-                    <p className="text-sm text-muted">Functionality adjustment</p>
-                    <hr className="text-muted/20 my-3 compact:my-2" />
-                </>
-            }
+            <SettingHeader Title="Preference" Description="Functionality adjustment" />
 
-
-            <div className="flex flex-col gap-3">
+            <div className="options list">
                 <div className="option w-full justify-between flex-col gap-2">
                     <div className="flex flex-col leading-3.5">
                         <p>Youtube API Key <span className="bg-clip-text primary-element text-transparent">*</span></p>
