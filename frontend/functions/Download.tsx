@@ -29,9 +29,8 @@ export const HandleDownload = async (
     const state = ModalContext.getState()
 
     const proceed = async (forceNativeFS = false) => {
-        if (forceNativeFS) {
-            PreferenceContext.setState({ UseNativeFS: true })
-        }
+        if (forceNativeFS) PreferenceContext.setState({ UseNativeFS: true })
+        
         await pickOutputDirectory()
         setLocation("/download")
     }

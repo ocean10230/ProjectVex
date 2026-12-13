@@ -13,9 +13,7 @@ const ensureEnv = () => {
 
     ;(self as unknown as { MonacoEnvironment?: monaco.Environment }).MonacoEnvironment = {
         getWorker(_moduleId: string, label: string) {
-            if (label === "css" || label === "scss" || label === "less") {
-                return new CssWorker()
-            }
+            if (label === "css" || label === "scss" || label === "less") return new CssWorker()
             return new EditorWorker()
         },
     }

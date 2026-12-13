@@ -34,9 +34,7 @@ async function fetchFirstItem<T>(url: string, signal: AbortSignal, emptyMessage:
     const response = await axios.get(url, { signal })
     const body = response.data as YouTubeListResponse<T>
 
-    if (response.status !== 200) {
-        throw new Error(body.error?.message || `YouTube API request failed (HTTP ${response.status})`)
-    }
+    if (response.status !== 200) throw new Error(body.error?.message || `YouTube API request failed (HTTP ${response.status})`)
 
     const item = body.items?.[0]
     if (!item) throw new Error(body.error?.message || emptyMessage)
@@ -71,11 +69,7 @@ export default function FetchVideo() {
     const lastFetchedKeyRef = useRef<string | null>(null)
 
     useEffect(() => {
-        if (PreferenceContext.persist.hasHydrated()) {
-            setHydrated(true)
-            return
-        }
-
+        if (PreferenceContext.persist.hasHydrated()) return setHydrated(true)
         const unsub = PreferenceContext.persist.onFinishHydration(() => setHydrated(true))
         PreferenceContext.persist.rehydrate()
         return unsub
@@ -149,9 +143,7 @@ export default function FetchVideo() {
                     "YouTube returned no video for this URL."
                 )
 
-                if (!video.snippet?.channelId) {
-                    throw new Error("YouTube returned video data without a channel ID.")
-                }
+                if (!video.snippet?.channelId) throw new Error("YouTube returned video data without a channel ID.")
 
                 const channelUrl = new URL("https://www.googleapis.com/youtube/v3/channels")
                 channelUrl.searchParams.set("part", "snippet,statistics")

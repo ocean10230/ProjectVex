@@ -6,23 +6,16 @@ export const extensionStorage: StateStorage = {
 
         const result = await chrome.storage.local.get(name)
         const value = result[name]
-        if (value == null) return null
 
-        // createJSONStorage expects a JSON string; stringify if stored as a raw object
+        if (value == null) return null
         return typeof value === "string" ? value : JSON.stringify(value)
     },
     setItem: async (name: string, value: string): Promise<void> => {
-        if (!chrome?.storage?.local) {
-            localStorage.setItem(name, value)
-            return
-        }
+        if (!chrome?.storage?.local) return localStorage.setItem(name, value)
         await chrome.storage.local.set({ [name]: value })
     },
     removeItem: async (name: string): Promise<void> => {
-        if (!chrome?.storage?.local) {
-            localStorage.removeItem(name)
-            return
-        }
+        if (!chrome?.storage?.local) return localStorage.removeItem(name)
         await chrome.storage.local.remove(name)
     },
 }

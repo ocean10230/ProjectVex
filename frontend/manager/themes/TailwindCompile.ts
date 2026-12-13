@@ -61,7 +61,7 @@ const STANDARD_AT_RULES = new Set([
     "config",
 ])
 
-function collectCSSWarnings(css: string): string[] {
+const GetWarnings = (css: string): string[] => {
     const warnings: string[] = []
     const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, "")
 
@@ -74,32 +74,27 @@ function collectCSSWarnings(css: string): string[] {
             break
         }
     }
-    if (depth > 0) {
+    if (depth > 0) 
         warnings.push(`Unclosed brace '{' (${depth} missing '}').`)
-    }
 
     const atRuleMatches = stripped.matchAll(/@([a-zA-Z_-][\w-]*)/g)
     for (const match of atRuleMatches) {
         const rule = match[1].toLowerCase()
-        if (!STANDARD_AT_RULES.has(rule)) {
-            warnings.push(`Unknown at-rule "@${match[1]}".`)
-        }
+        if (!STANDARD_AT_RULES.has(rule)) warnings.push(`Unknown at-rule "@${match[1]}".`)
+        
     }
 
     return warnings
 }
 
-export async function compileTailwindWithDiagnostics(css: string): Promise<TailwindCompileResult> {
-    const warnings = collectCSSWarnings(css)
+export const compileStylings = async (css: string): Promise<TailwindCompileResult> => {
+    const warnings = GetWarnings(css)
 
-    if (!css.trim() || !needsTailwindCompile(css)) {
-        return { css, errors: [], warnings }
-    }
+    if (!css.trim() || !needsTailwindCompile(css)) return { css, errors: [], warnings }
 
     const cached = compiledCache.get(css)
-    if (cached !== undefined) {
-        return { css: cached, errors: [], warnings }
-    }
+    if (cached !== undefined) return { css: cached, errors: [], warnings }
+    
 
     const originalWarn = console.warn
     const capturedWarnings: string[] = []
@@ -124,10 +119,12 @@ export async function compileTailwindWithDiagnostics(css: string): Promise<Tailw
         })
 
         const output = compiler.build([])
+
         if (compiledCache.size > 50) {
             const firstKey = compiledCache.keys().next().value
             if (firstKey !== undefined) compiledCache.delete(firstKey)
         }
+
         compiledCache.set(css, output)
 
         return { css: output, errors: [], warnings: [...warnings, ...capturedWarnings] }
@@ -139,8 +136,8 @@ export async function compileTailwindWithDiagnostics(css: string): Promise<Tailw
     }
 }
 
-export async function compileTailwindCSS(css: string): Promise<string> {
-    const result = await compileTailwindWithDiagnostics(css)
+export const compileTailwind = async (css: string): Promise<string> => {
+    const result = await compileStylings(css)
     if (result.errors.length > 0) throw new Error(result.errors.join("\n"))
     return result.css
 }

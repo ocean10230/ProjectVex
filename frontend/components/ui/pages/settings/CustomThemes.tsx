@@ -11,7 +11,7 @@ import {
 } from "lucide-react"
 import CustomCSSContext from "hooks/themes/CustomCSS"
 import ThemeContext from "hooks/themes/Display"
-import { compileTailwindWithDiagnostics } from "hooks/themes/TailwindCompile"
+import { compileStylings } from "hooks/themes/TailwindCompile"
 import { ModalContext } from "hooks/utilities/Modal"
 import Notify from "components/Notify"
 import Switch from "components/ui/elements/Switch"
@@ -84,7 +84,7 @@ function CSSEditorFields({
     )
 }
 
-function notifyDiagnostics(errors: string[], warnings: string[]) {
+const NotifyProblems = (errors: string[], warnings: string[]) => {
     for (const err of errors) Notify(err, X)
     for (const warn of warnings) Notify(warn, AlertTriangle)
 }
@@ -106,8 +106,8 @@ function CSSEditorModalBody({
 
     useEffect(() => {
         saveRef.current = async () => {
-            const result = await compileTailwindWithDiagnostics(draft.css)
-            notifyDiagnostics(result.errors, result.warnings)
+            const result = await compileStylings(draft.css)
+            NotifyProblems(result.errors, result.warnings)
             if (result.errors.length > 0) return
 
             onCommit(draft)
@@ -254,7 +254,7 @@ export default function CustomCSSSection() {
         for (const file of Array.from(files)) {
             const name = file.name || getFileName(layers)
             const css = await file.text()
-            const result = await compileTailwindWithDiagnostics(css)
+            const result = await compileStylings(css)
 
             allErrors.push(...result.errors.map((e) => `${name}: ${e}`))
             allWarnings.push(...result.warnings.map((w) => `${name}: ${w}`))
@@ -268,7 +268,7 @@ export default function CustomCSSSection() {
         if (imported > 0)
             Notify(`Imported ${imported} CSS ${imported === 1 ? "file" : "files"}`, Check)
 
-        notifyDiagnostics(allErrors, allWarnings)
+        NotifyProblems(allErrors, allWarnings)
     }
 
     return (

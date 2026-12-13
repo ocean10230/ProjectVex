@@ -3,12 +3,7 @@ import { useLocation } from "react-router-dom"
 import { Check, CheckCircle2, Copy, Download, Image as ImageIcon, Loader2, RotateCcw, X, XCircle } from "lucide-react"
 import { VideoData } from "hooks/utilities/VideoData"
 import { Messages } from "src/Config"
-
-function formatBytes(bytes: number): string {
-    if (bytes < 1024) return `${bytes} B`
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
-}
+import { FormatBytes } from "frontend/functions/Format"
 
 export function ThumbnailDownloading() {
     const location = useLocation()
@@ -158,7 +153,7 @@ export function ThumbnailDownloading() {
                         <span className="meta">
                             {[
                                 dimensions ? `${dimensions.width}×${dimensions.height}` : null,
-                                blobData ? formatBytes(blobData.size) : null,
+                                blobData ? FormatBytes(blobData.size) : null,
                             ]
                                 .filter(Boolean)
                                 .join(" • ")}

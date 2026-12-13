@@ -2,13 +2,11 @@ import { useEffect } from "preact/hooks"
 import { Messages } from "src/Config"
 import ThemeContext from "hooks/themes/Display"
 import CustomCSSContext from "hooks/themes/CustomCSS"
-import { compileTailwindCSS } from "hooks/themes/TailwindCompile"
+import { compileTailwind } from "hooks/themes/TailwindCompile"
 
-function getBaseStylesheets(): Array<HTMLLinkElement | HTMLStyleElement> {
+const GetBase = (): Array<HTMLLinkElement | HTMLStyleElement> => {
     const head = document.head
-    const tagged = Array.from(
-        head.querySelectorAll<HTMLLinkElement | HTMLStyleElement>('[data-base-css="true"]')
-    )
+    const tagged = Array.from(head.querySelectorAll<HTMLLinkElement | HTMLStyleElement>('[data-base-css="true"]'))
     if (tagged.length > 0) return tagged
 
     const discovered = Array.from(
@@ -16,13 +14,13 @@ function getBaseStylesheets(): Array<HTMLLinkElement | HTMLStyleElement> {
             'link[rel="stylesheet"]:not([data-custom-css-id]):not([data-google-font]), style[data-vite-dev-id]:not([data-custom-css-id])'
         )
     )
-    for (const el of discovered) {
-        el.setAttribute("data-base-css", "true")
-    }
+
+    for (const el of discovered) el.setAttribute("data-base-css", "true")
+    
     return discovered
 }
 
-async function applyCSSLayers(layers: CSSLayer[], isCancelled: () => boolean) {
+const applyStylingLayers = async (layers: CSSLayer[], isCancelled: () => boolean) => {
     const head = document.head
     if (!head) return
 
@@ -30,7 +28,7 @@ async function applyCSSLayers(layers: CSSLayer[], isCancelled: () => boolean) {
         layers.map(async (layer) => {
             if (layer.isBase || !layer.enabled) return layer
             try {
-                const compiled = await compileTailwindCSS(layer.css)
+                const compiled = await compileTailwind(layer.css)
                 return { ...layer, css: compiled }
             } catch (err) {
                 console.warn("[CustomCSS] Tailwind compile error:", err)
@@ -41,21 +39,19 @@ async function applyCSSLayers(layers: CSSLayer[], isCancelled: () => boolean) {
 
     if (isCancelled()) return
 
-    const baseElements = getBaseStylesheets()
+    const baseElements = GetBase()
     const activeCustomIds = new Set(compiledLayers.filter((l) => !l.isBase).map((l) => l.id))
 
     const existingCustom = Array.from(
         head.querySelectorAll<HTMLStyleElement>("style[data-custom-css-id]")
     )
+
     const customMap = new Map<string, HTMLStyleElement>()
 
     for (const el of existingCustom) {
         const id = el.getAttribute("data-custom-css-id")
-        if (!id || !activeCustomIds.has(id)) {
-            el.remove()
-        } else {
-            customMap.set(id, el)
-        }
+        if (!id || !activeCustomIds.has(id)) el.remove()
+        else customMap.set(id, el)
     }
 
     const orderedNodes: Array<HTMLLinkElement | HTMLStyleElement> = []
@@ -76,9 +72,7 @@ async function applyCSSLayers(layers: CSSLayer[], isCancelled: () => boolean) {
             head.appendChild(styleEl)
         }
 
-        if (styleEl.textContent !== layer.css) {
-            styleEl.textContent = layer.css
-        }
+        if (styleEl.textContent !== layer.css) styleEl.textContent = layer.css
         styleEl.disabled = !layer.enabled
         orderedNodes.push(styleEl)
     }
@@ -91,11 +85,7 @@ async function applyCSSLayers(layers: CSSLayer[], isCancelled: () => boolean) {
         currentManaged.length === orderedNodes.length &&
         orderedNodes.every((node, idx) => currentManaged[idx] === node)
 
-    if (!orderMatches) {
-        for (const node of orderedNodes) {
-            head.appendChild(node)
-        }
-    }
+    if (!orderMatches) for (const node of orderedNodes) head.appendChild(node)
 }
 
 const GOOGLE_FONT_LINK_ID = "vex-google-font"
@@ -107,29 +97,19 @@ const SCALE_FACTORS: Record<ScaleType, number> = {
     large: 1.15,
 }
 
-function applyTypographyAdjustments(tracking: number, leading: number) {
+const applyAdjustments = (tracking: number, leading: number) => {
     const existing = document.getElementById(TYPOGRAPHY_STYLE_ID) as HTMLStyleElement | null
-
-    if (tracking === 0 && leading === 0) {
-        existing?.remove()
-        return
-    }
-
     const rules: string[] = []
-    if (tracking !== 0) {
-        rules.push(`body { letter-spacing: ${tracking}em; }`)
-    }
-    if (leading !== 0) {
-        rules.push(`body, body [class*="leading-"]:not(.leading-0) { line-height: ${leading}; }`)
-    }
+
+    if (tracking === 0 && leading === 0) return existing?.remove()
+    if (tracking !== 0) rules.push(`body { letter-spacing: ${tracking}em; }`)
+    if (leading !== 0) rules.push(`body, body [class*="leading-"]:not(.leading-0) { line-height: ${leading}; }`)
 
     const styleEl = existing ?? document.createElement("style")
     styleEl.id = TYPOGRAPHY_STYLE_ID
     styleEl.setAttribute("data-google-font", "true")
     styleEl.textContent = rules.join("\n")
-    if (!existing && document.head) {
-        document.head.appendChild(styleEl)
-    }
+    if (!existing && document.head) document.head.appendChild(styleEl)
 }
 
 function applyGoogleFont(fontName: string) {
@@ -152,17 +132,10 @@ function applyGoogleFont(fontName: string) {
     link.id = GOOGLE_FONT_LINK_ID
     link.rel = "stylesheet"
     link.setAttribute("data-google-font", "true")
-    link.onerror = () => {
-        if (link.href !== fallbackHref) {
-            link.href = fallbackHref
-        }
-    }
-    if (link.href !== primaryHref) {
-        link.href = primaryHref
-    }
-    if (!existing && head) {
-        head.appendChild(link)
-    }
+    link.onerror = () => link.href !== fallbackHref && (link.href = fallbackHref)
+
+    if (link.href !== primaryHref) link.href = primaryHref
+    if (!existing && head) head.appendChild(link)
 
     const stack = `"${clean}", ui-sans-serif, system-ui, sans-serif`
     document.documentElement.style.setProperty("--font-sans", stack)
@@ -186,13 +159,11 @@ export default function ThemeHandlers() {
         else list.remove("compact")
     }, [Theme.Compacted])
     useEffect(() => applyGoogleFont(Theme.Font), [Theme.Font])
-    useEffect(() => applyTypographyAdjustments(Theme.Tracking, Theme.Leading), [Theme.Tracking, Theme.Leading])
+    useEffect(() => applyAdjustments(Theme.Tracking, Theme.Leading), [Theme.Tracking, Theme.Leading])
 
     useEffect(() => {
         let cancelled = false
-        void applyCSSLayers(layers, () => cancelled)
-        return () => {
-            cancelled = true
-        }
+        void applyStylingLayers(layers, () => cancelled)
+        return () => { cancelled = true }
     }, [layers])
 }

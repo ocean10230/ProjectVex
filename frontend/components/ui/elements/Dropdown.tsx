@@ -8,13 +8,9 @@ export default function Dropdown({ options, value, onChange, className }: Dropdo
     const dropdownRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
-        function handleClickOutside(event: MouseEvent) {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setIsOpen(false)
-            }
-        }
-        document.addEventListener("mousedown", handleClickOutside)
-        return () => document.removeEventListener("mousedown", handleClickOutside)
+        const HandleClick = (event: MouseEvent) => dropdownRef.current && !dropdownRef.current.contains(event.target as Node) && setIsOpen(false)
+        document.addEventListener("mousedown", HandleClick)
+        return () => document.removeEventListener("mousedown", HandleClick)
     }, [])
 
     return (

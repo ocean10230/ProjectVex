@@ -9,10 +9,8 @@ export default async function ValidateApiKey(customKey?: string, force = false):
     const apiKey = (customKey ?? PreferenceContext.getState().YoutubeApiKey).trim()
     if (!apiKey) return false
 
-    if (!force && lastValidKey === apiKey)
-        return true
-    if (inFlight && inFlight.key === apiKey)
-        return inFlight.promise
+    if (!force && lastValidKey === apiKey) return true
+    if (inFlight && inFlight.key === apiKey) return inFlight.promise
 
     const videoUrl = new URL("https://www.googleapis.com/youtube/v3/videos")
     videoUrl.searchParams.set("id", "MzGS6WbZNVg")
@@ -39,9 +37,7 @@ export default async function ValidateApiKey(customKey?: string, force = false):
             openApiKeyModal("Could not reach YouTube API to verify key")
             return false
         } finally {
-            if (inFlight?.key === apiKey) {
-                inFlight = null
-            }
+            if (inFlight?.key === apiKey) inFlight = null
         }
     })()
 

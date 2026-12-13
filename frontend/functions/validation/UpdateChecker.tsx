@@ -55,9 +55,7 @@ const runUpdateCheck = async (): Promise<void> => {
     const state = await readUpdateState()
 
     if (latest === currentVersion) {
-        if (state.lastNotifiedVersion !== null || state.launchesSinceLastNotify !== 0) {
-            await writeUpdateState(DEFAULT_UPDATE_STATE)
-        }
+        if (state.lastNotifiedVersion !== null || state.launchesSinceLastNotify !== 0) await writeUpdateState(DEFAULT_UPDATE_STATE)
         return
     }
 
@@ -65,10 +63,8 @@ const runUpdateCheck = async (): Promise<void> => {
     const nextLaunches = isFirstDetection ? 0 : state.launchesSinceLastNotify + 1
     const shouldNotify = isFirstDetection || nextLaunches >= NOTIFY_INTERVAL_LAUNCHES
 
-    if (shouldNotify) {
-        Notify(`Update available: v${latest}`, ArrowUpCircle)
-    }
-
+    if (shouldNotify) Notify(`Update available: v${latest}`, ArrowUpCircle)
+    
     await writeUpdateState({
         lastNotifiedVersion: latest,
         launchesSinceLastNotify: shouldNotify ? 0 : nextLaunches,

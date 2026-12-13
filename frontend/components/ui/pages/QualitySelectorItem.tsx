@@ -7,7 +7,7 @@ export function QualitySelectorItem({
     selected, onSelect, 
     isSkeleton = false, index = 0
 }: QualityItemProps) {
-    if (isSkeleton) {
+    if (isSkeleton)
         return (
             <div className="quality skeleton">
                 <div className="flex flex-col gap-1.5">
@@ -18,7 +18,6 @@ export function QualitySelectorItem({
                 <div className="size-4 loader rounded-full" />
             </div>
         )
-    }
 
     return (
         <motion.div

@@ -12,14 +12,12 @@ const DEFAULT_BASE_LAYER: CSSLayer = {
     css: "",
 }
 
-function createLayerId(): string {
-    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-        return `css-${crypto.randomUUID()}`
-    }
+const CreateLayerID = (): string => {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return `css-${crypto.randomUUID()}`
     return `css-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-function ensureBaseLayer(layers: CSSLayer[] | undefined): CSSLayer[] {
+const EnsureBaseLayer = (layers: CSSLayer[] | undefined): CSSLayer[] => {
     if (!Array.isArray(layers) || layers.length === 0) {
         return [{ ...DEFAULT_BASE_LAYER }]
     }
@@ -63,7 +61,7 @@ const CustomCSSContext = create<CustomCSSContext>()(
             layers: [{ ...DEFAULT_BASE_LAYER }],
 
             AddLayer: (name, css = "") => {
-                const id = createLayerId()
+                const id = CreateLayerID()
                 const cleanName = name.trim() || "custom.css"
                 set((state) => ({
                     layers: [
@@ -71,6 +69,7 @@ const CustomCSSContext = create<CustomCSSContext>()(
                         { id, name: cleanName, enabled: true, isBase: false, css },
                     ],
                 }))
+
                 return id
             },
 
@@ -135,7 +134,7 @@ const CustomCSSContext = create<CustomCSSContext>()(
                 const p = persisted as Partial<CustomCSSContext> | undefined
                 return {
                     ...current,
-                    layers: ensureBaseLayer(p?.layers),
+                    layers: EnsureBaseLayer(p?.layers),
                 }
             },
         }
