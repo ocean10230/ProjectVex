@@ -117,12 +117,11 @@ export function Appearance() {
                                     setShowCustomFont(false)
                                     setCustomFontInput("")
                                     Context.SetFont("")
-                                } else if (v === "Custom...") {
+                                } else if (v === "Custom...")
                                     setShowCustomFont(true)
-                                } else {
+                                else
                                     setShowCustomFont(false)
                                     Context.SetFont(v)
-                                }
                             }}
                         />
                     </div>
