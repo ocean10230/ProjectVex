@@ -10,9 +10,9 @@ export default function Channel({
                     }
                 </div>
 
-                <div className="flex flex-col">
-                    <p className="text-sm font-medium leading-5 truncate">{channel?.snippet.customUrl}</p>
-                    <p className="text-xs text-text/50 leading-3">
+                <div className="metadata">
+                    <p className="title">{channel?.snippet.customUrl}</p>
+                    <p className="sub">
                         {
                             new Intl.NumberFormat('en-US', {
                                 notation: 'compact',

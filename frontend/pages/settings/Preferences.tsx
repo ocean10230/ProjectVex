@@ -9,7 +9,7 @@ export function Preference() {
     const Context = ThemeContext()
 
     return (
-        <div className="leading-4 h-full">
+        <div className="wrapper">
             {
                 !Context.Compacted && <>
                     <p className="font-medium">Preference</p>
@@ -20,7 +20,7 @@ export function Preference() {
 
 
             <div className="flex flex-col gap-3">
-                <div className="w-full justify-between flex flex-col gap-2 text-sm font-medium">
+                <div className="option w-full justify-between flex-col gap-2">
                     <div className="flex flex-col leading-3.5">
                         <p>Youtube API Key <span className="bg-clip-text primary-element text-transparent">*</span></p>
                         <p className="text-xs font-normal text-muted">
@@ -33,7 +33,7 @@ export function Preference() {
                         value={Settings.YoutubeApiKey}
                         onInput={(e) => Settings.SetYoutubeApiKey((e.target as HTMLInputElement).value)}
                         placeholder="Youtube API V3 Key"
-                        className="[-webkit-text-security:disc] [text-security:disc] p-1 px-2 bg-s2 border outline-none border-muted/50 focus-within:border-primary rounded-lg text-sm font-normal disabled:opacity-40"
+                        className="w-full password input"
                     />
                 </div>
 

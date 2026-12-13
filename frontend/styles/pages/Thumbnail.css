@@ -1,21 +1,21 @@
 @layer components {
-    .transitioner > .thumbnail {
+    .page-wrapper > .thumbnail {
         @apply flex flex-col w-full h-full p-4 gap-4 items-center justify-center bg-bg
     }
 
-    .transitioner > .thumbnail .modal {
+    .page-wrapper > .thumbnail .modal {
         @apply flex flex-col gap-3 w-full max-w-md bg-bg2 border border-border rounded-xl p-4
     }
 
-    .transitioner > .thumbnail .modal .preview {
+    .page-wrapper > .thumbnail .modal .preview {
         @apply relative w-full h-48 rounded-lg border border-border bg-black/20 overflow-hidden flex items-center justify-center
     }
 
-    .transitioner > .thumbnail .modal .status {
+    .page-wrapper > .thumbnail .modal .status {
         @apply flex items-center justify-between gap-2 text-xs
     }
 
-    .transitioner > .thumbnail .modal .actions {
+    .page-wrapper > .thumbnail .modal .actions {
         @apply flex items-center gap-2 w-full mt-1
     }
 }

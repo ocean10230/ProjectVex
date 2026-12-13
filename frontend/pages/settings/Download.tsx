@@ -4,13 +4,13 @@ import OptionDescription from "components/ui/pages/settings/SettingsDescription"
 import PreferenceContext from "hooks/preferences/Youtube"
 import ThemeContext from "hooks/themes/Display"
 
-const FFmpegLoadLabels: Record<FFmpegLoadModeType, string> = {
+const FFmpegLoadLabels: Record<FFmpegLoadingMode, string> = {
     on_demand: "When needed",
     on_load: "On Startup",
     on_download: "Download start",
 }
 
-const FFmpegLoadByLabel: Record<string, FFmpegLoadModeType> = {
+const FFmpegLoadByLabel: Record<string, FFmpegLoadingMode> = {
     "When needed": "on_demand",
     "On Startup": "on_load",
     "Download start": "on_download",
@@ -21,7 +21,7 @@ export function DownloadSetting() {
     const Context = ThemeContext()
 
     return (
-        <div className="leading-4">
+        <div className="wrapper">
             {
                 !Context.Compacted && <>
                     <p className="font-medium">Downloads</p>
@@ -53,7 +53,7 @@ export function DownloadSetting() {
                         value={Settings.FileNameTemplate}
                         onInput={(e) => Settings.SetFileNameTemplate((e.target as HTMLInputElement).value)}
                         placeholder="{title} - {creator} [{id}]"
-                        className="transition-opacity duration-200 p-1 px-2 bg-s2 border outline-none border-muted/50 focus-within:border-primary rounded-lg text-sm font-normal disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="transition-opacity duration-200 input"
                     />
                     
                     <p className="text-xs font-normal text-muted">

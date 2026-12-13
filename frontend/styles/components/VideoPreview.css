@@ -6,4 +6,10 @@
 
     .video-preview .metadata { @apply flex flex-col gap-1 w-full min-w-0 }
     .video-preview .metadata .wrapper { @apply flex flex-col items-center justify-between w-full min-w-0 }
+
+    .video-preview .metadata .title.loading { @apply primary-element text-transparent }
+    .video-preview .metadata .title { @apply rounded-t-lg font-medium w-full truncate }
+
+    .video-preview .metadata .desc { @apply whitespace-pre wrap-break-word w-full text-xs rounded-b-lg line-clamp-2 text-muted }
+    .video-preview .metadata .desc.loading { @apply primary-element text-transparent }
 }

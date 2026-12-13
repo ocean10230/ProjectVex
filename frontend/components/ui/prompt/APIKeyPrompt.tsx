@@ -57,7 +57,7 @@ export function ApiKeyPromptBody({ errorMessage }: { errorMessage?: string }) {
                 value={keyInput}
                 onInput={(e) => setKeyInput((e.target as HTMLInputElement).value)}
                 placeholder="AIzaSy..."
-                className="[-webkit-text-security:disc] [text-security:disc] w-full p-1.5 px-2 bg-s2 border outline-none border-muted/50 focus:border-primary rounded-lg text-xs text-foreground disabled:opacity-50"
+                className="input password w-full"
             />
         </form>
     )

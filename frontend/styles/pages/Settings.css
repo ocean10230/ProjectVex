@@ -72,4 +72,35 @@
     .option {
         @apply w-full justify-between flex items-center text-sm font-medium
     }
+
+    .option .descriptor {
+        @apply flex flex-col leading-3.5
+    }
+
+    .option .descriptor p.desc {
+        @apply w-3/4 text-xs font-normal text-muted
+    }
+}
+
+@layer components {
+    .settings .sidebar .tab {
+        @apply border cursor-pointer flex gap-2 text-sm items-center
+        shadow-[0_0px_15px_5px_rgba(0,0,0,0.1)]
+        transition-colors duration-100 p-2 rounded-lg
+        shadow-transparent border-transparent hover:bg-s1/30
+    }
+
+    .settings .sidebar .tab:not(.selected) {
+        @apply text-muted
+    }
+
+    .settings .sidebar .tab.selected {
+        @apply shadow-primary/20 border-border bg-s1 hover:bg-s2
+    }
+}
+
+@layer components {
+    .settings > .wrapper {
+        @apply leading-4 h-full
+    }
 }

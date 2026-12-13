@@ -1,7 +1,7 @@
 import { Toaster } from 'react-hot-toast'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 
-import Pages from 'frontend/PageExports'
+import Pages from 'frontend/static/PageExports'
 import PageWrapper from 'motion/Wrap'
 
 import Header from 'components/layout/Header'
@@ -12,25 +12,7 @@ import DownloadHandlers from 'hooks/downloads/Handler'
 
 import ValidateApiKey from 'validation/ApiValidator'
 import CheckForUpdates from 'validation/UpdateChecker'
-
-const MappedRoutes = [
-  {
-    path: "/",
-    element: Pages.Main
-  },
-  {
-    path: "/history",
-    element: Pages.DownloadHistory
-  },
-  {
-    path: "/download",
-    element: Pages.VideoDownloading
-  },
-  {
-    path: "/download-thumbnail",
-    element: Pages.ThumbnailDownloading
-  }
-]
+import { MappedRoutes } from 'frontend/static/Routes'
 
 export function App() {
     ThemeHandlers()

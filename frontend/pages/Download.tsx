@@ -1,4 +1,4 @@
-import { XCircle, Loader2, Check, CircleX, Monitor, Download, AudioLines } from 'lucide-react'
+import { XCircle, Loader2, Check, CircleX, Monitor, Download, AudioLines, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
 import { FormatBytes } from 'functions/Format'
@@ -75,19 +75,21 @@ export function VideoDownloading() {
     return (
         <div className="flex flex-1 overflow-hidden w-full h-full">
 
-            <div className="w-1/2 h-full flex flex-col justify-between p-2 border-r border-border">
+            <div className="download">
                 <div className="flex flex-col gap-2">
                     <VideoPreviewCard video={video} />
 
-                    {/* current action */}
-                    <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-bg2 border border-border text-xs">
+                    <div className="action">
                         
-                        <div className="flex items-center gap-2">
-                            { logs.Status === 2 ? (
-                                <Check className="size-3.5 text-green-500 shrink-0" />
-                            ) : (
-                                <Loader2 className="size-3.5 text-primary animate-spin shrink-0" />
-                            )}
+                        <div className="wrap">
+                            {
+                                logs.Status === 3 ? <X className="icon" /> :
+                                logs.Status === 2 ? (
+                                    <Check className="icon text-green-500" />
+                                ) : (
+                                    <Loader2 className="icon animate-spin" />
+                                )
+                            }
 
                             <p className="truncate">{logs.Status === 2 ? "Finished" : logs.Processing || "Preparing download..."}</p>
                             
@@ -100,16 +102,16 @@ export function VideoDownloading() {
                             <motion.div
                                 exit={{ opacity: 0, y: 10, filter: "blur(10px)" }}
                                 transition={Transition}
-                                className="flex flex-col gap-2 p-3 rounded-lg bg-bg2 border border-border w-full min-w-0"
+                                className="status"
                             >
-                                <div className="flex items-center justify-between text-xs font-medium">
+                                <div className="title">
                                     <span>{downloadedMB}/{num} MB</span>
                                     <span className="text-primary">{(logs.Progress || 0).toFixed(0)}%</span>
                                 </div>
 
-                                <div className="w-full h-1.5 bg-s1 light:border-muted/30 border border-transparent rounded-full overflow-hidden">
+                                <div className="progress">
                                     <div 
-                                        className="h-full primary-element rounded-full transition-all duration-75"
+                                        className="fill"
                                         style={{ width: `${logs.Progress || 0}%` }}
                                     />
                                 </div>

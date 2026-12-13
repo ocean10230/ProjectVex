@@ -1,6 +1,6 @@
 declare type DefaultFormatType = "video" | "audio"
 declare type DefaultQualityType = "Best" | "Lightest"
-declare type FFmpegLoadModeType = "on_demand" | "on_load" | "on_download"
+declare type FFmpegLoadingMode = "on_demand" | "on_load" | "on_download"
 
 declare interface PreferenceState {
     YoutubeApiKey: string
@@ -19,7 +19,7 @@ declare interface PreferenceState {
     UseNativeFS: boolean
     AllowHighResWithNativeFS: boolean
     AllowLargeFilesWithNativeFS: boolean
-    FFmpegLoadMode: FFmpegLoadModeType
+    FFmpegLoadMode: FFmpegLoadingMode
 
     SetYoutubeApiKey: (YoutubeApiKey: string) => void
     SetConfirmation: (Confirmation: boolean) => void
@@ -36,6 +36,6 @@ declare interface PreferenceState {
     SetUseNativeFS: (UseNativeFS: boolean) => void
     SetAllowHighResWithNativeFS: (AllowHighResWithNativeFS: boolean) => void
     SetAllowLargeFilesWithNativeFS: (AllowLargeFilesWithNativeFS: boolean) => void
-    SetFFmpegLoadMode: (FFmpegLoadMode: FFmpegLoadModeType) => void
+    SetFFmpegLoadMode: (FFmpegLoadMode: FFmpegLoadingMode) => void
     ResetSettings: () => void
 }

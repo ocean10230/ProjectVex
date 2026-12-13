@@ -15,7 +15,7 @@ import Preferences from 'hooks/preferences/Youtube'
 import { IsDevelopment } from 'hooks/utilities/Development'
 
 import { HandleDownload } from 'functions/Download'
-import { MOCK_QUALITIES, THUMBNAIL_VARIANTS } from 'frontend/mock/Video'
+import { MOCK_QUALITIES, THUMBNAIL_VARIANTS } from 'frontend/static/Video'
 import { FileTypeSwitch } from 'frontend/components/ui/pages/FileTypeSwitch'
 
 export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {

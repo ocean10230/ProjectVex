@@ -17,7 +17,7 @@ export function About() {
     }
 
     return (
-        <div className="leading-4 h-full overflow-y-auto flex flex-col gap-4">
+        <div className="wrapper flex flex-col gap-4">
             {!Context.Compacted && <>
                 <div>
                     <p className="font-medium">About</p>

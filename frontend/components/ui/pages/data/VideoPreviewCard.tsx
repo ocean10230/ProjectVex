@@ -24,8 +24,8 @@ export default function VideoPreviewCard({ video }: VideoDisplayProps) {
                 <div className="wrapper">
                     <p
                         className={
-                            (!video?.snippet.title && "primary-element text-transparent")
-                            + " rounded-t-lg font-medium w-full truncate"
+                            (!video?.snippet.title && "loading")
+                            + " title"
                         }
                     >
                         {video?.snippet.title || "Loading..."}
@@ -33,8 +33,8 @@ export default function VideoPreviewCard({ video }: VideoDisplayProps) {
                     
                     {(!video?.snippet.title || video?.snippet.description?.trim()) && (
                         <p className={
-                            "whitespace-pre wrap-break-word w-full text-xs rounded-b-lg line-clamp-2 "
-                            + (video?.snippet.description ? "text-muted" : "primary-element text-transparent")
+                            "desc "
+                            + (!video?.snippet.description && "loading")
                         }>
                             {video?.snippet.description || "Description"}
                         </p>

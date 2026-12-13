@@ -1,35 +1,37 @@
 @layer components {
-    .transitioner .main {
-        @apply flex flex-1 overflow-hidden w-full h-screen
+    .page-wrapper > * > .wrap {
+        @apply flex flex-1 overflow-hidden w-full h-full
     }
 
-    .transitioner .main .download {
-        @apply flex flex-col justify-between flex-1 min-w-0 overflow-hidden h-full
-    }
-    
-    .transitioner .main .download .content {
-        @apply px-2 pt-2 flex flex-col gap-2 min-h-0 overflow-y-auto pr-1 w-full flex-1
+    .page-wrapper .download {
+        @apply w-1/2 h-full flex flex-col justify-between p-2 border-r border-border
     }
 
-    .transitioner .main-error {
-        @apply flex items-center justify-center flex-col gap-1 w-full h-full
+    .page-wrapper .download .action {
+        @apply flex items-center justify-between px-3 py-2 rounded-lg bg-bg2 border border-border text-xs
     }
-}
 
-@layer components {
-    .type-switch { @apply flex items-center p-0.5 rounded-lg bg-linear-135 from-s1 to-s2 transition-colors duration-250 shrink-0 w-full }
-    .type-switch .selected { @apply rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-primary to-secondary text-accent-text }
-    .type-switch .unselected { @apply rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-bg2 to-bg2 }
-}
+    .page-wrapper .download .action .wrap {
+        @apply flex items-center gap-2
+    }
 
-@layer components {
-    .transitioner .main .sidebar { @apply flex flex-col w-40/100 shrink-0 bg-bg2 h-full border-r border-border overflow-hidden }
-    .transitioner .main .sidebar .wrapper { @apply p-2 flex flex-col h-full min-h-0 }
-    .transitioner .main .sidebar .container { @apply flex flex-col gap-1 mt-2 overflow-y-auto pr-1 flex-1 min-h-0 }
-}
+    .page-wrapper .download .action .icon {
+        @apply size-3.5 text-primary shrink-0
+    }
 
-@layer components {
-    .quality { @apply flex items-center justify-between p-2 px-3.25 rounded-lg border shrink-0 cursor-pointer transition-colors duration-200 }
-    .quality .loader { @apply rounded-md bg-linear-to-r from-s1 to-s2 animate-pulse }
-    .quality.skeleton { @apply flex items-center justify-between p-2 px-3.25 rounded-lg border border-s1 bg-s shrink-0 }
+    .page-wrapper .download .status {
+        @apply flex flex-col gap-2 p-3 rounded-lg bg-bg2 border border-border w-full min-w-0
+    }
+
+    .page-wrapper .download .status .title {
+        @apply flex items-center justify-between text-xs font-medium
+    }
+
+    .page-wrapper .download .status .progress {
+        @apply w-full h-1.5 bg-s1 light:border-muted/30 border border-transparent rounded-full overflow-hidden
+    }
+
+    .page-wrapper .download .status .progress .fill {
+        @apply h-full primary-element rounded-full transition-all duration-75
+    }
 }

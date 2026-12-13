@@ -1,11 +1,11 @@
 export default function OptionDescription({ Title, Description }: OptionDescriptorProps) {
-    if (typeof(Title) === "string") return <div className="flex flex-col leading-3.5">
+    if (typeof(Title) === "string") return <div className="descriptor">
         <p>{Title}</p>
-        { Description && <p className="w-3/4 text-xs font-normal text-muted">{Description}</p> }
+        { Description && <p className="desc">{Description}</p> }
     </div>
     
-    return <div className="flex flex-col leading-3.5">
+    return <div className="descriptor">
         {Title}
-        { Description && <p className="w-3/4 text-xs font-normal text-muted">{Description}</p> }
+        { Description && <p className="desc">{Description}</p> }
     </div>
 }

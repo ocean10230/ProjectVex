@@ -5,6 +5,7 @@ import CustomDropdown from "components/ui/elements/Dropdown"
 import CustomCSSSection from "frontend/components/ui/pages/settings/CustomThemes"
 import ThemeContext from "hooks/themes/Display"
 import Notify from "components/Notify"
+import { PositionGrid, PositionLabels } from "frontend/static/Labels"
 
 const GoogleFonts = [
     "Inter",
@@ -19,7 +20,7 @@ const GoogleFonts = [
     "Fira Code",
 ]
 
-function parseGoogleFontInput(raw: string): string {
+const handleURL = (raw: string): string => {
     const trimmed = raw.trim()
     if (!trimmed) return ""
 
@@ -27,14 +28,11 @@ function parseGoogleFontInput(raw: string): string {
         try {
             const url = new URL(trimmed)
             const familyParam = url.searchParams.get("family")
-            if (familyParam) {
-                return familyParam.split(":")[0].replace(/\+/g, " ").trim()
-            }
+            if (familyParam) return familyParam.split(":")[0].replace(/\+/g, " ").trim()
+            
         } catch {
             const match = trimmed.match(/[?&]family=([^&:]+)/)
-            if (match?.[1]) {
-                return decodeURIComponent(match[1]).replace(/\+/g, " ").trim()
-            }
+            if (match?.[1]) return decodeURIComponent(match[1]).replace(/\+/g, " ").trim()
         }
     }
 
@@ -51,24 +49,6 @@ const Colors: Array<[ColorType, string]> = [
     ["violet", "bg-violet-400"],
     ["pink", "bg-pink-400"]
 ]
-
-const PositionGrid: Position[] = [
-    "tl", "t", "tr",
-    "l",  "c", "r",
-    "bl", "b", "br"
-]
-
-const PositionLabels: Record<Position, string> = {
-    tl: "Top Left",
-    t: "Top Center",
-    tr: "Top Right",
-    l: "Middle Left",
-    c: "Center",
-    r: "Middle Right",
-    bl: "Bottom Left",
-    b: "Bottom Center",
-    br: "Bottom Right"
-}
 
 export function Appearance() {
     const Context = ThemeContext()
@@ -88,8 +68,9 @@ export function Appearance() {
         : Context.Font || "Default"
 
     const applyCustomFont = () => {
-        const parsed = parseGoogleFontInput(customFontInput)
+        const parsed = handleURL(customFontInput)
         Context.SetFont(parsed)
+        
         if (parsed) {
             setCustomFontInput(parsed)
             Notify(`Font set to ${parsed}`, Check)
@@ -100,7 +81,7 @@ export function Appearance() {
     }
 
     return (
-        <div className="leading-4 h-full">
+        <div className="wrapper">
             {
                 !Context.Compacted && <>
                     <p className="font-medium">Appearance</p>

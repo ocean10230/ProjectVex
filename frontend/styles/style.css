@@ -12,6 +12,7 @@
 @import "./components/Dropdown.css";
 @import "./components/Radio.css";
 
+@import "./pages/Main.css";
 @import "./pages/Download.css";
 @import "./pages/Settings.css";
 @import "./pages/Thumbnail.css";
