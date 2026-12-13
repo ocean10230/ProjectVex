@@ -1,16 +1,15 @@
 import { useEffect, useRef } from "preact/hooks"
-import * as monaco from "monaco-editor/esm/vs/editor/editor.api"
-import "monaco-editor/esm/vs/basic-languages/css/css.contribution"
-import "monaco-editor/esm/vs/language/css/monaco.contribution"
-import EditorWorker from "monaco-editor/esm/vs/editor/editor.worker?worker"
-import CssWorker from "monaco-editor/esm/vs/language/css/css.worker?worker"
+import * as monaco from "monaco-editor/editor/editor.api"
+import EditorWorker from "monaco-editor/editor/editor.worker?worker"
+import CssWorker from "monaco-editor/language/css/css.worker?worker"
 import ThemeContext from "hooks/themes/Display"
+import { registerSyntaxHighlighting } from "hooks/themes/TailwindMonaco"
 
-let monacoEnvInitialized = false
+let initialized = false
 
-function ensureMonacoEnvironment() {
-    if (monacoEnvInitialized) return
-    monacoEnvInitialized = true
+const ensureEnv = () => {
+    if (initialized) return
+    initialized = true
 
     ;(self as unknown as { MonacoEnvironment?: monaco.Environment }).MonacoEnvironment = {
         getWorker(_moduleId: string, label: string) {
@@ -34,13 +33,15 @@ export default function MonacoCSSEditor({
     const theme = ThemeContext((s) => s.Theme)
 
     useEffect(() => {
-        ensureMonacoEnvironment()
+        ensureEnv()
+        registerSyntaxHighlighting()
+
         const el = containerRef.current
         if (!el) return
 
         const editor = monaco.editor.create(el, {
             value,
-            language: "css",
+            language: "tailwindcss",
             theme: theme === "light" ? "vs" : "vs-dark",
             minimap: { enabled: false },
             fontSize: 12,
@@ -50,7 +51,10 @@ export default function MonacoCSSEditor({
             wordWrap: "on",
             scrollBeyondLastLine: false,
             automaticLayout: true,
-            lineNumbersMinChars: 3,
+            lineNumbers: "off",
+            glyphMargin: false,
+            lineDecorationsWidth: 8,
+            lineNumbersMinChars: 0,
             folding: false,
             overviewRulerLanes: 0,
             padding: { top: 6, bottom: 6 },
@@ -58,9 +62,7 @@ export default function MonacoCSSEditor({
 
         editorRef.current = editor
 
-        const sub = editor.onDidChangeModelContent(() => {
-            onChangeRef.current(editor.getValue())
-        })
+        const sub = editor.onDidChangeModelContent(() => onChangeRef.current(editor.getValue()))
 
         return () => {
             sub.dispose()
@@ -69,22 +71,16 @@ export default function MonacoCSSEditor({
         }
     }, [])
 
-    useEffect(() => {
-        monaco.editor.setTheme(theme === "light" ? "vs" : "vs-dark")
-    }, [theme])
+    useEffect(() => monaco.editor.setTheme(theme === "light" ? "vs" : "vs-dark"), [theme])
 
     useEffect(() => {
         const editor = editorRef.current
         if (!editor) return
-        if (editor.getValue() !== value) {
-            editor.setValue(value)
-        }
+        if (editor.getValue() !== value) editor.setValue(value)
     }, [value])
 
-    return (
-        <div
-            ref={containerRef}
-            className="w-full h-44 rounded-lg border border-border overflow-hidden bg-s2"
-        />
-    )
+    return <div
+        ref={containerRef}
+        className="w-full h-44 rounded-lg border border-border overflow-hidden bg-s2"
+    />
 }

@@ -34,37 +34,113 @@ export function needsTailwindCompile(css: string): boolean {
     return TAILWIND_DIRECTIVE_RE.test(css)
 }
 
-export async function compileTailwindCSS(css: string): Promise<string> {
+const STANDARD_AT_RULES = new Set([
+    "import",
+    "media",
+    "supports",
+    "keyframes",
+    "-webkit-keyframes",
+    "-moz-keyframes",
+    "font-face",
+    "layer",
+    "page",
+    "charset",
+    "namespace",
+    "container",
+    "scope",
+    "starting-style",
+    "property",
+    "apply",
+    "theme",
+    "utility",
+    "variant",
+    "custom-variant",
+    "reference",
+    "source",
+    "plugin",
+    "config",
+])
+
+function collectCSSWarnings(css: string): string[] {
+    const warnings: string[] = []
+    const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, "")
+
+    let depth = 0
+    for (const ch of stripped) {
+        if (ch === "{") depth++
+        else if (ch === "}") depth--
+        if (depth < 0) {
+            warnings.push("Unexpected closing brace '}' found.")
+            break
+        }
+    }
+    if (depth > 0) {
+        warnings.push(`Unclosed brace '{' (${depth} missing '}').`)
+    }
+
+    const atRuleMatches = stripped.matchAll(/@([a-zA-Z_-][\w-]*)/g)
+    for (const match of atRuleMatches) {
+        const rule = match[1].toLowerCase()
+        if (!STANDARD_AT_RULES.has(rule)) {
+            warnings.push(`Unknown at-rule "@${match[1]}".`)
+        }
+    }
+
+    return warnings
+}
+
+export async function compileTailwindWithDiagnostics(css: string): Promise<TailwindCompileResult> {
+    const warnings = collectCSSWarnings(css)
+
     if (!css.trim() || !needsTailwindCompile(css)) {
-        return css
+        return { css, errors: [], warnings }
     }
 
     const cached = compiledCache.get(css)
     if (cached !== undefined) {
-        return cached
+        return { css: cached, errors: [], warnings }
     }
 
-    const hasRootImport = /@import\s+["']tailwindcss(?:\/index\.css)?["']|@reference\b/.test(css)
-    const source = hasRootImport
-        ? css
-        : `@reference "tailwindcss";\n${PROJECT_THEME_REFERENCE}\n${css}`
-
-    const compiler = await compile(source, {
-        loadStylesheet: async (id, base) => {
-            const normalized = id.replace(/^\.\//, "tailwindcss/")
-            const content = TAILWIND_STYLESHEETS[id] ?? TAILWIND_STYLESHEETS[normalized]
-            if (!content) {
-                throw new Error(`Unknown Tailwind stylesheet: ${id}`)
-            }
-            return { path: normalized, base: base || "tailwindcss", content }
-        },
-    })
-
-    const output = compiler.build([])
-    if (compiledCache.size > 50) {
-        const firstKey = compiledCache.keys().next().value
-        if (firstKey !== undefined) compiledCache.delete(firstKey)
+    const originalWarn = console.warn
+    const capturedWarnings: string[] = []
+    console.warn = (...args: unknown[]) => {
+        capturedWarnings.push(args.map(String).join(" "))
+        originalWarn.apply(console, args)
     }
-    compiledCache.set(css, output)
-    return output
+
+    try {
+        const hasRootImport = /@import\s+["']tailwindcss(?:\/index\.css)?["']|@reference\b/.test(css)
+        const source = hasRootImport
+            ? css
+            : `@reference "tailwindcss";\n${PROJECT_THEME_REFERENCE}\n${css}`
+
+        const compiler = await compile(source, {
+            loadStylesheet: async (id, base) => {
+                const normalized = id.replace(/^\.\//, "tailwindcss/")
+                const content = TAILWIND_STYLESHEETS[id] ?? TAILWIND_STYLESHEETS[normalized]
+                if (!content) throw new Error(`Unknown Tailwind stylesheet: ${id}`)
+                return { path: normalized, base: base || "tailwindcss", content }
+            },
+        })
+
+        const output = compiler.build([])
+        if (compiledCache.size > 50) {
+            const firstKey = compiledCache.keys().next().value
+            if (firstKey !== undefined) compiledCache.delete(firstKey)
+        }
+        compiledCache.set(css, output)
+
+        return { css: output, errors: [], warnings: [...warnings, ...capturedWarnings] }
+    } catch (err) {
+        const message = err instanceof Error ? err.message : String(err)
+        return { css: "", errors: [message], warnings: [...warnings, ...capturedWarnings] }
+    } finally {
+        console.warn = originalWarn
+    }
+}
+
+export async function compileTailwindCSS(css: string): Promise<string> {
+    const result = await compileTailwindWithDiagnostics(css)
+    if (result.errors.length > 0) throw new Error(result.errors.join("\n"))
+    return result.css
 }

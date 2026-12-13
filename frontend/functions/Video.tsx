@@ -188,7 +188,8 @@ export default function FetchVideo() {
                     : error instanceof Error
                         ? error.message
                         : "An unknown error occurred while fetching video information."
-                setStatus("error", message)
+                
+                        setStatus("error", message)
 
                 console.error("[Frontend] metadata request failed", message)
             } finally {

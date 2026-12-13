@@ -284,6 +284,19 @@ export function Appearance() {
                     />
                 </div>
 
+                <div className="option">
+                    <div className="flex flex-col leading-3.5">
+                        <p>Monaco CSS editor</p>
+                        <p className="compact:hidden text-xs font-normal text-muted w-50">
+                            Use the Monaco editor with syntax highlighting for custom CSS
+                        </p>
+                    </div>
+                    <Switch
+                        Checked={Context.UseMonaco}
+                        OnChecked={(Checked) => Context.SetUseMonaco(Checked)}
+                    />
+                </div>
+
                 <hr className="text-muted/20 my-1" />
 
                 <div className="pb-6">

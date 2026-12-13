@@ -1,16 +1,21 @@
-import { useRef, useState } from "preact/hooks"
+import { useEffect, useRef, useState } from "preact/hooks"
 import {
+    AlertTriangle,
     Check,
     GripVertical,
     Pencil,
     Plus,
     Trash2,
     Upload,
+    X,
 } from "lucide-react"
 import CustomCSSContext from "hooks/themes/CustomCSS"
+import ThemeContext from "hooks/themes/Display"
+import { compileTailwindWithDiagnostics } from "hooks/themes/TailwindCompile"
 import { ModalContext } from "hooks/utilities/Modal"
 import Notify from "components/Notify"
 import Switch from "components/ui/elements/Switch"
+import MonacoCSSEditor from "components/ui/elements/MonacoCSSEditor"
 
 const getFileName = (layers: CSSLayer[]): string => {
     const existing = new Set(layers.map((l) => l.name.toLowerCase()))
@@ -28,6 +33,8 @@ function CSSEditorFields({
     onCssChange,
     onEnabledChange,
 }: CSSEditorFieldsProps) {
+    const UseMonaco = ThemeContext((s) => s.UseMonaco)
+
     const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key !== "Tab") return
         e.preventDefault()
@@ -57,14 +64,18 @@ function CSSEditorFields({
                 <Switch Checked={enabled} OnChecked={onEnabledChange} />
             </div>
 
-            <textarea
-                value={css}
-                spellcheck={false}
-                onKeyDown={handleKeyDown}
-                onInput={(e) => onCssChange((e.currentTarget as HTMLTextAreaElement).value)}
-                placeholder="/* Write your custom CSS here... */"
-                className="textarea h-40"
-            />
+            {UseMonaco ? (
+                <MonacoCSSEditor value={css} onChange={onCssChange} />
+            ) : (
+                <textarea
+                    value={css}
+                    spellcheck={false}
+                    onKeyDown={handleKeyDown}
+                    onInput={(e) => onCssChange((e.currentTarget as HTMLTextAreaElement).value)}
+                    placeholder="/* Write your custom CSS here... */"
+                    className="textarea h-40"
+                />
+            )}
 
             <p className="css-editor-meta">
                 {css.split("\n").length} lines · {css.length} chars
@@ -73,19 +84,36 @@ function CSSEditorFields({
     )
 }
 
-function CreateCSSEditorBody({
+function notifyDiagnostics(errors: string[], warnings: string[]) {
+    for (const err of errors) Notify(err, X)
+    for (const warn of warnings) Notify(warn, AlertTriangle)
+}
+
+function CSSEditorModalBody({
     initialDraft,
-    draftRef,
-}: CreateCSSEditorBodyProps) {
+    saveRef,
+    onCommit,
+}: {
+    initialDraft: CSSDraft
+    saveRef: { current: (() => Promise<void>) | null }
+    onCommit: (draft: CSSDraft) => void
+}) {
     const [draft, setDraft] = useState<CSSDraft>(initialDraft)
 
     const updateDraft = (patch: Partial<CSSDraft>) => {
-        setDraft((prev) => {
-            const next = { ...prev, ...patch }
-            draftRef.current = next
-            return next
-        })
+        setDraft((prev) => ({ ...prev, ...patch }))
     }
+
+    useEffect(() => {
+        saveRef.current = async () => {
+            const result = await compileTailwindWithDiagnostics(draft.css)
+            notifyDiagnostics(result.errors, result.warnings)
+            if (result.errors.length > 0) return
+
+            onCommit(draft)
+            ModalContext.getState().SetDisplay(false)
+        }
+    }, [draft, onCommit, saveRef])
 
     return (
         <CSSEditorFields
@@ -99,21 +127,32 @@ function CreateCSSEditorBody({
     )
 }
 
-function EditCSSEditorBody({ layerId }: EditCSSEditorBodyProps) {
-    const layer = CustomCSSContext((s) => s.layers.find((l) => l.id === layerId && !l.isBase))
-    const UpdateLayer = CustomCSSContext((s) => s.UpdateLayer)
-    const ToggleLayer = CustomCSSContext((s) => s.ToggleLayer)
+function CreateCSSEditorBody({ initialDraft, saveRef }: CreateCSSEditorBodyProps) {
+    return <CSSEditorModalBody
+        initialDraft={initialDraft}
+        saveRef={saveRef}
+        onCommit={({ name, css, enabled }) => {
+            const store = CustomCSSContext.getState()
+            const id = store.AddLayer(name, css)
+            if (!enabled) store.ToggleLayer(id, false)
+        }}
+    />
 
+}
+
+function EditCSSEditorBody({ layerId, saveRef }: EditCSSEditorBodyProps) {
+    const layer = CustomCSSContext((s) => s.layers.find((l) => l.id === layerId && !l.isBase))
     if (!layer) return null
 
     return (
-        <CSSEditorFields
-            name={layer.name}
-            css={layer.css}
-            enabled={layer.enabled}
-            onNameChange={(name) => UpdateLayer(layer.id, { name })}
-            onCssChange={(css) => UpdateLayer(layer.id, { css })}
-            onEnabledChange={(enabled) => ToggleLayer(layer.id, enabled)}
+        <CSSEditorModalBody
+            initialDraft={{ name: layer.name, css: layer.css, enabled: layer.enabled }}
+            saveRef={saveRef}
+            onCommit={({ name, css, enabled }) => {
+                const store = CustomCSSContext.getState()
+                store.UpdateLayer(layer.id, { name, css })
+                store.ToggleLayer(layer.id, enabled)
+            }}
         />
     )
 }
@@ -124,13 +163,14 @@ function openCreateModal(initialName: string) {
         css: "/* Custom CSS */\n",
         enabled: true,
     }
-    const draftRef: { current: CSSDraft } = { current: { ...initialDraft } }
 
+    const saveRef: { current: (() => Promise<void>) | null } = { current: null }
     const modal = ModalContext.getState()
+
     modal.SetContent({
         Title: "Create custom theme",
         CloseButton: true,
-        Content: <CreateCSSEditorBody initialDraft={initialDraft} draftRef={draftRef} />,
+        Content: <CreateCSSEditorBody initialDraft={initialDraft} saveRef={saveRef} />,
         Actions: [
             <button
                 key="cancel"
@@ -143,13 +183,7 @@ function openCreateModal(initialName: string) {
             <button
                 key="done"
                 type="button"
-                onClick={() => {
-                    const { name, css, enabled } = draftRef.current
-                    const store = CustomCSSContext.getState()
-                    const id = store.AddLayer(name, css)
-                    if (!enabled) store.ToggleLayer(id, false)
-                    ModalContext.getState().SetDisplay(false)
-                }}
+                onClick={() => void saveRef.current?.()}
                 className="accent px-2.5 py-1 text-xs"
             >
                 <Check className="size-3.5" />
@@ -161,11 +195,13 @@ function openCreateModal(initialName: string) {
 }
 
 function openEditModal(layerId: string) {
+    const saveRef: { current: (() => Promise<void>) | null } = { current: null }
     const modal = ModalContext.getState()
+    
     modal.SetContent({
         Title: "Edit custom theme",
         CloseButton: true,
-        Content: <EditCSSEditorBody layerId={layerId} />,
+        Content: <EditCSSEditorBody layerId={layerId} saveRef={saveRef} />,
         Actions: [
             <button
                 key="delete"
@@ -182,7 +218,7 @@ function openEditModal(layerId: string) {
             <button
                 key="done"
                 type="button"
-                onClick={() => ModalContext.getState().SetDisplay(false)}
+                onClick={() => void saveRef.current?.()}
                 className="accent px-2.5 py-1 text-xs"
             >
                 <Check className="size-3.5" />
@@ -212,14 +248,27 @@ export default function CustomCSSSection() {
         if (!files || files.length === 0) return
 
         let imported = 0
+        const allErrors: string[] = []
+        const allWarnings: string[] = []
+
         for (const file of Array.from(files)) {
+            const name = file.name || getFileName(layers)
             const css = await file.text()
-            AddLayer(file.name || getFileName(layers), css)
-            imported++
+            const result = await compileTailwindWithDiagnostics(css)
+
+            allErrors.push(...result.errors.map((e) => `${name}: ${e}`))
+            allWarnings.push(...result.warnings.map((w) => `${name}: ${w}`))
+
+            if (result.errors.length === 0) {
+                AddLayer(name, css)
+                imported++
+            }
         }
 
         if (imported > 0)
             Notify(`Imported ${imported} CSS ${imported === 1 ? "file" : "files"}`, Check)
+
+        notifyDiagnostics(allErrors, allWarnings)
     }
 
     return (

@@ -13,11 +13,18 @@ declare interface CSSEditorFieldsProps {
     onEnabledChange: (enabled: boolean) => void
 }
 
+declare interface TailwindCompileResult {
+    css: string
+    errors: string[]
+    warnings: string[]
+}
+
 declare interface CreateCSSEditorBodyProps {
     initialDraft: CSSDraft
-    draftRef: { current: CSSDraft }
+    saveRef: { current: (() => Promise<void>) | null }
 }
 
 declare interface EditCSSEditorBodyProps {
     layerId: string
+    saveRef: { current: (() => Promise<void>) | null }
 }
