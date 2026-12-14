@@ -1,5 +1,6 @@
 import { Download, XCircle, Loader2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 
@@ -19,6 +20,7 @@ import { MOCK_QUALITIES, THUMBNAIL_VARIANTS } from 'frontend/static/Video'
 import { FileTypeSwitch } from 'frontend/components/ui/pages/FileTypeSwitch'
 
 export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
+    const { t } = useTranslation()
     const qualities = VideoData((state) => state.Qualities)
     const video = VideoData((state) => state.video)
     const defaultQuality = Preferences((state) => state.DefaultQuality)
@@ -197,7 +199,7 @@ export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
                     className="w-full mt-3 accent shrink-0"
                 >
                     <Download className="size-4 shrink-0" />
-                    <span>Download</span>
+                    <span>{t("main.download")}</span>
                 </button>
             </div>
         </div>
@@ -219,6 +221,7 @@ export function RightPanel() {
 }
 
 export function Main() {
+    const { t } = useTranslation()
     const DefaultFormat = Preferences((state) => state.DefaultFormat)
     const StaticPlaceholders = Preferences((state) => state.StaticPlaceholders)
     const url = VideoData((state) => state.url)
@@ -249,16 +252,16 @@ export function Main() {
         return <div className="splash_screen">
             <div className="loading-text">
                 <Loader2 className="loader" />
-                <p>Loading content</p>
+                <p>{t("main.loadingContent")}</p>
             </div>
 
-            <p className="loading-sub">This should really take long unless something wrong happens</p>
+            <p className="loading-sub">{t("main.loadingSub")}</p>
         </div>
 
     if (videoInfoStatus === "error") 
         return <div className="splash_screen">
-            <p className="title"><XCircle /> Video fetch error</p>
-            <p className="content">{videoInfoError || "Could not load information for this video."}</p>
+            <p className="title"><XCircle /> {t("main.videoFetchError")}</p>
+            <p className="content">{videoInfoError || t("main.videoFetchFallback")}</p>
         </div>
     
 

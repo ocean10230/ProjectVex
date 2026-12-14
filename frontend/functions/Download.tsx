@@ -1,3 +1,4 @@
+import i18n from "frontend/i18n"
 import PreferenceContext from "hooks/preferences/Youtube"
 import { ModalContext } from "hooks/utilities/Modal"
 import { General, Messages } from "src/Config"
@@ -49,8 +50,11 @@ export const HandleDownload = async (
         
         if (lowMemory) {
             state.SetContent({
-                Title: "Insuficient memory",
-                Content: `This ${FormatBytes(selected.size)} file will exceed your RAM capacity (${FormatBytes(mem.availableBytes)} free) and maybe force an error. Use NativeFS instead?`,
+                Title: i18n.t("modals.insufficientMemory.title"),
+                Content: i18n.t("modals.insufficientMemory.content", {
+                    size: FormatBytes(selected.size),
+                    available: FormatBytes(mem.availableBytes),
+                }),
                 CloseButton: false,
                 Actions: [
                     <button
@@ -62,7 +66,7 @@ export const HandleDownload = async (
                         }}
                         className="px-3 py-1 text-xs rounded-md bg-s2 hover:bg-s1 cursor-pointer transition-colors duration-150"
                     >
-                        Use RAM Anyway
+                        {i18n.t("modals.insufficientMemory.useRamAnyway")}
                     </button>,
                     <button
                         key="switch-nativefs"
@@ -73,7 +77,7 @@ export const HandleDownload = async (
                         }}
                         className="accent px-3 py-1 text-xs"
                     >
-                        Pick Folder (Recommended)
+                        {i18n.t("modals.insufficientMemory.pickFolder")}
                     </button>,
                 ],
             })
@@ -84,8 +88,12 @@ export const HandleDownload = async (
 
     if (Confirmation) {
         state.SetContent({
-            Content: `Are you sure that you will download ${FormatBytes(selected.size)} worth of ${selected.type} in ${selected.extension}?`,
-            Title: "Confirmation",
+            Content: i18n.t("modals.confirmation.content", {
+                size: FormatBytes(selected.size),
+                type: selected.type,
+                extension: selected.extension,
+            }),
+            Title: i18n.t("modals.confirmation.title"),
             CloseButton: false,
             Actions: [
                 <button
@@ -94,7 +102,7 @@ export const HandleDownload = async (
                     onClick={() => state.SetDisplay(false)}
                     className="px-3 py-1 text-xs rounded-md bg-s2 hover:bg-s1 cursor-pointer transition-colors duration-150"
                 >
-                    Cancel
+                    {i18n.t("common.cancel")}
                 </button>,
                 <button
                     key="confirm-download"
@@ -105,7 +113,7 @@ export const HandleDownload = async (
                     }}
                     className="accent px-3 py-1 text-xs"
                 >
-                    Confirm
+                    {i18n.t("common.confirm")}
                 </button>,
             ],
         })

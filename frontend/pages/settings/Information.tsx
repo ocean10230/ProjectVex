@@ -1,9 +1,11 @@
 import SettingHeader from "frontend/components/SettingHeader"
 import { PlayIcon, ExternalLink, Tag, Bug, RefreshCw, Globe } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { fetchLatestVersion } from "validation/UpdateChecker"
 
 export function About() {
+    const { t } = useTranslation()
     const manifest = chrome.runtime?.getManifest()
 
     const [updateStatus, setUpdateStatus] = useState<"idle" | "checking" | "latest" | "available">("idle")
@@ -17,7 +19,7 @@ export function About() {
 
     return (
         <div className="wrapper flex flex-col gap-4">
-            <SettingHeader Title="About" Description="Extension info & credits" />
+            <SettingHeader Title={t("settings.about.title")} Description={t("settings.about.description")} />
 
             {/* IDENTITY */}
             <div className="flex items-center gap-3">
@@ -29,7 +31,7 @@ export function About() {
                         {manifest?.name || "ProjectVex"} {" "}
                         <span className="text-xs text-muted leading-4 p-px px-1.25 bg-s1 rounded-md border border-muted/20">{manifest?.version_name || "0.0.0"}</span>
                     </p>
-                   <p className="text-xs text-muted">by @ocean10230</p>
+                   <p className="text-xs text-muted">{t("settings.about.byAuthor")}</p>
                 </div>
             </div>
 
@@ -39,17 +41,17 @@ export function About() {
                 className="text-xs accent"
             >
                 <RefreshCw className={`size-3 ${updateStatus === "checking" ? "animate-spin" : ""}`} />
-                {updateStatus === "idle"    && "Check for updates"}
-                {updateStatus === "checking" && "Checking..."}
-                {updateStatus === "latest"   && "Up to date"}
-                {updateStatus === "available" && <span>Update available!</span>}
+                {updateStatus === "idle"    && t("settings.about.checkForUpdates")}
+                {updateStatus === "checking" && t("settings.about.checking")}
+                {updateStatus === "latest"   && t("settings.about.upToDate")}
+                {updateStatus === "available" && <span>{t("settings.about.updateAvailable")}</span>}
             </button>
 
             <hr className="text-muted/20" />
 
             {/* LINKS */}
             <div className="flex flex-col gap-1.5">
-                <p className="text-xs text-muted font-medium uppercase tracking-wide">Links</p>
+                <p className="text-xs text-muted font-medium uppercase tracking-wide">{t("settings.about.links")}</p>
                 <div className="flex flex-col gap-1.5">
                     <a
                         href="https://projectvex.vercel.app/"
@@ -59,8 +61,8 @@ export function About() {
                         <div className="flex items-center gap-2">
                             <Globe className="size-3.5 text-muted" />
                             <div>
-                                <p className="text-xs font-semibold">Website</p>
-                                <p className="text-xs text-muted">View the official website of the project</p>
+                                <p className="text-xs font-semibold">{t("settings.about.website.title")}</p>
+                                <p className="text-xs text-muted">{t("settings.about.website.description")}</p>
                             </div>
                         </div>
                         <ExternalLink className="size-3 text-muted" />
@@ -74,8 +76,8 @@ export function About() {
                         <div className="flex items-center gap-2">
                             <ExternalLink className="size-3.5 text-muted" />
                             <div>
-                                <p className="text-xs font-semibold">Source code</p>
-                                <p className="text-xs text-muted">View source on Github</p>
+                                <p className="text-xs font-semibold">{t("settings.about.sourceCode.title")}</p>
+                                <p className="text-xs text-muted">{t("settings.about.sourceCode.description")}</p>
                             </div>
                         </div>
                         <ExternalLink className="size-3 text-muted" />
@@ -89,8 +91,8 @@ export function About() {
                         <div className="flex items-center gap-2">
                             <Bug className="size-3.5 text-muted" />
                             <div>
-                                <p className="text-xs font-semibold">Report a bug</p>
-                                <p className="text-xs text-muted">ProjectVex bug report</p>
+                                <p className="text-xs font-semibold">{t("settings.about.reportBug.title")}</p>
+                                <p className="text-xs text-muted">{t("settings.about.reportBug.description")}</p>
                             </div>
                         </div>
                         <ExternalLink className="size-3 text-muted" />
@@ -104,8 +106,8 @@ export function About() {
                         <div className="flex items-center gap-2">
                             <Tag className="size-3.5 text-muted" />
                             <div>
-                                <p className="text-xs font-semibold">Changelog</p>
-                                <p className="text-xs text-muted">Releases & patch notes</p>
+                                <p className="text-xs font-semibold">{t("settings.about.changelog.title")}</p>
+                                <p className="text-xs text-muted">{t("settings.about.changelog.description")}</p>
                             </div>
                         </div>
                         <ExternalLink className="size-3 text-muted" />
@@ -125,15 +127,15 @@ export function About() {
             </p>
 
             <p className="text-xs text-muted/50 leading-4">
-                {manifest?.name || "ProjectVex"} is an independent project made by @ocean10230 licensed under the {" "}
+                {t("settings.about.licensePrefix", { name: manifest?.name || "ProjectVex" })}
                 <a
                     href="https://polyformproject.org/licenses/noncommercial/1.0.0/"
                     target="_blank"
                     className="underline underline-offset-2 hover:text-muted/80 transition-colors"
                 >
                     PolyForm Noncommercial 1.0.0
-                </a>{" "}
-                license. Not affiliated with or endorsed by YouTube or Google LLC.
+                </a>
+                {t("settings.about.licenseSuffix")}
             </p>
         </div>
     )

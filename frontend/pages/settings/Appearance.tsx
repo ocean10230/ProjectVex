@@ -1,12 +1,16 @@
 import { useEffect, useState } from "preact/hooks"
+import { useTranslation } from "react-i18next"
 import { Check, RotateCcw } from "lucide-react"
 import Switch from "components/ui/elements/Switch"
 import CustomDropdown from "components/ui/elements/Dropdown"
 import CustomCSSSection from "frontend/components/ui/pages/settings/CustomThemes"
 import ThemeContext from "hooks/themes/Display"
 import Notify from "components/Notify"
-import { PositionGrid, PositionLabels } from "frontend/static/Labels"
+import { PositionGrid } from "frontend/static/Labels"
 import SettingHeader from "frontend/components/SettingHeader"
+
+const SCALES: ScaleType[] = ["small", "normal", "large"]
+const THEMES: ThemeType[] = ["dark", "light"]
 
 const GoogleFonts = [
     "Inter",
@@ -52,6 +56,7 @@ const Colors: Array<[ColorType, string]> = [
 ]
 
 export function Appearance() {
+    const { t } = useTranslation()
     const Context = ThemeContext()
     const isPresetFont = Context.Font === "" || GoogleFonts.includes(Context.Font)
     const [showCustomFont, setShowCustomFont] = useState(!isPresetFont)
@@ -64,9 +69,12 @@ export function Appearance() {
         }
     }, [Context.Font])
 
+    const defaultLabel = t("common.default")
+    const customLabel = t("common.custom")
+
     const fontDropdownValue = showCustomFont
-        ? "Custom..."
-        : Context.Font || "Default"
+        ? customLabel
+        : Context.Font || defaultLabel
 
     const applyCustomFont = () => {
         const parsed = handleURL(customFontInput)
@@ -74,54 +82,67 @@ export function Appearance() {
         
         if (parsed) {
             setCustomFontInput(parsed)
-            Notify(`Font set to ${parsed}`, Check)
+            Notify(t("settings.appearance.fontSetNotify", { font: parsed }), Check)
         } else {
             setShowCustomFont(false)
-            Notify("Font reset to default", Check)
+            Notify(t("settings.appearance.fontResetNotify"), Check)
         }
     }
 
+    const getScaleLabel = (scale: ScaleType) => t(`settings.appearance.scales.${scale}`)
+    const getThemeLabel = (theme: ThemeType) => t(`settings.appearance.themes.${theme}`)
+
     return (
         <div className="wrapper">
-            <SettingHeader Title="Appearance" Description="Themes & visual preferences" />
+            <SettingHeader
+                Title={t("settings.appearance.title")}
+                Description={t("settings.appearance.description")}
+            />
 
             <div className="options list">
                 <div className="z-99 option">
-                    <p>UI Scale</p>
+                    <p>{t("settings.appearance.uiScale")}</p>
                     <CustomDropdown
-                        value={Context.Scale.slice(0, 1).toUpperCase() + Context.Scale.slice(1)}
-                        options={["Small", "Normal", "Large"]}
-                        onChange={(v) => Context.SetScale(v.toLowerCase() as ScaleType)}
+                        value={getScaleLabel(Context.Scale)}
+                        options={SCALES.map(getScaleLabel)}
+                        onChange={(v) => {
+                            const matched = SCALES.find((s) => getScaleLabel(s) === v)
+                            if (matched) Context.SetScale(matched)
+                        }}
                     />
                 </div>
 
                 <div className="option">
-                    <p>Theme</p>
+                    <p>{t("settings.appearance.theme")}</p>
                     <CustomDropdown
-                        value={Context.Theme.slice(0, 1).toUpperCase() + Context.Theme.slice(1)}
-                        options={["Dark", "Light"]}
-                        onChange={(v) => Context.SetTheme(v.toLowerCase() as ThemeType)}
+                        value={getThemeLabel(Context.Theme)}
+                        options={THEMES.map(getThemeLabel)}
+                        onChange={(v) => {
+                            const matched = THEMES.find((th) => getThemeLabel(th) === v)
+                            if (matched) Context.SetTheme(matched)
+                        }}
                     />
                 </div>
 
                 <div className="w-full flex flex-col gap-1.5 text-sm font-medium">
                     <div className="w-full justify-between flex items-center">
                         <div className="flex flex-col leading-3.5">
-                            <p>UI Font</p>
+                            <p>{t("settings.appearance.uiFont")}</p>
                         </div>
                         <CustomDropdown
                             value={fontDropdownValue}
-                            options={["Default", ...GoogleFonts, "Custom..."]}
+                            options={[defaultLabel, ...GoogleFonts, customLabel]}
                             onChange={(v) => {
-                                if (v === "Default") {
+                                if (v === defaultLabel) {
                                     setShowCustomFont(false)
                                     setCustomFontInput("")
                                     Context.SetFont("")
-                                } else if (v === "Custom...")
+                                } else if (v === customLabel)
                                     setShowCustomFont(true)
-                                else
+                                else {
                                     setShowCustomFont(false)
                                     Context.SetFont(v)
+                                }
                             }}
                         />
                     </div>
@@ -135,7 +156,7 @@ export function Appearance() {
                                 onKeyDown={(e) => {
                                     if (e.key === "Enter") applyCustomFont()
                                 }}
-                                placeholder="Google Font name or URL (e.g. DM Sans)"
+                                placeholder={t("settings.appearance.customFontPlaceholder")}
                                 className="input flex-1 min-w-0 font-normal"
                             />
                             <button
@@ -143,7 +164,7 @@ export function Appearance() {
                                 onClick={applyCustomFont}
                                 className="px-2.5 py-1 rounded-lg text-xs font-medium bg-s2 border border-border hover:border-primary/60 transition-colors cursor-pointer shrink-0"
                             >
-                                Apply
+                                {t("common.apply")}
                             </button>
                         </div>
                     )}
@@ -151,18 +172,18 @@ export function Appearance() {
 
                 <div className="w-full flex flex-col gap-1.5 text-sm font-medium">
                     <div className="w-full flex items-center justify-between">
-                        <p>Letter spacing</p>
+                        <p>{t("settings.appearance.letterSpacing")}</p>
                         <div className="flex items-center gap-1.5 text-xs font-normal text-muted">
                             <span>
                                 {Context.Tracking === 0
-                                    ? "Default"
+                                    ? defaultLabel
                                     : `${Context.Tracking > 0 ? "+" : ""}${Context.Tracking.toFixed(3)}em`}
                             </span>
                             {Context.Tracking !== 0 && (
                                 <button
                                     type="button"
-                                    title="Reset tracking"
-                                    aria-label="Reset tracking"
+                                    title={t("settings.appearance.resetTracking")}
+                                    aria-label={t("settings.appearance.resetTracking")}
                                     onClick={() => Context.SetTracking(0)}
                                     className="p-1 text-muted hover:text-text transition-colors cursor-pointer"
                                 >
@@ -179,22 +200,22 @@ export function Appearance() {
                         value={Context.Tracking}
                         onInput={(e) => Context.SetTracking(parseFloat((e.currentTarget as HTMLInputElement).value))}
                         className="slider"
-                        aria-label="Font tracking"
+                        aria-label={t("settings.appearance.letterSpacing")}
                     />
                 </div>
 
                 <div className="w-full flex flex-col gap-1.5 text-sm font-medium">
                     <div className="w-full flex items-center justify-between">
-                        <p>Line height</p>
+                        <p>{t("settings.appearance.lineHeight")}</p>
                         <div className="flex items-center gap-1.5 text-xs font-normal text-muted">
                             <span>
-                                {Context.Leading === 1.35 ? "Default" : Context.Leading.toFixed(2)}
+                                {Context.Leading === 1.35 ? defaultLabel : Context.Leading.toFixed(2)}
                             </span>
                             {Context.Leading !== 1.35 && (
                                 <button
                                     type="button"
-                                    title="Reset leading"
-                                    aria-label="Reset leading"
+                                    title={t("settings.appearance.resetLeading")}
+                                    aria-label={t("settings.appearance.resetLeading")}
                                     onClick={() => Context.SetLeading(0)}
                                     className="p-1 text-muted hover:text-text transition-colors cursor-pointer"
                                 >
@@ -211,12 +232,12 @@ export function Appearance() {
                         value={Context.Leading === 0 ? 1.35 : Context.Leading}
                         onInput={(e) => Context.SetLeading(parseFloat((e.currentTarget as HTMLInputElement).value))}
                         className="slider"
-                        aria-label="Font leading"
+                        aria-label={t("settings.appearance.lineHeight")}
                     />
                 </div>
 
                 <div className="compact:my-1 compact:mb-1.5 option">
-                    <p>Color</p>
+                    <p>{t("settings.appearance.color")}</p>
 
                     <div className="flex items-center gap-1 compact:gap-0.5 transform">
                         {Colors.map(([name, bgClass]) => (
@@ -237,24 +258,24 @@ export function Appearance() {
 
                 <div className="option">
                     <div className="flex flex-col leading-3.5">
-                        <p>Popup position</p>
+                        <p>{t("settings.appearance.popupPosition")}</p>
                         <p className="compact:hidden text-xs font-normal text-muted">
-                            {PositionLabels[Context.Position]}
+                            {t(`settings.appearance.positions.${Context.Position}`)}
                         </p>
                     </div>
 
                     <div
                         className="w-20 grid grid-cols-3 gap-px p-1"
                         role="radiogroup"
-                        aria-label="Popup screen position"
+                        aria-label={t("settings.appearance.popupPosition")}
                     >
                         {PositionGrid.map((pos, i) => (
                             <button
                                 key={pos}
                                 type="button"
                                 role="switch"
-                                title={PositionLabels[pos]}
-                                aria-label={PositionLabels[pos]}
+                                title={t(`settings.appearance.positions.${pos}`)}
+                                aria-label={t(`settings.appearance.positions.${pos}`)}
                                 aria-checked={Context.Position === pos}
                                 onClick={() => Context.SetPosition(pos)}
                                 className={[
@@ -273,9 +294,9 @@ export function Appearance() {
 
                 <div className="option">
                     <div className="flex flex-col leading-3.5">
-                        <p>Compact mode</p>
+                        <p>{t("settings.appearance.compactMode.title")}</p>
                         <p className="compact:hidden text-xs font-normal text-muted w-50">
-                            Reduce unnecessary spaces and content to maximize the minimalism
+                            {t("settings.appearance.compactMode.description")}
                         </p>
                     </div>
                     <Switch
@@ -286,9 +307,9 @@ export function Appearance() {
 
                 <div className="option">
                     <div className="flex flex-col leading-3.5">
-                        <p>Monaco CSS editor</p>
+                        <p>{t("settings.appearance.monacoEditor.title")}</p>
                         <p className="compact:hidden text-xs font-normal text-muted w-50">
-                            Use the Monaco editor with syntax highlighting for custom CSS
+                            {t("settings.appearance.monacoEditor.description")}
                         </p>
                     </div>
                     <Switch

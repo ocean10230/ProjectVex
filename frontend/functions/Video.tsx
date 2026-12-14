@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks"
 import axios, { AxiosError } from "xior"
+import i18n from "frontend/i18n"
 
 import { General, APIConfig } from "src/Config"
 
@@ -45,7 +46,7 @@ async function fetchFirstItem<T>(url: string, signal: AbortSignal, emptyMessage:
 export function openApiKeyModal(errorMessage?: string) {
     const modal = ModalContext.getState()
     modal.SetContent({
-        Title: "YouTube API Key",
+        Title: i18n.t("modals.apiKey.title"),
         Content: <ApiKeyPromptBody errorMessage={errorMessage} />,
         Actions: [
             <button
@@ -54,7 +55,7 @@ export function openApiKeyModal(errorMessage?: string) {
                 form="vex-api-key-form"
                 className="accent text-xs"
             >
-                Save
+                {i18n.t("common.save")}
             </button>,
         ],
     })
@@ -101,7 +102,7 @@ export default function FetchVideo() {
             lastFetchedKeyRef.current = null
             clearVideoData()
             clearChannel()
-            setStatus("error", "The current URL is not a valid YouTube video URL.")
+            setStatus("error", i18n.t("validation.invalidUrl"))
             if (General.ShowLogs.Frontend)
                 console.error("[Frontend] invalid YouTube video URL")
             return
@@ -110,7 +111,7 @@ export default function FetchVideo() {
         const trimmedKey = apiKey.trim()
         if (!trimmedKey) {
             lastFetchedKeyRef.current = null
-            setStatus("error", "Missing YouTube Data API v3 key.")
+            setStatus("error", i18n.t("validation.missingApiKey"))
             openApiKeyModal()
             return
         }
@@ -140,10 +141,10 @@ export default function FetchVideo() {
                 const video = await fetchFirstItem<YoutubeVideoInfo>(
                     videosUrl.toString(),
                     controller.signal,
-                    "YouTube returned no video for this URL."
+                    i18n.t("validation.noVideo")
                 )
 
-                if (!video.snippet?.channelId) throw new Error("YouTube returned video data without a channel ID.")
+                if (!video.snippet?.channelId) throw new Error(i18n.t("validation.noChannelId"))
 
                 const channelUrl = new URL("https://www.googleapis.com/youtube/v3/channels")
                 channelUrl.searchParams.set("part", "snippet,statistics")
@@ -153,7 +154,7 @@ export default function FetchVideo() {
                 const channel = await fetchFirstItem<Channel>(
                     channelUrl.toString(),
                     controller.signal,
-                    "YouTube returned no channel for this video."
+                    i18n.t("validation.noChannel")
                 )
                 if (!active) return
 
@@ -169,17 +170,17 @@ export default function FetchVideo() {
 
                 if (error instanceof AxiosError && (error.response?.status === 400 || error.response?.status === 403)) {
                     const apiReason = (error.response.data as YouTubeListResponse<unknown>)?.error?.message
-                        || "Invalid or restricted YouTube API key."
+                        || i18n.t("validation.invalidApiKey")
                     setStatus("error", apiReason)
                     openApiKeyModal(apiReason)
                     return
                 }
 
                 const message = error instanceof Error && error.name === "AbortError"
-                    ? `YouTube API request timed out after ${APIConfig.REQUEST_TIMEOUT_MS / 1000} seconds.`
+                    ? i18n.t("validation.timeout", { seconds: APIConfig.REQUEST_TIMEOUT_MS / 1000 })
                     : error instanceof Error
                         ? error.message
-                        : "An unknown error occurred while fetching video information."
+                        : i18n.t("validation.unknownFetchError")
                 
                         setStatus("error", message)
 

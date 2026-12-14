@@ -1,5 +1,6 @@
 import { XCircle, Loader2, Check, CircleX, Monitor, Download, AudioLines, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { FormatBytes } from 'functions/Format'
 import { VideoData } from 'hooks/utilities/VideoData'
@@ -35,6 +36,7 @@ const GetConsoleIcon = (text: string) => {
 }
 
 export function VideoDownloading() {
+    const { t } = useTranslation()
     const logEndRef = useRef<HTMLDivElement>(null)
     const { selected_media, video, Qualities, selection_id } = VideoData()
 
@@ -74,7 +76,7 @@ export function VideoDownloading() {
                 ? videoData.extension === "mp4"
                     ? `${videoData.resolution}p`
                     : `${Math.round(videoData.bitrate)}kbps`
-                : "Unknown",
+                : t("common.unknown"),
             size: videoData ? FormatBytes(videoData.size) : logs.Size || "0 B",
             timestamp: Date.now(),
             thumbnail,
@@ -104,7 +106,7 @@ export function VideoDownloading() {
                                 )
                             }
 
-                            <p className="truncate">{logs.Status === 2 ? "Finished" : logs.Processing || "Preparing download..."}</p>
+                            <p className="truncate">{logs.Status === 2 ? t("download.finished") : logs.Processing || t("download.preparing")}</p>
                             
                         </div>
                     </div>
@@ -135,18 +137,18 @@ export function VideoDownloading() {
 
                 <button
                     className="my-0.5 accent"
-                    disabled={logs.Processing.toLowerCase().includes("merging") && logs.Status !== 2}
+                    disabled={(logs.Processing === t("download.mergingFiles") || logs.Processing.toLowerCase().includes("merging")) && logs.Status !== 2}
                     onClick={handleReturnClick}
                 >
                     {logs.Status === 2 ? (
                         <>
                             <CircleX className="size-4 shrink-0" />
-                            Close popup
+                            {t("download.closePopup")}
                         </>
                     ) : (
                         <>
                             <XCircle className="size-4 shrink-0" />
-                            Cancel download
+                            {t("download.cancelDownload")}
                         </>
                     )}
                 </button>
@@ -154,7 +156,7 @@ export function VideoDownloading() {
 
             <div className="logs">
                 <div className="title">
-                    <p>Debug logs</p>
+                    <p>{t("download.debugLogs")}</p>
                 </div>
 
                 <div className="list">
@@ -178,10 +180,10 @@ export function VideoDownloading() {
                         </div>
                     ))}
 
-                    {logs.Processing.includes("Download") && 
+                    {(logs.Processing === t("download.downloadingVideo") || logs.Processing === t("download.downloadingAudio") || logs.Processing.includes("Download")) && 
                     
                     <div className="speed">
-                        Download status: {logs.Speed || "0 B/s"}                
+                        {t("download.downloadStatus", { speed: logs.Speed || "0 B/s" })}                
                     </div>}
 
                     <div ref={logEndRef} />

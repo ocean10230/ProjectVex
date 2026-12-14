@@ -1,0 +1,260 @@
+{
+  "common": {
+    "back": "Quay lại",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "confirm": "Xác nhận",
+    "close": "Đóng",
+    "retry": "Thử lại",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "saveAgain": "Lưu lại",
+    "default": "Mặc định",
+    "custom": "Tùy chỉnh",
+    "apply": "Áp dụng",
+    "remove": "Xóa",
+    "beta": "Thử nghiệm",
+    "unknown": "Không rõ"
+  },
+  "header": {
+    "settings": "Cài đặt",
+    "history": "Lịch sử"
+  },
+  "main": {
+    "download": "Tải xuống",
+    "loadingContent": "Đang tải nội dung",
+    "loadingSub": "Quá trình này thường sẽ không mất quá lâu trừ khi có lỗi xảy ra",
+    "videoFetchError": "Lỗi lấy thông tin video",
+    "videoFetchFallback": "Không thể tải thông tin cho video này.",
+    "subscribers": "{{count}} người đăng ký",
+    "loading": "Đang tải...",
+    "description": "Mô tả"
+  },
+  "download": {
+    "finished": "Đã tải về máy thành công",
+    "preparing": "Đang chuẩn bị...",
+    "closePopup": "Đóng cửa sổ",
+    "cancelDownload": "Hủy",
+    "debugLogs": "Thông tin gỡ lỗi",
+    "downloadStatus": "Tốc độ tải: {{speed}}",
+    "mergingFiles": "Đang ghép video và âm thanh...",
+    "postProcessingAudio": "Đang xử lý hậu kỳ âm thanh",
+    "downloadingVideo": "Đang tải video...",
+    "downloadingAudio": "Đang tải âm thanh...",
+    "downloadedToSystem": "Đã tải tệp về máy!",
+    "authError": "Lỗi xác thực người dùng",
+    "unknownError": "Lỗi không xác định",
+    "outdatedLibraries": "Thư viện đã lỗi thời",
+    "authRequiredNotify": "Lỗi yêu cầu xác thực, hãy đợi cho đến khi hết lỗi",
+    "unknownErrorNotify": "Phát hiện lỗi không xác định, vui lòng tải lại trang",
+    "outdatedNotify": "Công cụ tải video lỗi thời, vui lòng chờ bản cập nhật"
+  },
+  "thumbnail": {
+    "previewUnavailable": "Không có bản xem trước",
+    "downloading": "Đang tải thumbnail...",
+    "complete": "Tải hoàn tất",
+    "failed": "Tải thumbnail thất bại",
+    "noUrl": "Không có link thumbnail",
+    "copyTooltip": "Sao chép ảnh"
+  },
+  "history": {
+    "title": "Lịch sử tải xuống",
+    "newest": "Mới nhất",
+    "oldest": "Cũ nhất",
+    "empty": "Chưa có lịch sử tải xuống",
+    "totalItems": "Tổng {{count}} mục",
+    "clearHistory": "Xóa lịch sử"
+  },
+  "settings": {
+    "sidebar": {
+      "general": "Chung",
+      "download": "Tải xuống",
+      "appearance": "Giao diện",
+      "preference": "Tùy chọn",
+      "about": "Thông tin"
+    },
+    "preference": {
+      "title": "Tùy chọn",
+      "description": "Điều chỉnh chức năng",
+      "language": {
+        "title": "Ngôn ngữ",
+        "description": "Chọn ngôn ngữ hiển thị cho giao diện tiện ích"
+      },
+      "apiKey": {
+        "title": "YouTube API Key",
+        "description": "Key cho YouTube API dùng để lấy siêu dữ liệu video",
+        "descriptionDetail": "(kênh, tiêu đề, mô tả, vv)",
+        "placeholder": "YouTube API V3 Key"
+      },
+      "confirmation": {
+        "title": "Xác nhận tải",
+        "description": "Hỏi trước khi tải tệp để tránh lãng phí tài nguyên và thời gian"
+      },
+      "closeOnCompletion": {
+        "title": "Đóng khi tải xong",
+        "description": "Tự động tắt sau khi tải xong tệp về máy"
+      },
+      "staticPlaceholders": {
+        "title": "Sử dụng ảnh tĩnh",
+        "description": "Dùng khung (ảnh tĩnh) thay vì màn hình chờ"
+      },
+      "analytics": {
+        "title": "Gửi phân tích",
+        "description": "Cho phép gửi dữ liệu phân tích ẩn danh tới trang web của dự án"
+      },
+      "errorReport": {
+        "title": "Tự động báo cáo lỗi",
+        "description": "Gửi thông tin gỡ lỗi và nguồn gốc lỗi về máy chủ nếu được bật"
+      },
+      "autoCheckUpdates": {
+        "title": "Kiểm tra cập nhật",
+        "description": "Tự động kiểm tra bản cập nhật mới khi khởi chạy"
+      }
+    },
+    "download": {
+      "title": "Tải xuống",
+      "description": "Tùy chọn bộ xử lý tải xuống phía sau",
+      "fileNameTemplate": {
+        "title": "Mẫu tên tệp",
+        "description": "Dùng tên tệp xuất tùy chỉnh thay cho định dạng mặc định",
+        "variables": "Biến: {title}, {creator}, {id}, {date}, {resolution}, {ext}, {format_id}"
+      },
+      "saveHistory": {
+        "title": "Lưu lịch sử",
+        "description": "Lưu một số siêu dữ liệu của các video đã tải"
+      },
+      "bridgeLoadWhen": {
+        "title": "Chế độ tải cầu nối",
+        "description": "Điều chỉnh thời điểm khởi động trình ghép video với âm thanh (FFmpeg)",
+        "modes": {
+          "on_demand": "Khi cần",
+          "on_load": "Khi khởi động",
+          "on_download": "Khi bắt đầu tải"
+        }
+      },
+      "useNativeFS": {
+        "title": "Dùng NativeFS",
+        "description": "Lưu trực tiếp mọi tệp vào thư mục bạn chọn thay vì lưu trong RAM"
+      },
+      "allowHighRes": {
+        "title": "Tải video trên 1080p",
+        "description": "Không lọc bỏ độ phân giải video trên 1080p khi bật NativeFS"
+      },
+      "allowLargeFiles": {
+        "title": "Tải tệp trên 2GB",
+        "description": "Không lọc bỏ tệp trên 2GB (giới hạn MEMFS) khi bật NativeFS"
+      }
+    },
+    "appearance": {
+      "title": "Giao diện",
+      "description": "Chủ đề & tùy chỉnh hiển thị",
+      "uiScale": "Tỷ lệ giao diện",
+      "scales": {
+        "small": "Nhỏ",
+        "normal": "Bình thường",
+        "large": "Lớn"
+      },
+      "theme": "Chủ đề",
+      "themes": {
+        "dark": "Tối",
+        "light": "Sáng"
+      },
+      "uiFont": "Font",
+      "customFontPlaceholder": "Tên Google Font hoặc URL (vd: DM Sans)",
+      "fontSetNotify": "Đã chỉnh font thành {{font}}",
+      "fontResetNotify": "Đã chỉnh font thành mặc định",
+      "letterSpacing": "Độ giãn chữ",
+      "resetTracking": "Đặt lại độ giãn chữ",
+      "lineHeight": "Chiều cao dòng",
+      "resetLeading": "Đặt lại chiều cao dòng",
+      "color": "Màu sắc",
+      "popupPosition": "Vị trí cửa sổ",
+      "positions": {
+        "tl": "Trên-trái",
+        "t": "Trên-giữa",
+        "tr": "Trên-phải",
+        "l": "Giữa-trái",
+        "c": "Giữa",
+        "r": "Giữa-phải",
+        "bl": "Dưới-trái",
+        "b": "Dưới-giữa",
+        "br": "Dưới-phải"
+      },
+      "compactMode": {
+        "title": "Chế độ gọn",
+        "description": "Giảm khoảng trống và nội dung thừa để tối đa hóa sự tối giản"
+      },
+      "monacoEditor": {
+        "title": "Trình chỉnh sửa Monaco",
+        "description": "Sử dụng trình chỉnh sửa Monaco cho theme tùy chỉnh"
+      }
+    },
+    "about": {
+      "title": "Thông tin",
+      "description": "Thông tin tiện ích & ghi nhận",
+      "byAuthor": "bởi @ocean10230",
+      "checkForUpdates": "Kiểm tra cập nhật",
+      "checking": "Đang kiểm tra...",
+      "upToDate": "Đã cập nhật mới nhất",
+      "updateAvailable": "Có bản cập nhật mới!",
+      "links": "Liên kết",
+      "website": {
+        "title": "Trang web",
+        "description": "Xem trang web chính thức của dự án"
+      },
+      "sourceCode": {
+        "title": "Mã nguồn",
+        "description": "Xem mã nguồn trên GitHub"
+      },
+      "reportBug": {
+        "title": "Báo lỗi",
+        "description": "Báo cáo lỗi ProjectVex"
+      },
+      "changelog": {
+        "title": "Nhật ký thay đổi",
+        "description": "Các bản phát hành & ghi chú bản vá"
+      },
+      "licensePrefix": "{{name}} là một dự án độc lập do @ocean10230 phát triển, được cấp phép theo giấy phép ",
+      "licenseSuffix": ". Không liên kết hoặc được chứng thực bởi YouTube hay Google LLC."
+    }
+  },
+  "modals": {
+    "apiKey": {
+      "title": "YouTube API Key",
+      "description": "Nhập khóa YouTube Data API v3 của bạn để tải siêu dữ liệu video.",
+      "invalidKey": "Xác thực thất bại, API key không hợp lệ",
+      "networkError": "Lỗi mạng khi xác minh API key"
+    },
+    "insufficientMemory": {
+      "title": "Không đủ RAM",
+      "content": "Tệp {{size}} này sẽ vượt quá dung lượng RAM khả dụng ({{available}}) và có thể gây lỗi. Dùng NativeFS?",
+      "useRamAnyway": "Vẫn dùng RAM",
+      "pickFolder": "Chọn thư mục (Khuyên dùng)"
+    },
+    "confirmation": {
+      "title": "Xác nhận",
+      "content": "Bạn có chắc muốn tải {{size}} {{type}} định dạng {{extension}} không?"
+    }
+  },
+  "validation": {
+    "invalidUrl": "URL hiện tại không phải là liên kết video YouTube hợp lệ.",
+    "missingApiKey": "Thiếu khóa YouTube Data API v3.",
+    "noVideo": "YouTube không trả về video nào cho liên kết này.",
+    "noChannel": "YouTube không trả về kênh nào cho video này.",
+    "noChannelId": "YouTube trả về dữ liệu video nhưng thiếu ID kênh.",
+    "invalidApiKey": "YouTube API key không hợp lệ hoặc bị hạn chế.",
+    "cannotReachApi": "Không thể kết nối tới YouTube API để xác minh khóa",
+    "timeout": "Yêu cầu YouTube API hết thời gian chờ sau {{seconds}} giây.",
+    "unknownFetchError": "Đã xảy ra lỗi không xác định khi lấy thông tin video.",
+    "updateAvailableNotify": "Có bản cập nhật: v{{version}}"
+  },
+  "format": {
+    "justNow": "Vừa xong",
+    "minsAgo_one": "{{count}} phút trước",
+    "minsAgo_other": "{{count}} phút trước",
+    "hoursAgo_one": "{{count}} giờ trước",
+    "hoursAgo_other": "{{count}} giờ trước",
+    "daysAgo_one": "{{count}} ngày trước",
+    "daysAgo_other": "{{count}} ngày trước"
+  }
+}

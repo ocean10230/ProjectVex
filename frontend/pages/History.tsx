@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Clock, Trash2 } from 'lucide-react'
 import { UseHistory } from 'hooks/downloads/History'
 import Dropdown from 'components/ui/elements/Dropdown'
@@ -6,26 +7,29 @@ import { TimeAgo } from 'functions/Format'
 import { IsDevelopment } from 'frontend/manager/utilities/Development'
 
 export function DownloadHistory() {
+    const { t } = useTranslation()
     const isDev = IsDevelopment()
     
-    const [sortOrder, setSortOrder] = useState("Newest")
+    const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest")
     const { history, clear, remove } = UseHistory()
 
     const sortedHistory = useMemo(() => {
         const list = [...history]
-        if (sortOrder === "Oldest") return list.sort((a, b) => a.timestamp - b.timestamp)
-        if (sortOrder === "Newest") return list.sort((a, b) => b.timestamp - a.timestamp)
-        return list
+        if (sortOrder === "oldest") return list.sort((a, b) => a.timestamp - b.timestamp)
+        return list.sort((a, b) => b.timestamp - a.timestamp)
     }, [history, sortOrder])
+
+    const newestLabel = t("history.newest")
+    const oldestLabel = t("history.oldest")
 
     return (
         <div className="history">
             <div className="header">
-                <p className="font-semibold text-sm text-foreground">Download History</p>
+                <p className="font-semibold text-sm text-foreground">{t("history.title")}</p>
                 <Dropdown
-                    value={sortOrder}
-                    options={["Oldest", "Newest"]}
-                    onChange={(val: string) => setSortOrder(val)}
+                    value={sortOrder === "oldest" ? oldestLabel : newestLabel}
+                    options={[oldestLabel, newestLabel]}
+                    onChange={(val: string) => setSortOrder(val === oldestLabel ? "oldest" : "newest")}
                 />
             </div>
 
@@ -34,7 +38,7 @@ export function DownloadHistory() {
                 {sortedHistory.length === 0 ? (
                     <div className="central">
                         <Clock className="icon" />
-                        <p>No download history yet</p>
+                        <p>{t("history.empty")}</p>
                     </div>
                 ) : (
                     sortedHistory.map((item) => (
@@ -57,7 +61,7 @@ export function DownloadHistory() {
                             <button
                                 onClick={() => !isDev && remove(item.id)}
                                 className="delete"
-                                title="Remove"
+                                title={t("common.remove")}
                             >
                                 <Trash2 className="size-3.5" />
                             </button>
@@ -69,12 +73,12 @@ export function DownloadHistory() {
             {/* Footer / Clear All Action */}
             {history.length > 0 && (
                 <div className="shrink-0 pt-2 border-t border-border flex justify-between items-center">
-                    <span className="text-[11px] text-muted">{history.length} items total</span>
+                    <span className="text-[11px] text-muted">{t("history.totalItems", { count: history.length })}</span>
 
                     <button 
                         onClick={clear}
                     >
-                        Clear History
+                        {t("history.clearHistory")}
                     </button>
                 </div>
             )}

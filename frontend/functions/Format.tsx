@@ -1,3 +1,5 @@
+import i18n from "frontend/i18n"
+
 export const FormatBytes = (bytes: number): string => {
     if (!bytes) return "N/A"
 
@@ -33,18 +35,18 @@ export const TimeAgo = (timestamp: number | string): string => {
     if (isNaN(ms)) return String(timestamp)
 
     const diff = Math.max(0, Math.floor((Date.now() - ms) / 1000))
-    if (diff < 60) return "Just now"
+    if (diff < 60) return i18n.t("format.justNow")
 
     const mins = Math.floor(diff / 60)
-    if (mins < 60) return `${mins} min${mins === 1 ? "" : "s"} ago`
+    if (mins < 60) return i18n.t("format.minsAgo", { count: mins })
 
     const hours = Math.floor(mins / 60)
-    if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`
+    if (hours < 24) return i18n.t("format.hoursAgo", { count: hours })
 
     const days = Math.floor(hours / 24)
-    if (days < 7) return `${days} day${days === 1 ? "" : "s"} ago`
+    if (days < 7) return i18n.t("format.daysAgo", { count: days })
 
-    return new Date(ms).toLocaleDateString(undefined, {
+    return new Date(ms).toLocaleDateString(i18n.language || undefined, {
         month: "short",
         day: "numeric",
         year: "numeric",

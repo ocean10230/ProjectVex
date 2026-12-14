@@ -1,9 +1,11 @@
 import { useState } from "preact/hooks"
+import { useTranslation } from "react-i18next"
 import { ModalContext } from "hooks/utilities/Modal"
 import PreferenceContext from "hooks/preferences/Youtube"
 import axios from "xior"
 
 export function ApiKeyPromptBody({ errorMessage }: ApiKeyPromptBodyProps) {
+    const { t } = useTranslation()
     const [keyInput, setKeyInput] = useState(() => PreferenceContext.getState().YoutubeApiKey)
     const [customMsg, setMsg] = useState("")
     const [validating, setValidating] = useState(false)
@@ -30,22 +32,22 @@ export function ApiKeyPromptBody({ errorMessage }: ApiKeyPromptBodyProps) {
                 PreferenceContext.getState().SetYoutubeApiKey(trimmed)
                 ModalContext.getState().SetDisplay(false)
             } else {
-                const reason = res.data?.error?.message || "Validation failed, invalid API key"
-                setMsg(reason.replace("API key not valid.", "Invalid API key"))
+                const reason = res.data?.error?.message || t("modals.apiKey.invalidKey")
+                setMsg(reason.replace("API key not valid.", t("modals.apiKey.invalidKey")))
             }
         } catch {
-            setMsg("Network error while verifying API key")
+            setMsg(t("modals.apiKey.networkError"))
         } finally {
             setValidating(false)
         }
     }
 
-    const activeError = customMsg || errorMessage?.replace("API key not valid.", "Invalid API key")
+    const activeError = customMsg || errorMessage?.replace("API key not valid.", t("modals.apiKey.invalidKey"))
 
     return (
         <form id="vex-api-key-form" onSubmit={handleSave} className="flex flex-col gap-2 py-1">
             <p className="text-xs text-muted leading-3.5">
-                Enter your YouTube Data API v3 key to load video metadata.
+                {t("modals.apiKey.description")}
             </p>
 
             {activeError && (

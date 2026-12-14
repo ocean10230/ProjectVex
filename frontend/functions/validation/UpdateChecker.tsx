@@ -1,5 +1,6 @@
 import axios from "xior"
 import { ArrowUpCircle } from "lucide-react"
+import i18n from "frontend/i18n"
 import Notify from "components/Notify"
 import { extensionStorage } from "functions/Storage"
 import PreferenceContext from "hooks/preferences/Youtube"
@@ -63,7 +64,7 @@ const runUpdateCheck = async (): Promise<void> => {
     const nextLaunches = isFirstDetection ? 0 : state.launchesSinceLastNotify + 1
     const shouldNotify = isFirstDetection || nextLaunches >= NOTIFY_INTERVAL_LAUNCHES
 
-    if (shouldNotify) Notify(`Update available: v${latest}`, ArrowUpCircle)
+    if (shouldNotify) Notify(i18n.t("validation.updateAvailableNotify", { version: latest }), ArrowUpCircle)
     
     await writeUpdateState({
         lastNotifiedVersion: latest,

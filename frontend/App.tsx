@@ -1,5 +1,9 @@
+import { useEffect } from 'preact/hooks'
 import { Toaster } from 'react-hot-toast'
 import { HashRouter, Route, Routes } from 'react-router-dom'
+
+import i18n from 'frontend/i18n'
+import PreferenceContext from 'hooks/preferences/Youtube'
 
 import Pages from 'frontend/static/PageExports'
 import PageWrapper from 'motion/Wrap'
@@ -15,6 +19,15 @@ import CheckForUpdates from 'validation/UpdateChecker'
 import { MappedRoutes } from 'frontend/static/Routes'
 
 export function App() {
+    const language = PreferenceContext((state) => state.Language)
+
+    useEffect(() => {
+        if (language && i18n.language !== language) {
+            void i18n.changeLanguage(language)
+        }
+        document.documentElement.lang = language || 'en'
+    }, [language])
+
     ThemeHandlers()
     DownloadHandlers()
     ValidateApiKey()

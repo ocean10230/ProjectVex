@@ -1,33 +1,31 @@
+import { useTranslation } from "react-i18next"
 import Switch from "components/ui/elements/Switch"
 import CustomDropdown from "components/ui/elements/Dropdown"
 import OptionDescription from "components/ui/pages/settings/SettingsDescription"
 import PreferenceContext from "hooks/preferences/Youtube"
 import SettingHeader from "frontend/components/SettingHeader"
 
-const FFmpegLoadLabels: Record<FFmpegLoadingMode, string> = {
-    on_demand: "When needed",
-    on_load: "On Startup",
-    on_download: "Download start",
-}
-
-const FFmpegLoadByLabel: Record<string, FFmpegLoadingMode> = {
-    "When needed": "on_demand",
-    "On Startup": "on_load",
-    "Download start": "on_download",
-}
+const FFMPEG_MODES: FFmpegLoadingMode[] = ["on_demand", "on_load", "on_download"]
 
 export function DownloadSetting() {
+    const { t } = useTranslation()
     const Settings = PreferenceContext()
+
+    const getModeLabel = (mode: FFmpegLoadingMode) =>
+        t(`settings.download.bridgeLoadWhen.modes.${mode}`)
 
     return (
         <div className="wrapper">
-            <SettingHeader Title="Downloads" Description="Backend downloading handler preference" />
+            <SettingHeader
+                Title={t("settings.download.title")}
+                Description={t("settings.download.description")}
+            />
 
             <div className="options list">
                 <div className="option">
                     <OptionDescription
-                        Title="File name template"
-                        Description="Use a custom output file names instead of the default format"
+                        Title={t("settings.download.fileNameTemplate.title")}
+                        Description={t("settings.download.fileNameTemplate.description")}
                     />
 
                     <div>
@@ -49,14 +47,14 @@ export function DownloadSetting() {
                     />
                     
                     <p className="text-xs font-normal text-muted">
-                        Variables: {"{title}"}, {"{creator}"}, {"{id}"}, {"{date}"}, {"{resolution}"}, {"{ext}"}, {"{format_id}"}
+                        {t("settings.download.fileNameTemplate.variables")}
                     </p>
                 </div>
 
                 <div className="option">
                     <OptionDescription
-                        Title="Save history"
-                        Description="Save some metadata of the videos that were downloaded"
+                        Title={t("settings.download.saveHistory.title")}
+                        Description={t("settings.download.saveHistory.description")}
                     />
 
                     <div>
@@ -69,22 +67,25 @@ export function DownloadSetting() {
 
                 <div className="option">
                     <OptionDescription
-                        Title="Bridge load when"
-                        Description="Adjust the time the extension intialize FFMpeg"
+                        Title={t("settings.download.bridgeLoadWhen.title")}
+                        Description={t("settings.download.bridgeLoadWhen.description")}
                     />
 
                     <CustomDropdown
-                        value={FFmpegLoadLabels[Settings.FFmpegLoadMode] ?? "When needed"}
+                        value={getModeLabel(Settings.FFmpegLoadMode ?? "on_demand")}
                         className="w-full"
-                        options={["When needed", "On Startup", "Download start"]}
-                        onChange={(v) => Settings.SetFFmpegLoadMode(FFmpegLoadByLabel[v] ?? "on_demand")}
+                        options={FFMPEG_MODES.map(getModeLabel)}
+                        onChange={(label) => {
+                            const matched = FFMPEG_MODES.find((m) => getModeLabel(m) === label)
+                            Settings.SetFFmpegLoadMode(matched ?? "on_demand")
+                        }}
                     />
                 </div>
 
                 <div className="option">
                     <OptionDescription
-                        Title="Use NativeFS"
-                        Description="Save all the files your selected directory instead of storing it inside your RAM"
+                        Title={t("settings.download.useNativeFS.title")}
+                        Description={t("settings.download.useNativeFS.description")}
                     />
 
                     <div>
@@ -97,8 +98,8 @@ export function DownloadSetting() {
 
                 <div className={`option ${!Settings.UseNativeFS ? "opacity-40 pointer-events-none" : ""}`}>
                     <OptionDescription
-                        Title="Allow 1080p+ videos"
-                        Description="Do not filter out video resolutions above 1080p when NativeFS is enabled"
+                        Title={t("settings.download.allowHighRes.title")}
+                        Description={t("settings.download.allowHighRes.description")}
                     />
 
                     <div>
@@ -111,8 +112,8 @@ export function DownloadSetting() {
 
                 <div className={`option ${!Settings.UseNativeFS ? "opacity-40 pointer-events-none" : ""}`}>
                     <OptionDescription
-                        Title="Allow 2GB+ files"
-                        Description="Don't filter out 2GB+ file (MEMFS limit) when NativeFS is on"
+                        Title={t("settings.download.allowLargeFiles.title")}
+                        Description={t("settings.download.allowLargeFiles.description")}
                     />
 
                     <div>

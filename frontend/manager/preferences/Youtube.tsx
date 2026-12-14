@@ -19,6 +19,7 @@ const defaultValues = {
     AllowHighResWithNativeFS: false,
     AllowLargeFilesWithNativeFS: false,
     FFmpegLoadMode: "on_demand" as FFmpegLoadingMode,
+    Language: "en" as LanguageCode,
 }
 
 export const PreferenceContext = create<PreferenceState>()(
@@ -41,6 +42,7 @@ export const PreferenceContext = create<PreferenceState>()(
             SetAllowHighResWithNativeFS: (AllowHighResWithNativeFS) => set({ AllowHighResWithNativeFS }),
             SetAllowLargeFilesWithNativeFS: (AllowLargeFilesWithNativeFS) => set({ AllowLargeFilesWithNativeFS }),
             SetFFmpegLoadMode: (FFmpegLoadMode) => set({ FFmpegLoadMode }),
+            SetLanguage: (Language) => set({ Language }),
             ResetSettings: () => set(defaultValues),
         }),
         {

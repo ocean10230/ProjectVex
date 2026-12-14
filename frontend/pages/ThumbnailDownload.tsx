@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from "react"
 import { useLocation } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Check, CheckCircle2, Copy, Download, Image as ImageIcon, Loader2, RotateCcw, X, XCircle } from "lucide-react"
 import { VideoData } from "hooks/utilities/VideoData"
 import { Messages } from "src/Config"
 import { FormatBytes } from "frontend/functions/Format"
 
 export function ThumbnailDownloading() {
+    const { t } = useTranslation()
     const location = useLocation()
     const video = VideoData((state) => state.video)
     const state = (location.state as ThumbnailLocationState) || {}
@@ -50,7 +52,7 @@ export function ThumbnailDownloading() {
     useEffect(() => {
         if (!url) {
             setStatus("error")
-            setErrorMsg("No thumbnail URL provided.")
+            setErrorMsg(t("thumbnail.noUrl"))
             return
         }
 
@@ -75,7 +77,7 @@ export function ThumbnailDownloading() {
             } catch (err) {
                 if (cancelled) return
                 setStatus("error")
-                setErrorMsg(err instanceof Error ? err.message : "Failed to download thumbnail")
+                setErrorMsg(err instanceof Error ? err.message : t("thumbnail.failed"))
             }
         }
 
@@ -107,7 +109,7 @@ export function ThumbnailDownloading() {
                     ) : (
                         <div className="fallback">
                             <ImageIcon className="icon" />
-                            <span>Preview unavailable</span>
+                            <span>{t("thumbnail.previewUnavailable")}</span>
                         </div>
                     )}
 
@@ -130,20 +132,20 @@ export function ThumbnailDownloading() {
                         {status === "downloading" && (
                             <>
                                 <Loader2 className="icon loading" />
-                                <span className="text">Downloading thumbnail...</span>
+                                <span className="text">{t("thumbnail.downloading")}</span>
                             </>
                         )}
                         {status === "done" && (
                             <>
                                 <CheckCircle2 className="icon success" />
-                                <span className="text">Download complete</span>
+                                <span className="text">{t("thumbnail.complete")}</span>
                             </>
                         )}
                         {status === "error" && (
                             <>
                                 <XCircle className="icon error" />
                                 <span className="text error" title={errorMsg}>
-                                    {errorMsg || "Download failed"}
+                                    {errorMsg || t("thumbnail.failed")}
                                 </span>
                             </>
                         )}
@@ -168,7 +170,7 @@ export function ThumbnailDownloading() {
                         className="btn fill"
                     >
                         <X className="icon" />
-                        <span>Close</span>
+                        <span>{t("common.close")}</span>
                     </button>
 
                     {status === "error" && url && (
@@ -178,7 +180,7 @@ export function ThumbnailDownloading() {
                             className="fill accent"
                         >
                             <RotateCcw className="icon" />
-                            <span>Retry</span>
+                            <span>{t("common.retry")}</span>
                         </button>
                     )}
 
@@ -187,10 +189,10 @@ export function ThumbnailDownloading() {
                             type="button"
                             onClick={handleCopyImage}
                             className="btn copy"
-                            title="Copy image to clipboard"
+                            title={t("thumbnail.copyTooltip")}
                         >
                             {copied ? <Check className="icon copied" /> : <Copy className="icon" />}
-                            <span>{copied ? "Copied" : "Copy"}</span>
+                            <span>{copied ? t("common.copied") : t("common.copy")}</span>
                         </button>
                     )}
 
@@ -201,7 +203,7 @@ export function ThumbnailDownloading() {
                             className="fill accent"
                         >
                             <Download className="icon" />
-                            <span>Save Again</span>
+                            <span>{t("common.saveAgain")}</span>
                         </button>
                     )}
                 </div>

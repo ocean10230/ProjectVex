@@ -1,30 +1,56 @@
+import { useTranslation } from "react-i18next"
 import Switch from "components/ui/elements/Switch"
+import CustomDropdown from "components/ui/elements/Dropdown"
 import PreferenceContext from "hooks/preferences/Youtube"
 import OptionDescription from "components/ui/pages/settings/SettingsDescription"
 import BetaBadge from "components/layout/BetaBadge"
 import SettingHeader from "frontend/components/SettingHeader"
+import { SUPPORTED_LANGUAGES } from "frontend/i18n"
 
 export function Preference() {
+    const { t } = useTranslation()
     const Settings = PreferenceContext()
+
+    const currentLanguageLabel =
+        SUPPORTED_LANGUAGES.find((l) => l.code === Settings.Language)?.label ?? "English"
 
     return (
         <div className="wrapper">
-            <SettingHeader Title="Preference" Description="Functionality adjustment" />
+            <SettingHeader
+                Title={t("settings.preference.title")}
+                Description={t("settings.preference.description")}
+            />
 
             <div className="options list">
+                <div className="z-99 option">
+                    <OptionDescription
+                        Title={t("settings.preference.language.title")}
+                        Description={t("settings.preference.language.description")}
+                    />
+
+                    <CustomDropdown
+                        value={currentLanguageLabel}
+                        options={SUPPORTED_LANGUAGES.map((l) => l.label)}
+                        onChange={(label) => {
+                            const picked = SUPPORTED_LANGUAGES.find((l) => l.label === label)
+                            if (picked) Settings.SetLanguage(picked.code)
+                        }}
+                    />
+                </div>
+
                 <div className="option w-full justify-between flex-col gap-2">
                     <div className="flex flex-col leading-3.5">
-                        <p>Youtube API Key <span className="bg-clip-text primary-element text-transparent">*</span></p>
+                        <p>{t("settings.preference.apiKey.title")} <span className="bg-clip-text primary-element text-transparent">*</span></p>
                         <p className="text-xs font-normal text-muted">
-                            The key for Youtube's processing interface the popup will use to get the metadata
-                            of the video <span className={"compact:hidden"}>(channel, title, description, etc)</span>
+                            {t("settings.preference.apiKey.description")}{" "}
+                            <span className={"compact:hidden"}>{t("settings.preference.apiKey.descriptionDetail")}</span>
                         </p>
                     </div>
 
                     <input
                         value={Settings.YoutubeApiKey}
                         onInput={(e) => Settings.SetYoutubeApiKey((e.target as HTMLInputElement).value)}
-                        placeholder="Youtube API V3 Key"
+                        placeholder={t("settings.preference.apiKey.placeholder")}
                         className="w-full password input"
                     />
                 </div>
@@ -32,8 +58,8 @@ export function Preference() {
                 <div className="option">
                     <div className="w-80">
                         <OptionDescription
-                            Title="Confirmation"
-                            Description="Ask to confirm the downloaded file to prevent waste of resources"
+                            Title={t("settings.preference.confirmation.title")}
+                            Description={t("settings.preference.confirmation.description")}
                         />
                     </div>
                     
@@ -45,8 +71,8 @@ export function Preference() {
 
                 <div className="option">
                     <OptionDescription
-                        Title="Close on completion"
-                        Description="Automatically close this pop-up after done downloading"
+                        Title={t("settings.preference.closeOnCompletion.title")}
+                        Description={t("settings.preference.closeOnCompletion.description")}
                     />
 
                     <Switch
@@ -57,9 +83,9 @@ export function Preference() {
 
                 <div className="option">
                     <div className="flex flex-col leading-3.5">
-                        <p>Static placeholders</p>
+                        <p>{t("settings.preference.staticPlaceholders.title")}</p>
                         <p className="text-xs font-normal text-muted w-50">
-                            Uses a skeleton block to represent a loading item instead of a loading screen
+                            {t("settings.preference.staticPlaceholders.description")}
                         </p>
                     </div>
                     <Switch
@@ -70,8 +96,8 @@ export function Preference() {
 
                 <div className="option">
                     <OptionDescription
-                        Title={<p>Send anonymized analytics <BetaBadge/> </p>}
-                        Description="Allow the extension to send analytics for our website"
+                        Title={<p>{t("settings.preference.analytics.title")} <BetaBadge/> </p>}
+                        Description={t("settings.preference.analytics.description")}
                     />
                 
                     <Switch
@@ -82,8 +108,8 @@ export function Preference() {
 
                 <div className="option">
                     <OptionDescription
-                        Title={<p>Automatic error report <BetaBadge/> </p>}
-                        Description="When an error occur, this optionw will report the trace and the error to our server if it's enabled"
+                        Title={<p>{t("settings.preference.errorReport.title")} <BetaBadge/> </p>}
+                        Description={t("settings.preference.errorReport.description")}
                     />
 
                     <Switch
@@ -94,8 +120,8 @@ export function Preference() {
 
                 <div className="option">
                     <OptionDescription
-                        Title="Check for updates"
-                        Description="Automatically check for new updates on launch"
+                        Title={t("settings.preference.autoCheckUpdates.title")}
+                        Description={t("settings.preference.autoCheckUpdates.description")}
                     />
 
                     <Switch

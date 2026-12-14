@@ -1,5 +1,6 @@
 import { render } from 'preact'
 import { X } from 'lucide-react'
+import i18n from 'frontend/i18n'
 
 import { VideoData } from 'hooks/utilities/VideoData'
 import { ConsoleContext } from 'hooks/utilities/Console'
@@ -160,7 +161,7 @@ const HandleMessageFromBackend = (e: MessageEvent) => {
         case Messages.VideoDownloaded:
             progressController.stop(100)
             Console.SetProgress({ Progress: 100, Status: 2 })
-            Console.Add('Downloaded file to system!')
+            Console.Add(i18n.t('download.downloadedToSystem'))
             break
 
         case Messages.Console:
@@ -200,24 +201,24 @@ const HandleMessageFromBackend = (e: MessageEvent) => {
 function handleConsoleMessage(text: string, Console: ReturnType<typeof ConsoleContext.getState>) {
     if (text.includes("ttps://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp")) {
         progressController.stop()
-        Notify('Authentication required, please retain from using the extensions', X)
-        Console.SetProgress({ Status: 3, Processing: 'Authentication error' })
+        Notify(i18n.t('download.authRequiredNotify'), X)
+        Console.SetProgress({ Status: 3, Processing: i18n.t('download.authError') })
         Console.Add('[Worker] Unknown error')
         return
     }
     
     if (text.includes('Error') && text.includes('pyodide')) {
         progressController.stop()
-        Notify('Detected unknown error, please refresh the page', X)
-        Console.SetProgress({ Status: 3, Processing: 'Unknown Error' })
+        Notify(i18n.t('download.unknownErrorNotify'), X)
+        Console.SetProgress({ Status: 3, Processing: i18n.t('download.unknownError') })
         Console.Add('[Worker] Unknown error')
         return
     }
 
     if (text.includes('Confirm you are on the latest version')) {
         progressController.stop()
-        Notify('Video downloading CLI is outdated, please wait for update', X)
-        Console.SetProgress({ Status: 3, Processing: 'Outdated libraries' })
+        Notify(i18n.t('download.outdatedNotify'), X)
+        Console.SetProgress({ Status: 3, Processing: i18n.t('download.outdatedLibraries') })
         Console.Add('[Worker] YT-DLP is outdated, please wait for update...')
         return
     }
@@ -236,7 +237,7 @@ function handleConsoleMessage(text: string, Console: ReturnType<typeof ConsoleCo
         progressController.stop(100)
         Console.SetProgress({
             Progress: 100,
-            Processing: isAudio ? 'Post-processing audio' : 'Merging files...',
+            Processing: isAudio ? i18n.t('download.postProcessingAudio') : i18n.t('download.mergingFiles'),
             Status: 1,
         })
         const target = MERGE_REGEX.exec(text)?.[1] ?? 'output'
@@ -252,7 +253,7 @@ function handleConsoleMessage(text: string, Console: ReturnType<typeof ConsoleCo
             Console.Add(`Downloading ${cleanFile} to ${General.OutputFolder}`)
             Console.SetProgress({
                 Progress: 0,
-                Processing: `Downloading ${text.includes('mp4') ? 'video' : 'audio'}...`,
+                Processing: text.includes('mp4') ? i18n.t('download.downloadingVideo') : i18n.t('download.downloadingAudio'),
                 Status: 1,
             })
             return

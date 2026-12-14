@@ -1,0 +1,260 @@
+{
+  "common": {
+    "back": "Atrás",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "close": "Cerrar",
+    "retry": "Reintentar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "saveAgain": "Guardar de nuevo",
+    "default": "Predeterminado",
+    "custom": "Personalizado...",
+    "apply": "Aplicar",
+    "remove": "Eliminar",
+    "beta": "BETA",
+    "unknown": "Desconocido"
+  },
+  "header": {
+    "settings": "Ajustes",
+    "history": "Historial"
+  },
+  "main": {
+    "download": "Descargar",
+    "loadingContent": "Cargando contenido",
+    "loadingSub": "Esto no debería tardar mucho a menos que ocurra algún problema",
+    "videoFetchError": "Error al obtener el video",
+    "videoFetchFallback": "No se pudo cargar la información de este video.",
+    "subscribers": "{{count}} suscriptores",
+    "loading": "Cargando...",
+    "description": "Descripción"
+  },
+  "download": {
+    "finished": "Finalizado",
+    "preparing": "Preparando descarga...",
+    "closePopup": "Cerrar ventana",
+    "cancelDownload": "Cancelar descarga",
+    "debugLogs": "Registros de depuración",
+    "downloadStatus": "Estado de descarga: {{speed}}",
+    "mergingFiles": "Combinando archivos...",
+    "postProcessingAudio": "Procesando audio...",
+    "downloadingVideo": "Descargando video...",
+    "downloadingAudio": "Descargando audio...",
+    "downloadedToSystem": "¡Archivo descargado en el sistema!",
+    "authError": "Error de autenticación",
+    "unknownError": "Error desconocido",
+    "outdatedLibraries": "Librerías desactualizadas",
+    "authRequiredNotify": "Autenticación requerida, por favor abstente de usar la extensión",
+    "unknownErrorNotify": "Se detectó un error desconocido, por favor recarga la página",
+    "outdatedNotify": "El CLI de descarga está desactualizado, espera una actualización"
+  },
+  "thumbnail": {
+    "previewUnavailable": "Vista previa no disponible",
+    "downloading": "Descargando miniatura...",
+    "complete": "Descarga completa",
+    "failed": "Error en la descarga",
+    "noUrl": "No se proporcionó URL de miniatura.",
+    "copyTooltip": "Copiar imagen al portapapeles"
+  },
+  "history": {
+    "title": "Historial de descargas",
+    "newest": "Más reciente",
+    "oldest": "Más antiguo",
+    "empty": "Aún no hay historial de descargas",
+    "totalItems": "{{count}} elementos en total",
+    "clearHistory": "Limpiar historial"
+  },
+  "settings": {
+    "sidebar": {
+      "general": "General",
+      "download": "Descarga",
+      "appearance": "Apariencia",
+      "preference": "Preferencias",
+      "about": "Acerca de"
+    },
+    "preference": {
+      "title": "Preferencias",
+      "description": "Ajustes de funcionalidad",
+      "language": {
+        "title": "Idioma",
+        "description": "Elige el idioma de la interfaz de la extensión"
+      },
+      "apiKey": {
+        "title": "Clave API de YouTube",
+        "description": "La clave de la interfaz de YouTube que usará la ventana emergente para obtener los metadatos del video",
+        "descriptionDetail": "(canal, título, descripción, etc.)",
+        "placeholder": "Clave API v3 de YouTube"
+      },
+      "confirmation": {
+        "title": "Confirmación",
+        "description": "Pedir confirmación antes de descargar para evitar desperdicio de recursos"
+      },
+      "closeOnCompletion": {
+        "title": "Cerrar al completar",
+        "description": "Cerrar automáticamente esta ventana emergente al terminar la descarga"
+      },
+      "staticPlaceholders": {
+        "title": "Marcadores estáticos",
+        "description": "Usa bloques de esqueleto para representar elementos cargando en lugar de una pantalla de carga"
+      },
+      "analytics": {
+        "title": "Enviar analíticas anónimas",
+        "description": "Permitir que la extensión envíe analíticas a nuestro sitio web"
+      },
+      "errorReport": {
+        "title": "Reporte automático de errores",
+        "description": "Cuando ocurre un error, esta opción enviará la traza y el error a nuestro servidor si está activada"
+      },
+      "autoCheckUpdates": {
+        "title": "Buscar actualizaciones",
+        "description": "Buscar nuevas actualizaciones automáticamente al iniciar"
+      }
+    },
+    "download": {
+      "title": "Descargas",
+      "description": "Preferencias del gestor de descargas",
+      "fileNameTemplate": {
+        "title": "Plantilla de nombre de archivo",
+        "description": "Usar nombres de archivo personalizados en lugar del formato predeterminado",
+        "variables": "Variables: {title}, {creator}, {id}, {date}, {resolution}, {ext}, {format_id}"
+      },
+      "saveHistory": {
+        "title": "Guardar historial",
+        "description": "Guardar metadatos de los videos descargados"
+      },
+      "bridgeLoadWhen": {
+        "title": "Cargar puente cuando",
+        "description": "Ajusta cuándo la extensión inicializa FFmpeg",
+        "modes": {
+          "on_demand": "Cuando sea necesario",
+          "on_load": "Al iniciar",
+          "on_download": "Al iniciar descarga"
+        }
+      },
+      "useNativeFS": {
+        "title": "Usar NativeFS",
+        "description": "Guarda todos los archivos en la carpeta seleccionada en lugar de almacenarlos en tu RAM"
+      },
+      "allowHighRes": {
+        "title": "Permitir videos 1080p+",
+        "description": "No filtrar resoluciones de video superiores a 1080p cuando NativeFS está activado"
+      },
+      "allowLargeFiles": {
+        "title": "Permitir archivos 2GB+",
+        "description": "No filtrar archivos de más de 2GB (límite MEMFS) cuando NativeFS está activado"
+      }
+    },
+    "appearance": {
+      "title": "Apariencia",
+      "description": "Temas y preferencias visuales",
+      "uiScale": "Escala de interfaz",
+      "scales": {
+        "small": "Pequeña",
+        "normal": "Normal",
+        "large": "Grande"
+      },
+      "theme": "Tema",
+      "themes": {
+        "dark": "Oscuro",
+        "light": "Claro"
+      },
+      "uiFont": "Fuente de interfaz",
+      "customFontPlaceholder": "Nombre o URL de Google Font (ej. DM Sans)",
+      "fontSetNotify": "Fuente establecida a {{font}}",
+      "fontResetNotify": "Fuente restablecida a predeterminada",
+      "letterSpacing": "Espaciado entre letras",
+      "resetTracking": "Restablecer espaciado",
+      "lineHeight": "Altura de línea",
+      "resetLeading": "Restablecer altura de línea",
+      "color": "Color",
+      "popupPosition": "Posición de la ventana",
+      "positions": {
+        "tl": "Arriba izquierda",
+        "t": "Arriba centro",
+        "tr": "Arriba derecha",
+        "l": "Centro izquierda",
+        "c": "Centro",
+        "r": "Centro derecha",
+        "bl": "Abajo izquierda",
+        "b": "Abajo centro",
+        "br": "Abajo derecha"
+      },
+      "compactMode": {
+        "title": "Modo compacto",
+        "description": "Reduce espacios y contenido innecesarios para maximizar el minimalismo"
+      },
+      "monacoEditor": {
+        "title": "Editor CSS Monaco",
+        "description": "Usar el editor Monaco con resaltado de sintaxis para CSS personalizado"
+      }
+    },
+    "about": {
+      "title": "Acerca de",
+      "description": "Información de la extensión y créditos",
+      "byAuthor": "por @ocean10230",
+      "checkForUpdates": "Buscar actualizaciones",
+      "checking": "Buscando...",
+      "upToDate": "Actualizado",
+      "updateAvailable": "¡Actualización disponible!",
+      "links": "Enlaces",
+      "website": {
+        "title": "Sitio web",
+        "description": "Ver el sitio web oficial del proyecto"
+      },
+      "sourceCode": {
+        "title": "Código fuente",
+        "description": "Ver código fuente en GitHub"
+      },
+      "reportBug": {
+        "title": "Reportar un error",
+        "description": "Reporte de errores de ProjectVex"
+      },
+      "changelog": {
+        "title": "Registro de cambios",
+        "description": "Lanzamientos y notas de versión"
+      },
+      "licensePrefix": "{{name}} es un proyecto independiente creado por @ocean10230 bajo la licencia ",
+      "licenseSuffix": ". No está afiliado ni respaldado por YouTube o Google LLC."
+    }
+  },
+  "modals": {
+    "apiKey": {
+      "title": "Clave API de YouTube",
+      "description": "Ingresa tu clave de YouTube Data API v3 para cargar los metadatos del video.",
+      "invalidKey": "Error de validación, clave API inválida",
+      "networkError": "Error de red al verificar la clave API"
+    },
+    "insufficientMemory": {
+      "title": "Memoria insuficiente",
+      "content": "Este archivo de {{size}} superará la capacidad de tu RAM ({{available}} libre) y podría causar un error. ¿Usar NativeFS en su lugar?",
+      "useRamAnyway": "Usar RAM de todos modos",
+      "pickFolder": "Elegir carpeta (Recomendado)"
+    },
+    "confirmation": {
+      "title": "Confirmación",
+      "content": "¿Seguro que deseas descargar {{size}} de {{type}} en formato {{extension}}?"
+    }
+  },
+  "validation": {
+    "invalidUrl": "La URL actual no es una URL válida de video de YouTube.",
+    "missingApiKey": "Falta la clave de YouTube Data API v3.",
+    "noVideo": "YouTube no devolvió ningún video para esta URL.",
+    "noChannel": "YouTube no devolvió ningún canal para este video.",
+    "noChannelId": "YouTube devolvió datos del video sin ID de canal.",
+    "invalidApiKey": "Clave API de YouTube inválida o restringida.",
+    "cannotReachApi": "No se pudo conectar con la API de YouTube para verificar la clave",
+    "timeout": "La solicitud a la API de YouTube agotó el tiempo tras {{seconds}} segundos.",
+    "unknownFetchError": "Ocurrió un error desconocido al obtener la información del video.",
+    "updateAvailableNotify": "Actualización disponible: v{{version}}"
+  },
+  "format": {
+    "justNow": "Justo ahora",
+    "minsAgo_one": "hace {{count}} min",
+    "minsAgo_other": "hace {{count}} mins",
+    "hoursAgo_one": "hace {{count}} hora",
+    "hoursAgo_other": "hace {{count}} horas",
+    "daysAgo_one": "hace {{count}} día",
+    "daysAgo_other": "hace {{count}} días"
+  }
+}

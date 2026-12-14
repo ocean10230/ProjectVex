@@ -1,6 +1,8 @@
+import { useTranslation } from "react-i18next"
 import { FormatDuration } from "functions/Format"
 
 export default function VideoPreviewCard({ video }: VideoDisplayProps) {
+    const { t } = useTranslation()
     return (
         <div className="video-preview">
             <div className="thumbnail">
@@ -28,7 +30,7 @@ export default function VideoPreviewCard({ video }: VideoDisplayProps) {
                             + " title"
                         }
                     >
-                        {video?.snippet.title || "Loading..."}
+                        {video?.snippet.title || t("main.loading")}
                     </p>
                     
                     {(!video?.snippet.title || video?.snippet.description?.trim()) && (
@@ -36,7 +38,7 @@ export default function VideoPreviewCard({ video }: VideoDisplayProps) {
                             "desc "
                             + (!video?.snippet.description && "loading")
                         }>
-                            {video?.snippet.description || "Description"}
+                            {video?.snippet.description || t("main.description")}
                         </p>
                     )}
                 </div>

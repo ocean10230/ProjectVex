@@ -1,0 +1,260 @@
+{
+  "common": {
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "retry": "Retry",
+    "copy": "Copy",
+    "copied": "Copied",
+    "saveAgain": "Save Again",
+    "default": "Default",
+    "custom": "Custom...",
+    "apply": "Apply",
+    "remove": "Remove",
+    "beta": "BETA",
+    "unknown": "Unknown"
+  },
+  "header": {
+    "settings": "Settings",
+    "history": "History"
+  },
+  "main": {
+    "download": "Download",
+    "loadingContent": "Loading content",
+    "loadingSub": "This should really take long unless something wrong happens",
+    "videoFetchError": "Video fetch error",
+    "videoFetchFallback": "Could not load information for this video.",
+    "subscribers": "{{count}} subscribers",
+    "loading": "Loading...",
+    "description": "Description"
+  },
+  "download": {
+    "finished": "Finished",
+    "preparing": "Preparing download...",
+    "closePopup": "Close popup",
+    "cancelDownload": "Cancel download",
+    "debugLogs": "Debug logs",
+    "downloadStatus": "Download status: {{speed}}",
+    "mergingFiles": "Merging files...",
+    "postProcessingAudio": "Post-processing audio",
+    "downloadingVideo": "Downloading video...",
+    "downloadingAudio": "Downloading audio...",
+    "downloadedToSystem": "Downloaded file to system!",
+    "authError": "Authentication error",
+    "unknownError": "Unknown Error",
+    "outdatedLibraries": "Outdated libraries",
+    "authRequiredNotify": "Authentication required, please refrain from using the extension",
+    "unknownErrorNotify": "Detected unknown error, please refresh the page",
+    "outdatedNotify": "Video downloading CLI is outdated, please wait for update"
+  },
+  "thumbnail": {
+    "previewUnavailable": "Preview unavailable",
+    "downloading": "Downloading thumbnail...",
+    "complete": "Download complete",
+    "failed": "Download failed",
+    "noUrl": "No thumbnail URL provided.",
+    "copyTooltip": "Copy image to clipboard"
+  },
+  "history": {
+    "title": "Download History",
+    "newest": "Newest",
+    "oldest": "Oldest",
+    "empty": "No download history yet",
+    "totalItems": "{{count}} items total",
+    "clearHistory": "Clear History"
+  },
+  "settings": {
+    "sidebar": {
+      "general": "General",
+      "download": "Download",
+      "appearance": "Appearance",
+      "preference": "Preference",
+      "about": "About"
+    },
+    "preference": {
+      "title": "Preference",
+      "description": "Functionality adjustment",
+      "language": {
+        "title": "Language",
+        "description": "Choose the display language for the extension interface"
+      },
+      "apiKey": {
+        "title": "Youtube API Key",
+        "description": "The key for Youtube's processing interface the popup will use to get the metadata of the video",
+        "descriptionDetail": "(channel, title, description, etc)",
+        "placeholder": "Youtube API V3 Key"
+      },
+      "confirmation": {
+        "title": "Confirmation",
+        "description": "Ask to confirm the downloaded file to prevent waste of resources"
+      },
+      "closeOnCompletion": {
+        "title": "Close on completion",
+        "description": "Automatically close this pop-up after done downloading"
+      },
+      "staticPlaceholders": {
+        "title": "Static placeholders",
+        "description": "Uses a skeleton block to represent a loading item instead of a loading screen"
+      },
+      "analytics": {
+        "title": "Send anonymized analytics",
+        "description": "Allow the extension to send analytics for our website"
+      },
+      "errorReport": {
+        "title": "Automatic error report",
+        "description": "When an error occurs, this option will report the trace and the error to our server if it's enabled"
+      },
+      "autoCheckUpdates": {
+        "title": "Check for updates",
+        "description": "Automatically check for new updates on launch"
+      }
+    },
+    "download": {
+      "title": "Downloads",
+      "description": "Backend downloading handler preference",
+      "fileNameTemplate": {
+        "title": "File name template",
+        "description": "Use custom output file names instead of the default format",
+        "variables": "Variables: {title}, {creator}, {id}, {date}, {resolution}, {ext}, {format_id}"
+      },
+      "saveHistory": {
+        "title": "Save history",
+        "description": "Save some metadata of the videos that were downloaded"
+      },
+      "bridgeLoadWhen": {
+        "title": "Bridge load when",
+        "description": "Adjust the time the extension initializes FFMpeg",
+        "modes": {
+          "on_demand": "When needed",
+          "on_load": "On Startup",
+          "on_download": "Download start"
+        }
+      },
+      "useNativeFS": {
+        "title": "Use NativeFS",
+        "description": "Save all the files to your selected directory instead of storing them inside your RAM"
+      },
+      "allowHighRes": {
+        "title": "Allow 1080p+ videos",
+        "description": "Do not filter out video resolutions above 1080p when NativeFS is enabled"
+      },
+      "allowLargeFiles": {
+        "title": "Allow 2GB+ files",
+        "description": "Don't filter out 2GB+ files (MEMFS limit) when NativeFS is on"
+      }
+    },
+    "appearance": {
+      "title": "Appearance",
+      "description": "Themes & visual preferences",
+      "uiScale": "UI Scale",
+      "scales": {
+        "small": "Small",
+        "normal": "Normal",
+        "large": "Large"
+      },
+      "theme": "Theme",
+      "themes": {
+        "dark": "Dark",
+        "light": "Light"
+      },
+      "uiFont": "UI Font",
+      "customFontPlaceholder": "Google Font name or URL (e.g. DM Sans)",
+      "fontSetNotify": "Font set to {{font}}",
+      "fontResetNotify": "Font reset to default",
+      "letterSpacing": "Letter spacing",
+      "resetTracking": "Reset tracking",
+      "lineHeight": "Line height",
+      "resetLeading": "Reset leading",
+      "color": "Color",
+      "popupPosition": "Popup position",
+      "positions": {
+        "tl": "Top Left",
+        "t": "Top Center",
+        "tr": "Top Right",
+        "l": "Middle Left",
+        "c": "Center",
+        "r": "Middle Right",
+        "bl": "Bottom Left",
+        "b": "Bottom Center",
+        "br": "Bottom Right"
+      },
+      "compactMode": {
+        "title": "Compact mode",
+        "description": "Reduce unnecessary spaces and content to maximize the minimalism"
+      },
+      "monacoEditor": {
+        "title": "Monaco CSS editor",
+        "description": "Use the Monaco editor with syntax highlighting for custom CSS"
+      }
+    },
+    "about": {
+      "title": "About",
+      "description": "Extension info & credits",
+      "byAuthor": "by @ocean10230",
+      "checkForUpdates": "Check for updates",
+      "checking": "Checking...",
+      "upToDate": "Up to date",
+      "updateAvailable": "Update available!",
+      "links": "Links",
+      "website": {
+        "title": "Website",
+        "description": "View the official website of the project"
+      },
+      "sourceCode": {
+        "title": "Source code",
+        "description": "View source on Github"
+      },
+      "reportBug": {
+        "title": "Report a bug",
+        "description": "ProjectVex bug report"
+      },
+      "changelog": {
+        "title": "Changelog",
+        "description": "Releases & patch notes"
+      },
+      "licensePrefix": "{{name}} is an independent project made by @ocean10230 licensed under the ",
+      "licenseSuffix": " license. Not affiliated with or endorsed by YouTube or Google LLC."
+    }
+  },
+  "modals": {
+    "apiKey": {
+      "title": "YouTube API Key",
+      "description": "Enter your YouTube Data API v3 key to load video metadata.",
+      "invalidKey": "Validation failed, invalid API key",
+      "networkError": "Network error while verifying API key"
+    },
+    "insufficientMemory": {
+      "title": "Insufficient memory",
+      "content": "This {{size}} file will exceed your RAM capacity ({{available}} free) and may force an error. Use NativeFS instead?",
+      "useRamAnyway": "Use RAM Anyway",
+      "pickFolder": "Pick Folder (Recommended)"
+    },
+    "confirmation": {
+      "title": "Confirmation",
+      "content": "Are you sure that you want to download {{size}} of {{type}} in {{extension}}?"
+    }
+  },
+  "validation": {
+    "invalidUrl": "The current URL is not a valid YouTube video URL.",
+    "missingApiKey": "Missing YouTube Data API v3 key.",
+    "noVideo": "YouTube returned no video for this URL.",
+    "noChannel": "YouTube returned no channel for this video.",
+    "noChannelId": "YouTube returned video data without a channel ID.",
+    "invalidApiKey": "Invalid or restricted YouTube API key.",
+    "cannotReachApi": "Could not reach YouTube API to verify key",
+    "timeout": "YouTube API request timed out after {{seconds}} seconds.",
+    "unknownFetchError": "An unknown error occurred while fetching video information.",
+    "updateAvailableNotify": "Update available: v{{version}}"
+  },
+  "format": {
+    "justNow": "Just now",
+    "minsAgo_one": "{{count}} min ago",
+    "minsAgo_other": "{{count}} mins ago",
+    "hoursAgo_one": "{{count}} hour ago",
+    "hoursAgo_other": "{{count}} hours ago",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago"
+  }
+}

@@ -1,6 +1,16 @@
+import { useTranslation } from "react-i18next"
+
 export default function Channel({
     channel
 }: ChannelDisplayProps) {
+    const { t, i18n } = useTranslation()
+
+    const formattedCount = new Intl.NumberFormat(i18n.language || "en-US", {
+        notation: 'compact',
+        compactDisplay: 'short',
+        maximumFractionDigits: 0
+    }).format(channel?.statistics.subscriberCount || 0)
+
     return (
         <div className="channel">
             <div className="wrapper">
@@ -13,13 +23,7 @@ export default function Channel({
                 <div className="metadata">
                     <p className="title">{channel?.snippet.customUrl}</p>
                     <p className="sub">
-                        {
-                            new Intl.NumberFormat('en-US', {
-                                notation: 'compact',
-                                compactDisplay: 'short',
-                                maximumFractionDigits: 0
-                            }).format(channel?.statistics.subscriberCount || 0)
-                        } subscribers
+                        {t("main.subscribers", { count: formattedCount })}
                     </p>
                 </div>
             </div>

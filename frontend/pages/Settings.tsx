@@ -2,26 +2,28 @@ import { Fragment } from "preact/compat"
 import { useLocation, Outlet } from "react-router-dom"
 import { AnimatePresence } from "framer-motion"
 import { Download, Info, Palette, PersonStanding } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { SettingTab } from "components/ui/pages/settings/SettingTab"
 import ColorContext from "hooks/themes/Display"
 
 const Routes: RouteCategory[] = [
     {
-        title: "General",
+        title: "settings.sidebar.general",
         page: [
-            [Download, "Download", "/settings/download"],
-            [Palette, "Appearance", "/settings/appearance"],
-            [PersonStanding, "Preference", "/settings/preference"],
+            [Download, "settings.sidebar.download", "/settings/download"],
+            [Palette, "settings.sidebar.appearance", "/settings/appearance"],
+            [PersonStanding, "settings.sidebar.preference", "/settings/preference"],
         ],
     },
     {
         title: "",
-        page: [[Info, "About", "/settings/about"]],
+        page: [[Info, "settings.sidebar.about", "/settings/about"]],
     },
 ];
 
 export function Settings() {
+    const { t } = useTranslation();
     const location = useLocation();
     const colors = ColorContext()
 
@@ -31,13 +33,13 @@ export function Settings() {
                 {Routes.map((Route, i) => (
                     <Fragment key={i}>
                         <div className="catagory">
-                            {Route.title && !colors.Compacted && <p className="title">{Route.title}</p>}
+                            {Route.title && !colors.Compacted && <p className="title">{t(Route.title)}</p>}
 
                             {Route.page.map((pg) => (
                                 <SettingTab
                                     key={pg[2]}
                                     Selected={location.pathname.includes(pg[2])}
-                                    Title={pg[1]}
+                                    Title={t(pg[1])}
                                     Icon={pg[0]}
                                     Path={pg[2]}
                                 />

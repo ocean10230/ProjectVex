@@ -1,4 +1,5 @@
 import axios from "xior"
+import i18n from "frontend/i18n"
 import PreferenceContext from "hooks/preferences/Youtube"
 import { openApiKeyModal } from "functions/Video"
 
@@ -25,7 +26,7 @@ export default async function ValidateApiKey(customKey?: string, force = false):
 
             if (res.status !== 200) {
                 lastValidKey = null
-                const reason = res.data?.error?.message || "Invalid API Key"
+                const reason = res.data?.error?.message || i18n.t("validation.invalidApiKey")
                 openApiKeyModal(reason)
                 return false
             }
@@ -34,7 +35,7 @@ export default async function ValidateApiKey(customKey?: string, force = false):
             return true
         } catch {
             lastValidKey = null
-            openApiKeyModal("Could not reach YouTube API to verify key")
+            openApiKeyModal(i18n.t("validation.cannotReachApi"))
             return false
         } finally {
             if (inFlight?.key === apiKey) inFlight = null
