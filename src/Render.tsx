@@ -1,6 +1,5 @@
 import { render } from 'preact'
 import { X } from 'lucide-react'
-import i18n from 'frontend/i18n'
 
 import { VideoData } from 'hooks/utilities/VideoData'
 import { ConsoleContext } from 'hooks/utilities/Console'
