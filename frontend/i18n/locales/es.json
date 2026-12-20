@@ -13,6 +13,8 @@
     "custom": "Personalizado...",
     "apply": "Aplicar",
     "remove": "Eliminar",
+    "delete": "Eliminar",
+    "done": "Listo",
     "beta": "BETA",
     "unknown": "Desconocido"
   },
@@ -47,7 +49,32 @@
     "outdatedLibraries": "Librerías desactualizadas",
     "authRequiredNotify": "Autenticación requerida, por favor abstente de usar la extensión",
     "unknownErrorNotify": "Se detectó un error desconocido, por favor recarga la página",
-    "outdatedNotify": "El CLI de descarga está desactualizado, espera una actualización"
+    "outdatedNotify": "El CLI de descarga está desactualizado, espera una actualización",
+    "pythonRuntimeLoaded": "Entorno de Python cargado",
+    "logs": {
+      "workerUnknownError": "[Worker] Error desconocido",
+      "outdatedWorker": "[Worker] YT-DLP está desactualizado, por favor espera una actualización...",
+      "postProcessingAudio": "Procesando audio",
+      "mergingInto": "Combinando en \"{{target}}\"",
+      "downloadingFile": "Descargando {{file}} en {{folder}}",
+      "initializingWorker": "[Worker] Inicializando worker de descarga...",
+      "patchingRuntime": "[Worker] Aplicando parches al entorno...",
+      "loadingPython": "[Worker] Cargando Python...",
+      "loadingLibrary": "[Worker] Cargando librería {{name}}",
+      "loadingCryptoProxy": "[Worker] Cargando librerías de criptografía y proxy HTTP...",
+      "pythonInitialized": "[Worker] Entorno de Python inicializado por completo",
+      "settingGlobals": "[Worker] Configurando variables globales y manejadores...",
+      "directNativeFS": "[Worker] Usando transmisión directa de NativeFS en {{folder}}",
+      "loadingFFmpeg": "[FFmpeg] Descomprimiendo y cargando FFmpeg",
+      "loadedFFmpeg": "[FFmpeg] FFmpeg cargado",
+      "addingChallengeSolver": "[Pyodide] Agregando solucionador de desafíos personalizado...",
+      "requestingChallengeHandler": "[Pyodide] Solicitando manejador de desafíos JS...",
+      "fatalError": "[Worker] Error fatal: {{error}}",
+      "ytdlpReady": "[Worker] YT-DLP listo ({{version}})",
+      "extractingMetadata": "[Worker] Extrayendo metadatos de {{id}}...",
+      "selectedFormat": "[Worker] Formato seleccionado: {{format}}",
+      "ffmpegMerging": "[ffmpeg] Combinando flujos de video y audio en {{target}}"
+    }
   },
   "thumbnail": {
     "previewUnavailable": "Vista previa no disponible",
@@ -71,6 +98,7 @@
       "download": "Descarga",
       "appearance": "Apariencia",
       "preference": "Preferencias",
+      "instance": "Instancia",
       "about": "Acerca de"
     },
     "preference": {
@@ -188,6 +216,54 @@
       "monacoEditor": {
         "title": "Editor CSS Monaco",
         "description": "Usar el editor Monaco con resaltado de sintaxis para CSS personalizado"
+      },
+      "customThemes": {
+        "title": "Estilos personalizados",
+        "import": "Importar",
+        "importTooltip": "Importar archivo(s) .css",
+        "new": "Nuevo",
+        "newTooltip": "Crear nueva capa CSS",
+        "createTitle": "Crear tema personalizado",
+        "editTitle": "Editar tema personalizado",
+        "placeholder": "/* Escribe tu CSS personalizado aquí... */",
+        "meta": "{{lines}} líneas · {{chars}} caracteres",
+        "dragToReorder": "Arrastrar para reordenar",
+        "base": "Base",
+        "editTooltip": "Editar CSS",
+        "deleteTooltip": "Eliminar capa",
+        "importedNotify_one": "Se importó {{count}} archivo CSS",
+        "importedNotify_other": "Se importaron {{count}} archivos CSS",
+        "warnings": {
+          "unexpectedBrace": "Se encontró una llave de cierre '}' inesperada.",
+          "unclosedBrace": "Llave '{' sin cerrar (faltan {{count}} '}').",
+          "unknownAtRule": "Regla @ desconocida \"@{{rule}}\"."
+        }
+      }
+    },
+    "instance": {
+      "title": "Instancia",
+      "description": "Estado de la instancia actual y recuperación",
+      "exitButton": "Salir de la instancia",
+      "exitHint": "Termina el worker de descarga activo y cierra la ventana si ocurre una excepción.",
+      "fields": {
+        "environment": "Entorno",
+        "version": "Versión",
+        "workerState": "Estado del worker",
+        "currentTask": "Tarea actual",
+        "videoId": "ID del video",
+        "memory": "Memoria"
+      },
+      "states": {
+        "idle": "Inactivo",
+        "running": "En ejecución",
+        "finished": "Finalizado",
+        "error": "Error"
+      },
+      "values": {
+        "development": "Desarrollo",
+        "production": "Producción",
+        "none": "Ninguno",
+        "memoryFree": "{{available}} libre / {{total}}"
       }
     },
     "about": {

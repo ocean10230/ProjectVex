@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks"
+import { useTranslation } from "react-i18next"
+import i18n from "frontend/i18n"
 import {
     AlertTriangle,
     Check,
@@ -33,6 +35,7 @@ function CSSEditorFields({
     onCssChange,
     onEnabledChange,
 }: CSSEditorFieldsProps) {
+    const { t } = useTranslation()
     const UseMonaco = ThemeContext((s) => s.UseMonaco)
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -72,13 +75,16 @@ function CSSEditorFields({
                     spellcheck={false}
                     onKeyDown={handleKeyDown}
                     onInput={(e) => onCssChange((e.currentTarget as HTMLTextAreaElement).value)}
-                    placeholder="/* Write your custom CSS here... */"
+                    placeholder={t("settings.appearance.customThemes.placeholder")}
                     className="textarea h-40"
                 />
             )}
 
             <p className="css-editor-meta">
-                {css.split("\n").length} lines · {css.length} chars
+                {t("settings.appearance.customThemes.meta", {
+                    lines: css.split("\n").length,
+                    chars: css.length,
+                })}
             </p>
         </div>
     )
@@ -168,7 +174,7 @@ function openCreateModal(initialName: string) {
     const modal = ModalContext.getState()
 
     modal.SetContent({
-        Title: "Create custom theme",
+        Title: i18n.t("settings.appearance.customThemes.createTitle"),
         CloseButton: true,
         Content: <CreateCSSEditorBody initialDraft={initialDraft} saveRef={saveRef} />,
         Actions: [
@@ -178,7 +184,7 @@ function openCreateModal(initialName: string) {
                 onClick={() => ModalContext.getState().SetDisplay(false)}
                 className="px-2.5 py-1 text-xs"
             >
-                <span>Cancel</span>
+                <span>{i18n.t("common.cancel")}</span>
             </button>,
             <button
                 key="done"
@@ -187,7 +193,7 @@ function openCreateModal(initialName: string) {
                 className="accent px-2.5 py-1 text-xs"
             >
                 <Check className="size-3.5" />
-                <span>Done</span>
+                <span>{i18n.t("common.done")}</span>
             </button>,
         ],
     })
@@ -199,7 +205,7 @@ function openEditModal(layerId: string) {
     const modal = ModalContext.getState()
     
     modal.SetContent({
-        Title: "Edit custom theme",
+        Title: i18n.t("settings.appearance.customThemes.editTitle"),
         CloseButton: true,
         Content: <EditCSSEditorBody layerId={layerId} saveRef={saveRef} />,
         Actions: [
@@ -213,7 +219,7 @@ function openEditModal(layerId: string) {
                 className="danger-btn px-2 py-1 text-xs"
             >
                 <Trash2 className="size-3.5" />
-                <span>Delete</span>
+                <span>{i18n.t("common.delete")}</span>
             </button>,
             <button
                 key="done"
@@ -222,7 +228,7 @@ function openEditModal(layerId: string) {
                 className="accent px-2.5 py-1 text-xs"
             >
                 <Check className="size-3.5" />
-                <span>Done</span>
+                <span>{i18n.t("common.done")}</span>
             </button>,
         ],
     })
@@ -230,6 +236,7 @@ function openEditModal(layerId: string) {
 }
 
 export default function CustomCSSSection() {
+    const { t } = useTranslation()
     const {
         layers,
         AddLayer,
@@ -266,7 +273,7 @@ export default function CustomCSSSection() {
         }
 
         if (imported > 0)
-            Notify(`Imported ${imported} CSS ${imported === 1 ? "file" : "files"}`, Check)
+            Notify("settings.appearance.customThemes.importedNotify", Check, { count: imported })
 
         NotifyProblems(allErrors, allWarnings)
     }
@@ -275,7 +282,7 @@ export default function CustomCSSSection() {
         <div className="css-section">
             <div className="css-header">
                 <div className="flex flex-col leading-3.5">
-                    <p className="text-sm font-medium">Custom stylings</p>
+                    <p className="text-sm font-medium">{t("settings.appearance.customThemes.title")}</p>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -293,21 +300,21 @@ export default function CustomCSSSection() {
                     <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        title="Import .css file(s)"
+                        title={t("settings.appearance.customThemes.importTooltip")}
                         className="px-2 py-1 text-xs"
                     >
                         <Upload className="size-3.5" />
-                        <span>Import</span>
+                        <span>{t("settings.appearance.customThemes.import")}</span>
                     </button>
 
                     <button
                         type="button"
                         onClick={handleNew}
-                        title="Create new CSS layer"
+                        title={t("settings.appearance.customThemes.newTooltip")}
                         className="accent px-2 py-1 text-xs"
                     >
                         <Plus className="size-3.5" />
-                        <span>New</span>
+                        <span>{t("settings.appearance.customThemes.new")}</span>
                     </button>
                 </div>
             </div>
@@ -354,7 +361,7 @@ export default function CustomCSSSection() {
                         >
                             <span
                                 className="css-layer-handle"
-                                title="Drag to reorder"
+                                title={t("settings.appearance.customThemes.dragToReorder")}
                             >
                                 <GripVertical className="size-3.5" />
                             </span>
@@ -365,7 +372,7 @@ export default function CustomCSSSection() {
                                 </span>
                                 {layer.isBase && (
                                     <span className="css-layer-badge">
-                                        Base
+                                        {t("settings.appearance.customThemes.base")}
                                     </span>
                                 )}
                             </div>
@@ -376,7 +383,7 @@ export default function CustomCSSSection() {
                                         <button
                                             type="button"
                                             onClick={() => openEditModal(layer.id)}
-                                            title="Edit CSS"
+                                            title={t("settings.appearance.customThemes.editTooltip")}
                                             className="icon-btn p-1"
                                         >
                                             <Pencil className="size-3.5" />
@@ -385,7 +392,7 @@ export default function CustomCSSSection() {
                                         <button
                                             type="button"
                                             onClick={() => RemoveLayer(layer.id)}
-                                            title="Delete layer"
+                                            title={t("settings.appearance.customThemes.deleteTooltip")}
                                             className="p-1 icon-btn danger-btn"
                                         >
                                             <Trash2 className="size-3.5" />

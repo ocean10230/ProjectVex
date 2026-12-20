@@ -3,6 +3,7 @@ import { Fetch } from "src/proxy/HttpProxy"
 import { General, Messages, UIConfig } from 'src/Config'
 import { Debugger } from "src/downloader/helper/Debug"
 import { getByteSize } from "./Bytes"
+import { cleanYouTubeUrl } from "./YouTube"
 
 const { Inset, Width, Height } = UIConfig
 
@@ -300,7 +301,7 @@ const start = async () => {
             }
         }
 
-        iframe_port.postMessage({ type: Messages.VideoURL, dlurl: location.href })
+        iframe_port.postMessage({ type: Messages.VideoURL, dlurl: cleanYouTubeUrl(location.href) })
     }
 
     iframe.src = chrome.runtime.getURL("/iframe.html")

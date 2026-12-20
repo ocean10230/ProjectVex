@@ -3,6 +3,7 @@ import axios, { AxiosError } from "xior"
 import i18n from "frontend/i18n"
 
 import { General, APIConfig } from "src/Config"
+import { getYouTubeVideoId } from "src/functions/YouTube"
 
 import { ApiKeyPromptBody } from "components/ui/prompt/APIKeyPrompt"
 
@@ -10,26 +11,7 @@ import { VideoData } from "hooks/utilities/VideoData"
 import { ModalContext } from "hooks/utilities/Modal"
 import PreferenceContext from "hooks/preferences/Youtube"
 
-const getVideoId = (value: string) => {
-    try {
-        const parsed = new URL(value)
-        const host = parsed.hostname.toLowerCase()
-        const isYouTube = host === "youtu.be"
-            || host === "youtube.com"
-            || host.endsWith(".youtube.com")
-
-        if (!isYouTube) return
-
-        const id = host === "youtu.be"
-            ? parsed.pathname.split("/").filter(Boolean)[0]
-            : parsed.searchParams.get("v")
-            ?? parsed.pathname.match(/^\/(?:shorts|embed|live|v)\/([^/?]+)/)?.[1]
-
-        return id && /^[\w-]{11}$/.test(id) ? id : undefined
-    } catch {
-        return
-    }
-}
+const getVideoId = getYouTubeVideoId
 
 async function fetchFirstItem<T>(url: string, signal: AbortSignal, emptyMessage: string) {
     const response = await axios.get(url, { signal })

@@ -161,7 +161,7 @@ const HandleMessageFromBackend = (e: MessageEvent) => {
         case Messages.VideoDownloaded:
             progressController.stop(100)
             Console.SetProgress({ Progress: 100, Status: 2 })
-            Console.Add(i18n.t('download.downloadedToSystem'))
+            Console.Add('download.downloadedToSystem')
             break
 
         case Messages.Console:
@@ -198,28 +198,56 @@ const HandleMessageFromBackend = (e: MessageEvent) => {
     }
 }
 
+function resolveLogEntry(text: string): [string, Record<string, string | number>?] {
+    const exactMap: Record<string, string> = {
+        "[Worker] Intiailizing download worker...": "download.logs.initializingWorker",
+        "[Worker] Patching stuff": "download.logs.patchingRuntime",
+        "[Worker] Loading Python": "download.logs.loadingPython",
+        "[Worker] Loading cryptography and HTTP proxy libraries...": "download.logs.loadingCryptoProxy",
+        "[Worker] Fully initialized python runtime": "download.logs.pythonInitialized",
+        "[Worker] Setting globals and handlers...": "download.logs.settingGlobals",
+        "[FFmpeg] Decompressing and loading FFMpeg": "download.logs.loadingFFmpeg",
+        "[FFmpeg] Loaded FFMpeg": "download.logs.loadedFFmpeg",
+        "[Pyodide] Adding custom challenge solver...": "download.logs.addingChallengeSolver",
+        "[Pyodide] Requesting JS challenge handler...": "download.logs.requestingChallengeHandler",
+    }
+
+    if (exactMap[text]) return [exactMap[text]]
+
+    const libMatch = /^\[Worker\] Loading library (.+)$/.exec(text)
+    if (libMatch) return ["download.logs.loadingLibrary", { name: libMatch[1] }]
+
+    const nativeFSMatch = /^\[Worker\] Using direct NativeFS streaming at (.+)$/.exec(text)
+    if (nativeFSMatch) return ["download.logs.directNativeFS", { folder: nativeFSMatch[1] }]
+
+    const fatalMatch = /^\[IFrame\] Fatal error: ([\s\S]+)$/.exec(text)
+    if (fatalMatch) return ["download.logs.fatalError", { error: fatalMatch[1] }]
+
+    return [text]
+}
+
 function handleConsoleMessage(text: string, Console: ReturnType<typeof ConsoleContext.getState>) {
     if (text.includes("ttps://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp")) {
         progressController.stop()
-        Notify(i18n.t('download.authRequiredNotify'), X)
-        Console.SetProgress({ Status: 3, Processing: i18n.t('download.authError') })
-        Console.Add('[Worker] Unknown error')
+        Notify('download.authRequiredNotify', X)
+        Console.SetProgress({ Status: 3, Processing: 'download.authError' })
+        Console.Add('download.logs.workerUnknownError')
         return
     }
     
     if (text.includes('Error') && text.includes('pyodide')) {
         progressController.stop()
-        Notify(i18n.t('download.unknownErrorNotify'), X)
-        Console.SetProgress({ Status: 3, Processing: i18n.t('download.unknownError') })
-        Console.Add('[Worker] Unknown error')
+        Notify('download.unknownErrorNotify', X)
+        Console.SetProgress({ Status: 3, Processing: 'download.unknownError' })
+        Console.Add('download.logs.workerUnknownError')
         return
     }
 
     if (text.includes('Confirm you are on the latest version')) {
         progressController.stop()
-        Notify(i18n.t('download.outdatedNotify'), X)
-        Console.SetProgress({ Status: 3, Processing: i18n.t('download.outdatedLibraries') })
-        Console.Add('[Worker] YT-DLP is outdated, please wait for update...')
+        Notify('download.outdatedNotify', X)
+        Console.SetProgress({ Status: 3, Processing: 'download.outdatedLibraries' })
+        Console.Add('download.logs.outdatedWorker')
         return
     }
 
@@ -228,7 +256,8 @@ function handleConsoleMessage(text: string, Console: ReturnType<typeof ConsoleCo
     const isDownload = text.includes('[download]')
 
     if (!hasPyodide && !isDownload) {
-        Console.Add(text)
+        const [entryText, entryParams] = resolveLogEntry(text)
+        Console.Add(entryText, entryParams)
         return
     }
 
@@ -237,11 +266,12 @@ function handleConsoleMessage(text: string, Console: ReturnType<typeof ConsoleCo
         progressController.stop(100)
         Console.SetProgress({
             Progress: 100,
-            Processing: isAudio ? i18n.t('download.postProcessingAudio') : i18n.t('download.mergingFiles'),
+            Processing: isAudio ? 'download.postProcessingAudio' : 'download.mergingFiles',
             Status: 1,
         })
         const target = MERGE_REGEX.exec(text)?.[1] ?? 'output'
-        Console.Add(isAudio ? 'Post-processing audio' : `Merging into "${target}"`)
+        if (isAudio) Console.Add('download.logs.postProcessingAudio')
+        else Console.Add('download.logs.mergingInto', { target })
         return
     }
 
@@ -250,10 +280,10 @@ function handleConsoleMessage(text: string, Console: ReturnType<typeof ConsoleCo
             progressController.stop(0)
             const file = text.split('Destination:')[1].trim()
             const cleanFile = file.replaceAll(`${General.OutputFolder}/`, '')
-            Console.Add(`Downloading ${cleanFile} to ${General.OutputFolder}`)
+            Console.Add('download.logs.downloadingFile', { file: cleanFile, folder: General.OutputFolder })
             Console.SetProgress({
                 Progress: 0,
-                Processing: text.includes('mp4') ? i18n.t('download.downloadingVideo') : i18n.t('download.downloadingAudio'),
+                Processing: text.includes('mp4') ? 'download.downloadingVideo' : 'download.downloadingAudio',
                 Status: 1,
             })
             return

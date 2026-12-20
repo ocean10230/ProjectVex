@@ -22,16 +22,18 @@ const handleReturnClick = () => {
     else window.postMessage({ type: Messages.StopDownload }, "*")
 }
 
-const GetConsoleIcon = (text: string) => {
-    if (text.startsWith("[ffmpeg]")) return <svg xmlns="http://www.w3.org/2000/svg" className="icon" x="0" y="0" viewBox="0 0 70 70">
+const GetConsoleIcon = (text: string, t: (key: string, opts?: Record<string, unknown>) => string) => {
+    const lower = text.toLowerCase()
+    if (lower.startsWith("[ffmpeg]")) return <svg xmlns="http://www.w3.org/2000/svg" className="icon" x="0" y="0" viewBox="0 0 70 70">
         <g transform="translate(5,5)">
             <path fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M 0,0 20,0 0,20 0,40 40,0 60,0 0,60 20,60 60,20 60,40 40,60 60,60"/>
         </g>
     </svg>
 
-    if (text.startsWith("[worker]")) return <Monitor className="icon" />
-    if (text.startsWith("download")) return <Download className="icon" />
-    if (text.includes("post-processing")) return <AudioLines className="icon" />
+    if (lower.startsWith("[worker]") || lower.startsWith("[pyodide]")) return <Monitor className="icon" />
+    const downloadPrefix = t("download.logs.downloadingFile", { file: "", folder: "" }).split(" ")[0].toLowerCase()
+    if (lower.startsWith("download") || (downloadPrefix && lower.startsWith(downloadPrefix))) return <Download className="icon" />
+    if (lower.includes("post-processing") || lower === t("download.logs.postProcessingAudio").toLowerCase()) return <AudioLines className="icon" />
     if (text.endsWith("!")) return <Check className="icon" />
 }
 
@@ -106,7 +108,7 @@ export function VideoDownloading() {
                                 )
                             }
 
-                            <p className="truncate">{logs.Status === 2 ? t("download.finished") : logs.Processing || t("download.preparing")}</p>
+                            <p className="truncate">{logs.Status === 2 ? t("download.finished") : logs.Processing ? t(logs.Processing) : t("download.preparing")}</p>
                             
                         </div>
                     </div>
@@ -137,7 +139,7 @@ export function VideoDownloading() {
 
                 <button
                     className="my-0.5 accent"
-                    disabled={(logs.Processing === t("download.mergingFiles") || logs.Processing.toLowerCase().includes("merging")) && logs.Status !== 2}
+                    disabled={(logs.Processing === "download.mergingFiles" || logs.Processing.toLowerCase().includes("merging")) && logs.Status !== 2}
                     onClick={handleReturnClick}
                 >
                     {logs.Status === 2 ? (
@@ -160,27 +162,31 @@ export function VideoDownloading() {
                 </div>
 
                 <div className="list">
-                    {logs.logs.map((log, i) => (
-                        <div key={i} className="item">
-                            <span className="time">
-                                {new Date(log.time).toTimeString().slice(0, 8)}
-                            </span>
-                            <span className="text">
-                                {
-                                    Compacted && GetConsoleIcon(log.text)
-                                }
-                                {" "}
-                                {
-                                    (Compacted
-                                        ? log.text.replace(/^\[[^\]]+\]\s*/, "")
-                                        : log.text
-                                    ).replaceAll("-", "\u2011")
-                                }
-                            </span>
-                        </div>
-                    ))}
+                    {logs.logs.map((log, i) => {
+                        const displayText = log.params ? t(log.text, log.params) : t(log.text)
 
-                    {(logs.Processing === t("download.downloadingVideo") || logs.Processing === t("download.downloadingAudio") || logs.Processing.includes("Download")) && 
+                        return (
+                            <div key={i} className="item">
+                                <span className="time">
+                                    {new Date(log.time).toTimeString().slice(0, 8)}
+                                </span>
+                                <span className="text">
+                                    {
+                                        Compacted && GetConsoleIcon(displayText, t)
+                                    }
+                                    {" "}
+                                    {
+                                        (Compacted
+                                            ? displayText.replace(/^\[[^\]]+\]\s*/, "")
+                                            : displayText
+                                        ).replaceAll("-", "\u2011")
+                                    }
+                                </span>
+                            </div>
+                        )
+                    })}
+
+                    {(logs.Processing === "download.downloadingVideo" || logs.Processing === "download.downloadingAudio") && 
                     
                     <div className="speed">
                         {t("download.downloadStatus", { speed: logs.Speed || "0 B/s" })}                

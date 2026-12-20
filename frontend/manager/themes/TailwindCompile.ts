@@ -1,4 +1,5 @@
 import { compile } from "tailwindcss"
+import i18n from "frontend/i18n"
 import tailwindIndex from "tailwindcss/index.css?raw"
 import tailwindPreflight from "tailwindcss/preflight.css?raw"
 import tailwindTheme from "tailwindcss/theme.css?raw"
@@ -70,17 +71,17 @@ const GetWarnings = (css: string): string[] => {
         if (ch === "{") depth++
         else if (ch === "}") depth--
         if (depth < 0) {
-            warnings.push("Unexpected closing brace '}' found.")
+            warnings.push(i18n.t("settings.appearance.customThemes.warnings.unexpectedBrace"))
             break
         }
     }
     if (depth > 0) 
-        warnings.push(`Unclosed brace '{' (${depth} missing '}').`)
+        warnings.push(i18n.t("settings.appearance.customThemes.warnings.unclosedBrace", { count: depth }))
 
     const atRuleMatches = stripped.matchAll(/@([a-zA-Z_-][\w-]*)/g)
     for (const match of atRuleMatches) {
         const rule = match[1].toLowerCase()
-        if (!STANDARD_AT_RULES.has(rule)) warnings.push(`Unknown at-rule "@${match[1]}".`)
+        if (!STANDARD_AT_RULES.has(rule)) warnings.push(i18n.t("settings.appearance.customThemes.warnings.unknownAtRule", { rule: match[1] }))
         
     }
 

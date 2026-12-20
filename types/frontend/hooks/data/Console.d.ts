@@ -1,11 +1,12 @@
 declare interface ConsoleLogEntry {
     text: string
+    params?: Record<string, string | number>
     time: number
 }
 
 declare interface ConsoleInterface {
     logs: ConsoleLogEntry[]
-    Add: (text: string) => void
+    Add: (text: string, params?: Record<string, string | number>) => void
     Clear: () => void
 
     Processing: string

@@ -82,10 +82,10 @@ export function Appearance() {
         
         if (parsed) {
             setCustomFontInput(parsed)
-            Notify(t("settings.appearance.fontSetNotify", { font: parsed }), Check)
+            Notify("settings.appearance.fontSetNotify", Check, { font: parsed })
         } else {
             setShowCustomFont(false)
-            Notify(t("settings.appearance.fontResetNotify"), Check)
+            Notify("settings.appearance.fontResetNotify", Check)
         }
     }
 

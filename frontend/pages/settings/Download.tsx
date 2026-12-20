@@ -5,15 +5,26 @@ import OptionDescription from "components/ui/pages/settings/SettingsDescription"
 import PreferenceContext from "hooks/preferences/Youtube"
 import SettingHeader from "frontend/components/SettingHeader"
 import { FileWarning } from "lucide-react"
+import { useEffect, useState } from "preact/hooks"
+import { GetAvailableMemory } from "frontend/functions/System"
 
 const FFMPEG_MODES: FFmpegLoadingMode[] = ["on_demand", "on_load", "on_download"]
 
 export function DownloadSetting() {
     const { t } = useTranslation()
     const Settings = PreferenceContext()
+    const [memory, setMemCapacity] = useState(-1)
 
     const getModeLabel = (mode: FFmpegLoadingMode) =>
         t(`settings.download.bridgeLoadWhen.modes.${mode}`)
+
+    useEffect(() => {
+        (async() => {
+            const sys = await GetAvailableMemory()
+            setMemCapacity(sys.availableBytes / 1024 / 1024 / 1024)
+        })()
+    }, [])
+
 
     return (
         <div className="wrapper">
@@ -97,13 +108,14 @@ export function DownloadSetting() {
                     </div>
                 </div>
 
-                <div className='option flex-col text-xs text-amber-200 bg-amber-300/20 border-amber-300/30 border p-2 rounded-md'>
-                    <span className="flex gap-1">
-                        <FileWarning className="size-4 shrink-0" />
-                        {t("settings.download.useNativeFS.caution")}
-                    </span>
-                    
-                </div>
+                {
+                    memory !== 1 && memory < 8 && <div className='option flex-col text-xs text-amber-200 bg-amber-300/20 border-amber-300/30 border p-2 rounded-md'>
+                        <span className="flex gap-1">
+                            <FileWarning className="size-4 shrink-0" />
+                            {t("settings.download.useNativeFS.caution")}
+                        </span>
+                    </div>
+                }
 
                 <div className={`option ${!Settings.UseNativeFS ? "opacity-40 pointer-events-none" : ""}`}>
                     <OptionDescription

@@ -13,7 +13,7 @@ export const ConsoleContext = create<ConsoleInterface>()((set) => ({
               Speed: "0 B/s",
               Size: "",
           }),
-    Add: (log) => set((state) => ({ logs: [...state.logs.slice(-199), { text: log, time: Date.now() }] })),
+    Add: (log, params) => set((state) => ({ logs: [...state.logs.slice(-199), { text: log, params, time: Date.now() }] })),
     Clear: () => set({ logs: [] }),
 
     SetProgress: (data) => set((state) => ({ ...state, ...data })),

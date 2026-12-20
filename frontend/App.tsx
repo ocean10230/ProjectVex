@@ -59,6 +59,7 @@ export function App() {
                             <Route path="download" element={<PageWrapper key="download"><Pages.DownloadSetting/></PageWrapper>} />
                             <Route path="appearance" element={<PageWrapper key="appearance"><Pages.Appearance/></PageWrapper>} />
                             <Route path="preference" element={<PageWrapper key="preferences"><Pages.Preference/></PageWrapper>} />
+                            <Route path="instance" element={<PageWrapper key="instance"><Pages.Instance/></PageWrapper>} />
                             <Route path="about" element={<PageWrapper key="about"><Pages.About/></PageWrapper>} />
                         </Route>
                     </Routes>

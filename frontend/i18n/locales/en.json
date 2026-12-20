@@ -13,6 +13,8 @@
     "custom": "Custom...",
     "apply": "Apply",
     "remove": "Remove",
+    "delete": "Delete",
+    "done": "Done",
     "beta": "BETA",
     "unknown": "Unknown"
   },
@@ -47,7 +49,32 @@
     "outdatedLibraries": "Outdated libraries",
     "authRequiredNotify": "Authentication required, please refrain from using the extension",
     "unknownErrorNotify": "Detected unknown error, please refresh the page",
-    "outdatedNotify": "Video downloading CLI is outdated, please wait for update"
+    "outdatedNotify": "Video downloading CLI is outdated, please wait for update",
+    "pythonRuntimeLoaded": "Loaded Python runtime",
+    "logs": {
+      "workerUnknownError": "[Worker] Unknown error",
+      "outdatedWorker": "[Worker] YT-DLP is outdated, please wait for update...",
+      "postProcessingAudio": "Post-processing audio",
+      "mergingInto": "Merging into \"{{target}}\"",
+      "downloadingFile": "Downloading {{file}} to {{folder}}",
+      "initializingWorker": "[Worker] Initializing download worker...",
+      "patchingRuntime": "[Worker] Patching runtime...",
+      "loadingPython": "[Worker] Loading Python...",
+      "loadingLibrary": "[Worker] Loading library {{name}}",
+      "loadingCryptoProxy": "[Worker] Loading cryptography and HTTP proxy libraries...",
+      "pythonInitialized": "[Worker] Fully initialized Python runtime",
+      "settingGlobals": "[Worker] Setting globals and handlers...",
+      "directNativeFS": "[Worker] Using direct NativeFS streaming at {{folder}}",
+      "loadingFFmpeg": "[FFmpeg] Decompressing and loading FFmpeg",
+      "loadedFFmpeg": "[FFmpeg] Loaded FFmpeg",
+      "addingChallengeSolver": "[Pyodide] Adding custom challenge solver...",
+      "requestingChallengeHandler": "[Pyodide] Requesting JS challenge handler...",
+      "fatalError": "[Worker] Fatal error: {{error}}",
+      "ytdlpReady": "[Worker] YT-DLP ready ({{version}})",
+      "extractingMetadata": "[Worker] Extracting metadata for {{id}}...",
+      "selectedFormat": "[Worker] Selected format: {{format}}",
+      "ffmpegMerging": "[ffmpeg] Merging video and audio streams into {{target}}"
+    }
   },
   "thumbnail": {
     "previewUnavailable": "Preview unavailable",
@@ -71,6 +98,7 @@
       "download": "Download",
       "appearance": "Appearance",
       "preference": "Preference",
+      "instance": "Instance",
       "about": "About"
     },
     "preference": {
@@ -188,6 +216,54 @@
       "monacoEditor": {
         "title": "Monaco CSS editor",
         "description": "Use the Monaco editor with syntax highlighting for custom CSS"
+      },
+      "customThemes": {
+        "title": "Custom stylings",
+        "import": "Import",
+        "importTooltip": "Import .css file(s)",
+        "new": "New",
+        "newTooltip": "Create new CSS layer",
+        "createTitle": "Create custom theme",
+        "editTitle": "Edit custom theme",
+        "placeholder": "/* Write your custom CSS here... */",
+        "meta": "{{lines}} lines · {{chars}} chars",
+        "dragToReorder": "Drag to reorder",
+        "base": "Base",
+        "editTooltip": "Edit CSS",
+        "deleteTooltip": "Delete layer",
+        "importedNotify_one": "Imported {{count}} CSS file",
+        "importedNotify_other": "Imported {{count}} CSS files",
+        "warnings": {
+          "unexpectedBrace": "Unexpected closing brace '}' found.",
+          "unclosedBrace": "Unclosed brace '{' ({{count}} missing '}').",
+          "unknownAtRule": "Unknown at-rule \"@{{rule}}\"."
+        }
+      }
+    },
+    "instance": {
+      "title": "Instance",
+      "description": "Current running instance status & recovery",
+      "exitButton": "Exit instance",
+      "exitHint": "Terminates the active download worker and closes the popup if an exception occurs.",
+      "fields": {
+        "environment": "Environment",
+        "version": "Version",
+        "workerState": "Worker state",
+        "currentTask": "Current task",
+        "videoId": "Video ID",
+        "memory": "Memory"
+      },
+      "states": {
+        "idle": "Idle",
+        "running": "Running",
+        "finished": "Finished",
+        "error": "Error"
+      },
+      "values": {
+        "development": "Development",
+        "production": "Production",
+        "none": "None",
+        "memoryFree": "{{available}} free / {{total}}"
       }
     },
     "about": {

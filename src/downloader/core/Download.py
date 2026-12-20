@@ -231,6 +231,7 @@ ydl_opts = {
     "merge_output_format": "mp4",
     "format": "bv*[vcodec^=avc1]+ba[acodec^=m4a]/bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b",
     "verbose": False,
+    "noplaylist": True,
     "match_filter": live_filter,
     "external_downloader": "native",
     "hls_prefer_native": True,

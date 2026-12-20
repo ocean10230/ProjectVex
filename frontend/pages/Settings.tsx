@@ -1,7 +1,7 @@
 import { Fragment } from "preact/compat"
 import { useLocation, Outlet } from "react-router-dom"
 import { AnimatePresence } from "framer-motion"
-import { Download, Info, Palette, PersonStanding } from "lucide-react"
+import { Activity, Download, Info, Palette, PersonStanding } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { SettingTab } from "components/ui/pages/settings/SettingTab"
@@ -18,7 +18,10 @@ const Routes: RouteCategory[] = [
     },
     {
         title: "",
-        page: [[Info, "settings.sidebar.about", "/settings/about"]],
+        page: [
+            [Activity, "settings.sidebar.instance", "/settings/instance"],
+            [Info, "settings.sidebar.about", "/settings/about"],
+        ],
     },
 ];
 

@@ -5,7 +5,6 @@ declare global {
         AddResolution: (Resolution: string, Extension: string, Size: number, ID: string) => void
         AddAudio: (Bitrate: number, Extension: string, Size: number, ID: string) => void
 
-       
         FFMpegBridge: any
         CreateWorker: () => any
         SetIsAudio: (boolean: boolean) => any
@@ -15,6 +14,7 @@ declare global {
 }
 
 import { General, Messages } from 'src/Config'
+import { cleanYouTubeUrl } from 'src/functions/YouTube'
 import { ProxyFetch, Response, SpawnWorker } from 'src/proxy/HttpWorker'
 import { Debugger } from 'core/helper/Debug'
 import { StandardHandler } from 'core/helper/STDHandler'
@@ -46,7 +46,7 @@ const Receive = (event: MessageEvent<any>) => {
 
     switch (message.type) {
         case Messages.VideoURL:
-            Promises.URL.Resolve(message.dlurl)
+            Promises.URL.Resolve(cleanYouTubeUrl(message.dlurl))
             break
         case Messages.ProxyResult:
             Response?.Resolve(Runtime?.toPy(message.response))

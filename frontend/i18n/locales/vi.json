@@ -13,6 +13,8 @@
     "custom": "Tùy chỉnh",
     "apply": "Áp dụng",
     "remove": "Xóa",
+    "delete": "Xóa",
+    "done": "Xong",
     "beta": "Thử nghiệm",
     "unknown": "Không rõ"
   },
@@ -47,7 +49,32 @@
     "outdatedLibraries": "Thư viện đã lỗi thời",
     "authRequiredNotify": "Lỗi yêu cầu xác thực, hãy đợi cho đến khi hết lỗi",
     "unknownErrorNotify": "Phát hiện lỗi không xác định, vui lòng tải lại trang",
-    "outdatedNotify": "Công cụ tải video lỗi thời, vui lòng chờ bản cập nhật"
+    "outdatedNotify": "Công cụ tải video lỗi thời, vui lòng chờ bản cập nhật",
+    "pythonRuntimeLoaded": "Đã tải trình giả lập Python",
+    "logs": {
+      "workerUnknownError": "[Worker] Lỗi không xác định",
+      "outdatedWorker": "[Worker] YT-DLP đã lỗi thời, vui lòng chờ bản cập nhật...",
+      "postProcessingAudio": "Đang xử lý hậu kỳ âm thanh",
+      "mergingInto": "Đang ghép vào \"{{target}}\"",
+      "downloadingFile": "Đang tải {{file}} vào {{folder}}",
+      "initializingWorker": "[Worker] Đang khởi động trình tải video...",
+      "patchingRuntime": "[Worker] Đang vá python...",
+      "loadingPython": "[Worker] Đang tải Python...",
+      "loadingLibrary": "[Worker] Đang tải chương trình python: {{name}}",
+      "loadingCryptoProxy": "[Worker] Đang tải chương trình mã hóa và proxy...",
+      "pythonInitialized": "[Worker] Đã khởi động trình giả lập Python",
+      "settingGlobals": "[Worker] Đang thiết lập biến toàn cục...",
+      "directNativeFS": "[Worker] Đang lưu trực tiếp file vào máy",
+      "loadingFFmpeg": "[FFmpeg] Đang tải trình xử lý âm thanh và video",
+      "loadedFFmpeg": "[FFmpeg] Đã tải trình xử lý âm thanh và video",
+      "addingChallengeSolver": "[Pyodide] Đang thêm trình giải mã...",
+      "requestingChallengeHandler": "[Pyodide] Đang giải mã thử thách...",
+      "fatalError": "[Worker] Lỗi nghiêm trọng: {{error}}",
+      "ytdlpReady": "[Worker] YT-DLP đã khởi động ({{version}})",
+      "extractingMetadata": "[Worker] Đang trích xuất dữ liệu cho {{id}}...",
+      "selectedFormat": "[Worker] Định dạng đã chọn: {{format}}",
+      "ffmpegMerging": "[ffmpeg] Đang ghép video và âm thanh vào {{target}}"
+    }
   },
   "thumbnail": {
     "previewUnavailable": "Không có bản xem trước",
@@ -71,6 +98,7 @@
       "download": "Tải xuống",
       "appearance": "Giao diện",
       "preference": "Tùy chọn",
+      "instance": "Phiên chạy",
       "about": "Thông tin"
     },
     "preference": {
@@ -186,8 +214,56 @@
         "description": "Giảm khoảng trống và nội dung thừa để tối đa hóa sự tối giản"
       },
       "monacoEditor": {
-        "title": "Trình chỉnh sửa Monaco",
-        "description": "Sử dụng trình chỉnh sửa Monaco cho theme tùy chỉnh"
+        "title": "Trình chỉnh sửa code Monaco",
+        "description": "Sử dụng trình chỉnh sửa Monaco thay trình chỉnh sửa mặc định cho tùy chỉnh kiểu"
+      },
+      "customThemes": {
+        "title": "Giao diện tùy chỉnh",
+        "import": "Nhập file",
+        "importTooltip": "Thêm tệp .css",
+        "new": "Thêm",
+        "newTooltip": "Tạo lớp CSS mới",
+        "createTitle": "Tạo giao diện tùy chỉnh",
+        "editTitle": "Sửa giao diện tùy chỉnh",
+        "placeholder": "/* Viết CSS tùy chỉnh tại đây */",
+        "meta": "{{lines}} dòng · {{chars}} ký tự",
+        "dragToReorder": "Kéo để sắp xếp lại",
+        "base": "Gốc",
+        "editTooltip": "Sửa CSS",
+        "deleteTooltip": "Xóa lớp",
+        "importedNotify_one": "Đã nhập {{count}} tệp CSS",
+        "importedNotify_other": "Đã nhập {{count}} tệp CSS",
+        "warnings": {
+          "unexpectedBrace": "Dư dấu ngoặc nhọn đóng '}'.",
+          "unclosedBrace": "Thiếu {{count}} dấu ngoặc nhọn đóng '}'.",
+          "unknownAtRule": "Không rõ quy tắc \"@{{rule}}\"."
+        }
+      }
+    },
+    "instance": {
+      "title": "Phiên chạy",
+      "description": "Thông tin phiên đang chạy & thoát khẩn cấp",
+      "exitButton": "Thoát phiên chạy",
+      "exitHint": "Buộc dừng phiên gió hiện tại nếu xảy ra lỗi.",
+      "fields": {
+        "environment": "Thể loại",
+        "version": "Phiên bản",
+        "workerState": "Trạng thái",
+        "currentTask": "Tác vụ",
+        "videoId": "ID video",
+        "memory": "RAM"
+      },
+      "states": {
+        "idle": "Đang chời",
+        "running": "Đang chạy",
+        "finished": "Hoàn tất",
+        "error": "Gặp lỗi"
+      },
+      "values": {
+        "development": "Phát triển",
+        "production": "Chính thức",
+        "none": "Không có",
+        "memoryFree": "Còn {{available}} / {{total}}"
       }
     },
     "about": {
@@ -215,39 +291,39 @@
         "title": "Nhật ký thay đổi",
         "description": "Các bản phát hành & ghi chú bản vá"
       },
-      "licensePrefix": "{{name}} là một dự án độc lập do @ocean10230 phát triển, được cấp phép theo giấy phép ",
-      "licenseSuffix": ". Không liên kết hoặc được chứng thực bởi YouTube hay Google LLC."
+      "licensePrefix": "{{name}} được phát triển bởi @ocean10230 theo giấy phép ",
+      "licenseSuffix": ". Không liên kết với YouTube hay Google LLC"
     }
   },
   "modals": {
     "apiKey": {
       "title": "YouTube API Key",
-      "description": "Nhập khóa YouTube Data API v3 của bạn để tải siêu dữ liệu video.",
-      "invalidKey": "Xác thực thất bại, API key không hợp lệ",
-      "networkError": "Lỗi mạng khi xác minh API key"
+      "description": "Nhập khóa truy cập YouTube Data API v3 của bạn để tải dữ liệu video.",
+      "invalidKey": "Xác thực thất bại, khóa truy cập API không hợp lệ",
+      "networkError": "Lỗi mạng khi xác minh khóa truy cập API"
     },
     "insufficientMemory": {
       "title": "Không đủ RAM",
-      "content": "Tệp {{size}} này sẽ vượt quá dung lượng RAM khả dụng ({{available}}) và có thể gây lỗi. Dùng NativeFS?",
+      "content": "File này sẽ vượt quá dung lượng RAM khả dụng ({{available}}) và có thể gây lỗi ({{size}}). Dùng NativeFS?",
       "useRamAnyway": "Vẫn dùng RAM",
       "pickFolder": "Chọn thư mục (Khuyên dùng)"
     },
     "confirmation": {
       "title": "Xác nhận",
-      "content": "Bạn có chắc muốn tải {{size}} {{type}} định dạng {{extension}} không?"
+      "content": "Bạn có chắc muốn tải file {{type}} dưới định dạng này không? ({{size}} ?"
     }
   },
   "validation": {
-    "invalidUrl": "URL hiện tại không phải là liên kết video YouTube hợp lệ.",
-    "missingApiKey": "Thiếu khóa YouTube Data API v3.",
-    "noVideo": "YouTube không trả về video nào cho liên kết này.",
-    "noChannel": "YouTube không trả về kênh nào cho video này.",
-    "noChannelId": "YouTube trả về dữ liệu video nhưng thiếu ID kênh.",
-    "invalidApiKey": "YouTube API key không hợp lệ hoặc bị hạn chế.",
-    "cannotReachApi": "Không thể kết nối tới YouTube API để xác minh khóa",
-    "timeout": "Yêu cầu YouTube API hết thời gian chờ sau {{seconds}} giây.",
-    "unknownFetchError": "Đã xảy ra lỗi không xác định khi lấy thông tin video.",
-    "updateAvailableNotify": "Có bản cập nhật: v{{version}}"
+    "invalidUrl": "Link video Youtube hiện tại không hợp lệ",
+    "missingApiKey": "Thiếu khóa truy cập YouTube Data API v3",
+    "noVideo": "YouTube không trả về siêu dữ liệu video nào cho này",
+    "noChannel": "Siêu dữ liệu video không tồn tại",
+    "noChannelId": "Siêu dữ liệu được trả về thiếu ID kênh",
+    "invalidApiKey": "Khóa truy cập YouTube API không thể sử dụng được",
+    "cannotReachApi": "Không thể kết nối tới API",
+    "timeout": "Yêu cầu lấy siêu dữ liệu vượt quá thời gian quy định",
+    "unknownFetchError": "Đã xảy ra lỗi không xác định khi lấy thông tin video",
+    "updateAvailableNotify": "Đã có bản cập nhật mới: v{{version}}"
   },
   "format": {
     "justNow": "Vừa xong",

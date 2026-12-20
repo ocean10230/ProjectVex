@@ -64,7 +64,7 @@ const runUpdateCheck = async (): Promise<void> => {
     const nextLaunches = isFirstDetection ? 0 : state.launchesSinceLastNotify + 1
     const shouldNotify = isFirstDetection || nextLaunches >= NOTIFY_INTERVAL_LAUNCHES
 
-    if (shouldNotify) Notify(i18n.t("validation.updateAvailableNotify", { version: latest }), ArrowUpCircle)
+    if (shouldNotify) Notify("validation.updateAvailableNotify", ArrowUpCircle, { version: latest })
     
     await writeUpdateState({
         lastNotifiedVersion: latest,
