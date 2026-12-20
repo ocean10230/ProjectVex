@@ -24,7 +24,7 @@ const handleReturnClick = () => {
 
 const GetConsoleIcon = (text: string, t: (key: string, opts?: Record<string, unknown>) => string) => {
     const lower = text.toLowerCase()
-    if (lower.startsWith("[ffmpeg]")) return <svg xmlns="http://www.w3.org/2000/svg" className="icon" x="0" y="0" viewBox="0 0 70 70">
+    if (lower.startsWith("[FFmpeg]")) return <svg xmlns="http://www.w3.org/2000/svg" className="icon" x="0" y="0" viewBox="0 0 70 70">
         <g transform="translate(5,5)">
             <path fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M 0,0 20,0 0,20 0,40 40,0 60,0 0,60 20,60 60,20 60,40 40,60 60,60"/>
         </g>

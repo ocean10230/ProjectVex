@@ -47,13 +47,17 @@
     "authError": "Error de autenticación",
     "unknownError": "Error desconocido",
     "outdatedLibraries": "Librerías desactualizadas",
+    "moduleLoadError": "Error al cargar módulo",
     "authRequiredNotify": "Autenticación requerida, por favor abstente de usar la extensión",
     "unknownErrorNotify": "Se detectó un error desconocido, por favor recarga la página",
     "outdatedNotify": "El CLI de descarga está desactualizado, espera una actualización",
+    "moduleLoadErrorNotify": "Error al cargar el módulo dinámico de Python, por favor recarga la página o la extensión",
     "pythonRuntimeLoaded": "Entorno de Python cargado",
     "logs": {
       "workerUnknownError": "[Worker] Error desconocido",
       "outdatedWorker": "[Worker] YT-DLP está desactualizado, por favor espera una actualización...",
+      "moduleLoadError": "[Worker] El módulo dinámico no pudo exportar la función de inicio",
+      "retryingPyodide": "[Worker] Reintentando inicialización de Pyodide ({{attempt}}/{{max}})...",
       "postProcessingAudio": "Procesando audio",
       "mergingInto": "Combinando en \"{{target}}\"",
       "downloadingFile": "Descargando {{file}} en {{folder}}",
@@ -73,7 +77,7 @@
       "ytdlpReady": "[Worker] YT-DLP listo ({{version}})",
       "extractingMetadata": "[Worker] Extrayendo metadatos de {{id}}...",
       "selectedFormat": "[Worker] Formato seleccionado: {{format}}",
-      "ffmpegMerging": "[ffmpeg] Combinando flujos de video y audio en {{target}}"
+      "ffmpegMerging": "[FFmpeg] Combinando flujos de video y audio en {{target}}"
     }
   },
   "thumbnail": {
@@ -246,7 +250,6 @@
       "exitButton": "Salir de la instancia",
       "exitHint": "Termina el worker de descarga activo y cierra la ventana si ocurre una excepción.",
       "fields": {
-        "environment": "Entorno",
         "version": "Versión",
         "workerState": "Estado del worker",
         "currentTask": "Tarea actual",

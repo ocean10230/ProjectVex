@@ -47,13 +47,17 @@
     "authError": "Lỗi xác thực người dùng",
     "unknownError": "Lỗi không xác định",
     "outdatedLibraries": "Thư viện đã lỗi thời",
+    "moduleLoadError": "Lỗi tải mô-đun",
     "authRequiredNotify": "Lỗi yêu cầu xác thực, hãy đợi cho đến khi hết lỗi",
     "unknownErrorNotify": "Phát hiện lỗi không xác định, vui lòng tải lại trang",
     "outdatedNotify": "Công cụ tải video lỗi thời, vui lòng chờ bản cập nhật",
+    "moduleLoadErrorNotify": "Không thể tải mô-đun động Python, vui lòng thử lại",
     "pythonRuntimeLoaded": "Đã tải trình giả lập Python",
     "logs": {
       "workerUnknownError": "[Worker] Lỗi không xác định",
       "outdatedWorker": "[Worker] YT-DLP đã lỗi thời, vui lòng chờ bản cập nhật...",
+      "moduleLoadError": "[Worker] Mô-đun không xuất được hàm khởi động",
+      "retryingPyodide": "[Worker] Đang thử khởi động lại Pyodide ({{attempt}}/{{max}})...",
       "postProcessingAudio": "Đang xử lý hậu kỳ âm thanh",
       "mergingInto": "Đang ghép vào \"{{target}}\"",
       "downloadingFile": "Đang tải {{file}} vào {{folder}}",
@@ -73,7 +77,7 @@
       "ytdlpReady": "[Worker] YT-DLP đã khởi động ({{version}})",
       "extractingMetadata": "[Worker] Đang trích xuất dữ liệu cho {{id}}...",
       "selectedFormat": "[Worker] Định dạng đã chọn: {{format}}",
-      "ffmpegMerging": "[ffmpeg] Đang ghép video và âm thanh vào {{target}}"
+      "ffmpegMerging": "[FFmpeg] Đang ghép video và âm thanh vào {{target}}"
     }
   },
   "thumbnail": {
@@ -246,7 +250,6 @@
       "exitButton": "Thoát phiên chạy",
       "exitHint": "Buộc dừng phiên gió hiện tại nếu xảy ra lỗi.",
       "fields": {
-        "environment": "Thể loại",
         "version": "Phiên bản",
         "workerState": "Trạng thái",
         "currentTask": "Tác vụ",

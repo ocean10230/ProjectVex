@@ -223,6 +223,9 @@ function resolveLogEntry(text: string): [string, Record<string, string | number>
     const fatalMatch = /^\[IFrame\] Fatal error: ([\s\S]+)$/.exec(text)
     if (fatalMatch) return ["download.logs.fatalError", { error: fatalMatch[1] }]
 
+    const retryPyodideMatch = /^\[Worker\] Dynamic module load failed, retrying Pyodide initialization \((\d+)\/(\d+)\)\.\.\.$/.exec(text)
+    if (retryPyodideMatch) return ["download.logs.retryingPyodide", { attempt: retryPyodideMatch[1], max: retryPyodideMatch[2] }]
+
     return [text]
 }
 
@@ -235,6 +238,14 @@ function handleConsoleMessage(text: string, Console: ReturnType<typeof ConsoleCo
         return
     }
     
+    if (text.includes('dynamic module does not define module export function')) {
+        progressController.stop()
+        Notify('download.moduleLoadErrorNotify', X)
+        Console.SetProgress({ Status: 3, Processing: 'download.moduleLoadError' })
+        Console.Add('download.logs.moduleLoadError')
+        return
+    }
+
     if (text.includes('Error') && text.includes('pyodide')) {
         progressController.stop()
         Notify('download.unknownErrorNotify', X)

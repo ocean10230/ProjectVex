@@ -47,13 +47,17 @@
     "authError": "Authentication error",
     "unknownError": "Unknown Error",
     "outdatedLibraries": "Outdated libraries",
+    "moduleLoadError": "Module load error",
     "authRequiredNotify": "Authentication required, please refrain from using the extension",
     "unknownErrorNotify": "Detected unknown error, please refresh the page",
     "outdatedNotify": "Video downloading CLI is outdated, please wait for update",
+    "moduleLoadErrorNotify": "Failed to load Python dynamic module, please reload the page or extension",
     "pythonRuntimeLoaded": "Loaded Python runtime",
     "logs": {
       "workerUnknownError": "[Worker] Unknown error",
       "outdatedWorker": "[Worker] YT-DLP is outdated, please wait for update...",
+      "moduleLoadError": "[Worker] Dynamic module failed to export init function",
+      "retryingPyodide": "[Worker] Retrying Pyodide initialization ({{attempt}}/{{max}})...",
       "postProcessingAudio": "Post-processing audio",
       "mergingInto": "Merging into \"{{target}}\"",
       "downloadingFile": "Downloading {{file}} to {{folder}}",
@@ -73,7 +77,7 @@
       "ytdlpReady": "[Worker] YT-DLP ready ({{version}})",
       "extractingMetadata": "[Worker] Extracting metadata for {{id}}...",
       "selectedFormat": "[Worker] Selected format: {{format}}",
-      "ffmpegMerging": "[ffmpeg] Merging video and audio streams into {{target}}"
+      "ffmpegMerging": "[FFmpeg] Merging video and audio streams into {{target}}"
     }
   },
   "thumbnail": {
@@ -246,7 +250,6 @@
       "exitButton": "Exit instance",
       "exitHint": "Terminates the active download worker and closes the popup if an exception occurs.",
       "fields": {
-        "environment": "Environment",
         "version": "Version",
         "workerState": "Worker state",
         "currentTask": "Current task",

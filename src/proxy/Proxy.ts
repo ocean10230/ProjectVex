@@ -17,7 +17,7 @@ export const Config = {
 const DATA_URL_RE = /^data:_data\/([a-zA-Z]*)base64,([^"]*)/
 
 const log = (...args: unknown[]) => {
-    if (General.ShowLogs.FFMpeg) console.log("[FFMpeg]", ...args)
+    if (General.ShowLogs.FFMpeg) console.log("[FFmpeg]", ...args)
 }
 
 const stripFileScheme = (p: string) => (p.startsWith("file:") ? p.slice(5) : p)
@@ -361,7 +361,7 @@ export async function Bridge(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joi
         return [stdoutChunks.join(""), stderrChunks.join(""), code] as const
     } catch (err) {
         const e = err as Error
-        console.warn("[FFMpeg]", e, e.toString())
+        console.warn("[FFmpeg]", e, e.toString())
         throw e
     } finally {
         if (core) {

@@ -21,7 +21,7 @@ import { StandardHandler } from 'core/helper/STDHandler'
 import { GetAssets, GetDecompressedModule, GetWheel } from 'core/utility/Assets'
 import { NativeFS, SetNativeFSPort, OnNativeFSResponse } from 'core/utility/NativeFS'
 import { DynamicPromise } from 'core/utility/Promise'
-import { GetPyodide } from 'core/helper/Pyodide'
+import { GetPyodide, ResetPyodide } from 'core/helper/Pyodide'
 import { Config, Bridge, LoadFFMpeg, PatchWorker } from 'core/core/FFmpeg'
 import PythonScript from "core/core/Download.py?raw"
 
@@ -71,11 +71,11 @@ const Receive = (event: MessageEvent<any>) => {
     }
 }
 
-async function MainWorker() {
-    Debug.Log("Patching stuff")
-    self.FetchWithProxy = (Data) => ProxyFetch(Data, Request)
-    PatchWorker()
+const DYNAMIC_MODULE_ERROR = "dynamic module does not define module export function"
+const MAX_PYODIDE_RETRIES = 3
+const PYODIDE_RETRY_DELAY_MS = 500
 
+async function MainWorker() {
     Debug.Log("Loading Python")
     const wheelsPromise = Promise.all([ GetWheel(Debug, 'yt-dlp'), GetWheel(Debug, 'yt-dlp-ytse') ])
     const pyodide = await GetPyodide()
@@ -167,6 +167,28 @@ async function MainWorker() {
     Request.postMessage({ type: Messages.VideoDownloaded, blobURL, Name: filename })
 }
 
+async function RunMainWorkerWithRetry() {
+    Debug.Log("Patching stuff")
+    self.FetchWithProxy = (Data) => ProxyFetch(Data, Request)
+    PatchWorker()
+
+    for (let attempt = 1; ; attempt++) {
+        try {
+            await MainWorker()
+            return
+        } catch (e) {
+            const message = e instanceof Error ? e.message : String(e)
+            if (!message.includes(DYNAMIC_MODULE_ERROR) || attempt > MAX_PYODIDE_RETRIES) {
+                throw e
+            }
+
+            Debug.Log(`Dynamic module load failed, retrying Pyodide initialization (${attempt}/${MAX_PYODIDE_RETRIES})...`)
+            ResetPyodide()
+            await new Promise(resolve => setTimeout(resolve, PYODIDE_RETRY_DELAY_MS))
+        }
+    }
+}
+
 onmessage = event => {
     if (event.data === "init") {
         Request = event.ports[0]
@@ -209,7 +231,7 @@ onmessage = event => {
             }
         }
 
-        MainWorker().catch(e => {
+        RunMainWorkerWithRetry().catch(e => {
             Debug.Warn(`Error: \n${e.toString()}\n${e.stack}`)
             throw e
         })

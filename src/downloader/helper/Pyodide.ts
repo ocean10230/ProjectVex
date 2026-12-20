@@ -16,3 +16,7 @@ export async function GetPyodide() {
     cached = pyodide
     return pyodide
 }
+
+export function ResetPyodide() {
+    cached = null
+}

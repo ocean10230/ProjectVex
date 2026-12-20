@@ -36,14 +36,13 @@ export function Instance() {
         window.postMessage({ type: Messages.ClosePopup }, "*")
     }
 
+    const version = manifest?.version_name || manifest?.version || "0.0.0"
+    const environment = isDev ? t("settings.instance.values.development") : t("settings.instance.values.production")
+
     const rows: Array<{ label: string; value: string; danger?: boolean }> = [
         {
-            label: t("settings.instance.fields.environment"),
-            value: isDev ? t("settings.instance.values.development") : t("settings.instance.values.production"),
-        },
-        {
             label: t("settings.instance.fields.version"),
-            value: manifest?.version_name || manifest?.version || "0.0.0",
+            value: `${version} - ${environment}`,
         },
         {
             label: t("settings.instance.fields.workerState"),
