@@ -134,7 +134,8 @@
       },
       "useNativeFS": {
         "title": "Usar NativeFS",
-        "description": "Guarda todos los archivos en la carpeta seleccionada en lugar de almacenarlos en tu RAM"
+        "description": "Guarda todos los archivos en la carpeta seleccionada en lugar de almacenarlos en tu RAM",
+        "caution": "Deberías activar esta opción porque tu RAM no tiene suficiente capacidad para almacenar archivos virtuales en memoria."
       },
       "allowHighRes": {
         "title": "Permitir videos 1080p+",

@@ -37,7 +37,7 @@
     "cancelDownload": "Hủy",
     "debugLogs": "Thông tin gỡ lỗi",
     "downloadStatus": "Tốc độ tải: {{speed}}",
-    "mergingFiles": "Đang ghép video và âm thanh...",
+    "mergingFiles": "Đang ghép...",
     "postProcessingAudio": "Đang xử lý hậu kỳ âm thanh",
     "downloadingVideo": "Đang tải video...",
     "downloadingAudio": "Đang tải âm thanh...",
@@ -78,7 +78,7 @@
       "description": "Điều chỉnh chức năng",
       "language": {
         "title": "Ngôn ngữ",
-        "description": "Chọn ngôn ngữ hiển thị cho giao diện tiện ích"
+        "description": "Chọn ngôn ngữ hiển thị cho giao diện"
       },
       "apiKey": {
         "title": "YouTube API Key",
@@ -115,26 +115,27 @@
       "title": "Tải xuống",
       "description": "Tùy chọn bộ xử lý tải xuống phía sau",
       "fileNameTemplate": {
-        "title": "Mẫu tên tệp",
-        "description": "Dùng tên tệp xuất tùy chỉnh thay cho định dạng mặc định",
+        "title": "Tên tệp",
+        "description": "Dùng tên tệp tùy chỉnh thay cho định dạng mặc định",
         "variables": "Biến: {title}, {creator}, {id}, {date}, {resolution}, {ext}, {format_id}"
       },
       "saveHistory": {
         "title": "Lưu lịch sử",
-        "description": "Lưu một số siêu dữ liệu của các video đã tải"
+        "description": "Lưu siêu dữ liệu của các video đã tải"
       },
       "bridgeLoadWhen": {
         "title": "Chế độ tải cầu nối",
-        "description": "Điều chỉnh thời điểm khởi động trình ghép video với âm thanh (FFmpeg)",
+        "description": "Thời điểm khởi động trình ghép video và âm thanh",
         "modes": {
           "on_demand": "Khi cần",
           "on_load": "Khi khởi động",
-          "on_download": "Khi bắt đầu tải"
+          "on_download": "Khi tải"
         }
       },
       "useNativeFS": {
         "title": "Dùng NativeFS",
-        "description": "Lưu trực tiếp mọi tệp vào thư mục bạn chọn thay vì lưu trong RAM"
+        "description": "Sử dụng cầu nối trực tiếp đến hệ thống file thay vì RAM để tải video.",
+        "caution": "Bạn nên bật tùy chọn này vì dung lượng RAM của bạn không đủ để lưu trữ các tập tin ảo trong bộ nhớ."
       },
       "allowHighRes": {
         "title": "Tải video trên 1080p",

@@ -78,7 +78,7 @@
       "description": "Functionality adjustment",
       "language": {
         "title": "Language",
-        "description": "Choose the display language for the extension interface"
+        "description": "Base interface language"
       },
       "apiKey": {
         "title": "Youtube API Key",
@@ -134,7 +134,8 @@
       },
       "useNativeFS": {
         "title": "Use NativeFS",
-        "description": "Save all the files to your selected directory instead of storing them inside your RAM"
+        "description": "Save all the files to your selected directory instead of storing them inside your RAM",
+        "caution": "You should enable this option as your memory capacity is insufficient for virtual filesystems"
       },
       "allowHighRes": {
         "title": "Allow 1080p+ videos",

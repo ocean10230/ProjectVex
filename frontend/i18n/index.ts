@@ -7,7 +7,7 @@ import vn from "./locales/vi.json"
 
 export const SUPPORTED_LANGUAGES: Array<{ code: LanguageCode; label: string }> = [
     { code: "en", label: "English" },
-    { code: "es", label: "Spain" },
+    { code: "es", label: "Spanish" },
     { code: "vn", label: "Vietnamese" }
 ]
 
