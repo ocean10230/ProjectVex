@@ -29,12 +29,12 @@ const handleURL = (raw: string): string => {
     const trimmed = raw.trim()
     if (!trimmed) return ""
 
-    if (trimmed.includes("fonts.googleapis.com")) {
+    const url = new URL(trimmed)
+
+    if (url.hostname === "fonts.googleapis.com") {
         try {
-            const url = new URL(trimmed)
             const familyParam = url.searchParams.get("family")
             if (familyParam) return familyParam.split(":")[0].replace(/\+/g, " ").trim()
-            
         } catch {
             const match = trimmed.match(/[?&]family=([^&:]+)/)
             if (match?.[1]) return decodeURIComponent(match[1]).replace(/\+/g, " ").trim()

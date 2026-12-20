@@ -61,7 +61,7 @@ const tweenContainerPosition = (el: HTMLElement, pos: Position, scale: ScaleType
 
 const start = async () => {
     if (!globalThis.document) return
-    if (!location.hostname.includes("youtube.com")) return alert("This extension is specialized to download videos from Youtube, other platforms that are not focused won't be able to be downloaded")
+    if (!location.hostname.endsWith("youtube.com")) return alert("This extension is specialized to download videos from Youtube, other platforms that are not focused won't be able to be downloaded")
     console.clear()
 
     const old = document.getElementById("YT-DLP_ProjectVexContainer")
