@@ -1,4 +1,11 @@
-/** Extracts an 11-character YouTube video ID from any supported YouTube URL form. */
+export function isYoutube(host: string): boolean {
+    const isShortHost = host === "youtu.be"
+    const isYouTube = isShortHost
+        || host === "youtube.com"
+        || host.endsWith(".youtube.com")
+    return isYouTube
+}
+
 export function getYouTubeVideoId(value: string): string | undefined {
     try {
         const parsed = new URL(value)

@@ -1,8 +1,8 @@
 export const getByteSize = (data: unknown): number => {
     if (!data) return 0
-    if (ArrayBuffer.isView(data)) return data.byteLength
-    if (data instanceof ArrayBuffer) return data.byteLength
+    if (ArrayBuffer.isView(data) || data instanceof ArrayBuffer) return data.byteLength
     if (data instanceof Blob) return data.size
+    
     if (typeof data === "string") {
         let bytes = 0
         for (let i = 0; i < data.length; i++) {

@@ -38,4 +38,8 @@
     .shell > .wrapper {
         @apply relative z-10 flex flex-col flex-1 overflow-hidden;
     }
+
+    .shell > .wrapper .toast {
+        @apply absolute z-100 pointer-events-none
+    }
 }

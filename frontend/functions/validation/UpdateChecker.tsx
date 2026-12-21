@@ -76,13 +76,12 @@ export default function CheckForUpdates(): void {
     if (hasCheckedThisLaunch) return
     hasCheckedThisLaunch = true
 
-    if (PreferenceContext.persist.hasHydrated()) {
-        void runUpdateCheck()
-        return
-    }
+    if (PreferenceContext.persist.hasHydrated()) 
+        return void runUpdateCheck()
+    
 
     const unsub = PreferenceContext.persist.onFinishHydration(() => {
         unsub()
-        void runUpdateCheck()
+        runUpdateCheck()
     })
 }

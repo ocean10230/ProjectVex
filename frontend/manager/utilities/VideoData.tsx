@@ -24,6 +24,13 @@ export const VideoData = create<VideoStateManager>()((set) => ({
 
     setDownloadedQualityID: (selected_media) => set(prev => ({ ...prev, selected_media })),
 
+    customFormat: "",
+    extraArgs: "",
+    remuxContainer: "Original",
+    setCustomFormat: (customFormat) => set({ customFormat }),
+    setExtraArgs: (extraArgs) => set({ extraArgs }),
+    setRemuxContainer: (remuxContainer) => set({ remuxContainer }),
+
     url: undefined,
     setURL: (data: string) => set({ url: data }),
     clearURL: () => set({ url: undefined }),

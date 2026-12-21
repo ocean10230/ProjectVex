@@ -42,9 +42,8 @@ const progressController = {
     currentProgress: 0,
     targetProgress: 0,
     lastRenderedProgress: -1,
-    speedSamples: new Float64Array(8),
-    sampleCount: 0,
-    sampleIndex: 0,
+    lastSpeedUpdate: 0,
+    speedQueue: [] as Array<{ time: number; bps: number }>,
     rafId: 0,
     active: false,
 
@@ -66,33 +65,43 @@ const progressController = {
     },
 
     pushSample(progress: number, rawSpeed: string, size: string) {
+        const now = performance.now()
         if (progress < this.targetProgress - 15) {
             this.currentProgress = progress
-            this.sampleCount = 0
-            this.sampleIndex = 0
+            this.speedQueue = []
+            this.lastSpeedUpdate = 0
         }
         this.targetProgress = progress
 
         const bps = this.parseSpeed(rawSpeed)
         if (bps > 0) {
-            this.speedSamples[this.sampleIndex] = bps
-            this.sampleIndex = (this.sampleIndex + 1) % 8
-            if (this.sampleCount < 8) this.sampleCount++
+            this.speedQueue.push({ time: now, bps })
         }
 
-        let avgBps = 0
-        if (this.sampleCount > 0) {
-            for (let i = 0; i < this.sampleCount; i++) {
-                avgBps += this.speedSamples[i]
+        while (this.speedQueue.length > 0 && now - this.speedQueue[0].time > 1000) {
+            this.speedQueue.shift()
+        }
+
+        const shouldUpdateSpeed = this.lastSpeedUpdate === 0 || now - this.lastSpeedUpdate >= 1000
+        if (shouldUpdateSpeed) {
+            let avgBps = 0
+            if (this.speedQueue.length > 0) {
+                for (let i = 0; i < this.speedQueue.length; i++) avgBps += this.speedQueue[i].bps
+                avgBps /= this.speedQueue.length
             }
-            avgBps /= this.sampleCount
-        }
 
-        ConsoleContext.getState().SetProgress({
-            Size: size,
-            Speed: avgBps > 0 ? this.formatSpeed(avgBps) : rawSpeed,
-            Status: 1,
-        })
+            this.lastSpeedUpdate = now
+            ConsoleContext.getState().SetProgress({
+                Size: size,
+                Speed: avgBps > 0 ? this.formatSpeed(avgBps) : rawSpeed,
+                Status: 1,
+            })
+        } else {
+            ConsoleContext.getState().SetProgress({
+                Size: size,
+                Status: 1,
+            })
+        }
 
         if (!this.active) this.startLoop()
     },
@@ -130,8 +139,8 @@ const progressController = {
     stop(finalProgress?: number) {
         this.active = false
         cancelAnimationFrame(this.rafId)
-        this.sampleCount = 0
-        this.sampleIndex = 0
+        this.speedQueue = []
+        this.lastSpeedUpdate = 0
         if (finalProgress !== undefined) {
             this.currentProgress = finalProgress
             this.targetProgress = finalProgress
@@ -174,7 +183,7 @@ const HandleMessageFromBackend = (e: MessageEvent) => {
                     resolution: message.resolution,
                     size: message.size,
                     id: message.id,
-                    extension: 'mp4',
+                    extension: message.extension || 'mp4',
                 }]
             }))
             break
@@ -229,7 +238,7 @@ function resolveLogEntry(text: string): [string, Record<string, string | number>
 }
 
 function handleConsoleMessage(text: string, Console: ReturnType<typeof ConsoleContext.getState>) {
-    if (text.includes("ttps://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp")) {
+    if (text.includes("https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp")) {
         progressController.stop()
         Notify('download.authRequiredNotify', X)
         Console.SetProgress({ Status: 3, Processing: 'download.authError' })
@@ -300,9 +309,9 @@ function handleConsoleMessage(text: string, Console: ReturnType<typeof ConsoleCo
         }
 
         const match = PROGRESS_REGEX.exec(text)
-        if (match) {
+        if (match)
             progressController.pushSample(parseFloat(match[1]), match[3], match[2])
-        }
+        
     }
 }
 
@@ -324,17 +333,18 @@ window.addEventListener('message', (event: MessageEvent) => {
             type: Messages.IframePosition,
             Position: ThemeContext.getState().Position,
         })
+
         respond.postMessage({
             type: Messages.IframeScale,
             Scale: ThemeContext.getState().Scale,
         })
-        if (PreferenceContext.getState().FFmpegLoadMode === "on_load") {
+
+        if (PreferenceContext.getState().FFmpegLoadMode === "on_load")
             respond.postMessage({ type: Messages.PreloadFFmpeg })
-        }
+        
         return
     }
 
-    if (typeof data === 'object' && FORWARDED_MESSAGES.has(data.type)) {
+    if (typeof data === 'object' && FORWARDED_MESSAGES.has(data.type))
         respond?.postMessage(data)
-    }
 })

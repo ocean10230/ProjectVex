@@ -30,6 +30,9 @@ const Promises = {
     URL: DynamicPromise<string>(),
     Format: DynamicPromise<string>(),
     FileName: DynamicPromise<string | null>(),
+    ExtraArgs: DynamicPromise<string | null>(),
+    RemuxContainer: DynamicPromise<string | null>(),
+    IsAudio: DynamicPromise<boolean>(),
     Evaluate: DynamicPromise<string>(),
     Settings: DynamicPromise<DownloaderSettings>()
 
@@ -58,6 +61,9 @@ const Receive = (event: MessageEvent<any>) => {
             if (message.preloadFFmpeg) LoadFFMpeg().catch(() => {})
             Promises.Format.Resolve(message.format)
             Promises.FileName.Resolve(message.fileNameTemplate ?? null)
+            Promises.ExtraArgs.Resolve(message.extraArgs ?? null)
+            Promises.RemuxContainer.Resolve(message.remuxContainer ?? null)
+            Promises.IsAudio.Resolve(Boolean(message.isAudio) || String(message.format || "").startsWith("worstvideo"))
             break
         case Messages.PreloadFFmpeg:
             LoadFFMpeg().catch(() => {})
@@ -81,7 +87,7 @@ async function MainWorker() {
     const pyodide = await GetPyodide()
 
     let IsAudio = false
-    Promises.Format.Promise.then((Format) => { IsAudio = Format.startsWith("worstvideo") })
+    Promises.IsAudio.Promise.then((val) => { IsAudio = val })
 
     // Library initialization
     {
@@ -114,6 +120,9 @@ async function MainWorker() {
         pyodide.globals.set("output_folder", General.OutputFolder)
         pyodide.globals.set("desired_format", Promises.Format.Promise)
         pyodide.globals.set("file_name_template", Promises.FileName.Promise)
+        pyodide.globals.set("extra_args", Promises.ExtraArgs.Promise)
+        pyodide.globals.set("remux_container", Promises.RemuxContainer.Promise)
+        pyodide.globals.set("is_audio_mode", Promises.IsAudio.Promise)
 
         pyodide.setStdin({error: true});
         pyodide.setStdout({raw: (byte) => StandardHandler(Debug, byte, "stdout")})
@@ -155,7 +164,10 @@ async function MainWorker() {
         ? await NativeFS<string[]>("list")
         : pyodide.FS.readdir(General.OutputFolder).filter((f: string) => f !== '.' && f !== '..' )
     
-    const filename = files.find((f: string) => (IsAudio ? f.includes("m4a") || f.includes("webm") : true))
+    const filename =
+        files.find((f: string) => !f.endsWith(".part") && !f.endsWith(".ytdl") && (!IsAudio || /\.(mp3|m4a|opus|flac|wav|ogg|aac|webm)$/i.test(f)))
+        ?? files.find((f: string) => !f.endsWith(".part") && !f.endsWith(".ytdl"))
+        ?? files[0]
     
     if (Config.UseNativeFS) 
         return Request.postMessage({ type: Messages.VideoDownloaded, Name: filename })
@@ -214,13 +226,14 @@ onmessage = event => {
 
         {
             self.AddResolution = (resolution, extension, size, id) => {
-                if (extension.toLowerCase() !== "mp4" || !size) return
+                if (!size || !extension) return
                 const dimensions = resolution.split('x').map(Number)
                 const shortSide = Math.min(...dimensions)
                 if (isNaN(shortSide)) return
                 Request.postMessage({
                     type: Messages.PushVideoQuality,
                     resolution: shortSide,
+                    extension: extension.toLowerCase(),
                     size, id
                 })
             }

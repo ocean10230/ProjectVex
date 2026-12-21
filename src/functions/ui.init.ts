@@ -3,7 +3,8 @@ import { Fetch } from "src/proxy/HttpProxy"
 import { General, Messages, UIConfig } from 'src/Config'
 import { Debugger } from "src/downloader/helper/Debug"
 import { getByteSize } from "./Bytes"
-import { cleanYouTubeUrl } from "./YouTube"
+import { cleanYouTubeUrl, isYoutube } from "./YouTube"
+import axios from "xior"
 
 const { Inset, Width, Height } = UIConfig
 
@@ -61,11 +62,17 @@ const tweenContainerPosition = (el: HTMLElement, pos: Position, scale: ScaleType
 
 const start = async () => {
     if (!globalThis.document) return
-    if (!location.hostname.endsWith("youtube.com")) return alert("This extension is specialized to download videos from Youtube, other platforms that are not focused won't be able to be downloaded")
+    if (document.getElementById("YT-DLP_Container")) return
+    if (!isYoutube(location.hostname)) return alert("This extension is specialized to download videos from Youtube, other platforms that are not focused won't be able to be downloaded")
+   
+    try {
+        await axios.get("https://google.com")
+    }
+    catch {
+        return alert("Your connection might be unstable, please try again later")
+    }
+    
     console.clear()
-
-    const old = document.getElementById("YT-DLP_ProjectVexContainer")
-    if (old) old.remove()
 
     const container = document.createElement("div")
     const iframe = document.createElement("iframe")
@@ -290,6 +297,7 @@ const start = async () => {
                     break
                 }
                 case Messages.ClosePopup:
+                    window.removeEventListener("resize", onResize)
                     container.style.opacity = "0"
 
                     setTimeout(() => {
@@ -309,4 +317,5 @@ const start = async () => {
     document.body.appendChild(container)
 }
 
+;(globalThis as unknown as { __vexStart?: () => Promise<void> }).__vexStart = start
 start()

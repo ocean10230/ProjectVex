@@ -313,7 +313,30 @@
     },
     "confirmation": {
       "title": "Xác nhận",
-      "content": "Bạn có chắc muốn tải file {{type}} dưới định dạng này không? ({{size}} ?"
+      "content": "Bạn có chắc muốn tải file {{type}} nặng {{size}} dưới định dạng này không?"
+    },
+    "advancedOptions": {
+      "title": "Tùy chọn nâng cao",
+      "customFormat": {
+        "title": "Chuỗi định dạng tùy chỉnh",
+        "description": "Để trống hoặc nhập định dạng hợp lệ để ghi đè và gửi xuống worker"
+      },
+      "extraArgs": {
+        "title": "Tham số tải xuống bổ sung",
+        "blockedWarning": "Tham số tùy chỉnh có chứa cờ bị chặn: {{flags}}",
+        "and": "và",
+        "hint": "Một số cờ bị chặn để đảm bảo tương thích, vui lòng sử dụng các tùy chọn có sẵn"
+      },
+      "remux": {
+        "title": "Chuyển đổi định dạng",
+        "description": "Tự động chuyển đổi loại tệp (m4a -> mp3)",
+        "audioOnly": "Tùy chọn chỉ dành cho âm thanh",
+        "original": "Gốc"
+      },
+      "filtering": {
+        "title": "Lọc phần mở rộng tệp",
+        "description": "Cho phép hiển thị các định dạng ít phổ biến như opus, webm, v.v."
+      }
     }
   },
   "validation": {

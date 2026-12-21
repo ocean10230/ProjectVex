@@ -22,14 +22,10 @@
     .page-wrapper .splash_screen .title {
         @apply flex items-center gap-2 text-red-500 text-2xl font-semibold
     }
-
-    .page-wrapper .splash_screen .content {
-        @apply w-1/2 text-center text-text/85
-    }
 }
 
 @layer components {
-    .type-switch { @apply flex items-center p-0.5 rounded-lg bg-linear-135 from-s1 to-s2 transition-colors duration-250 shrink-0 w-full }
+    .type-switch { @apply flex items-center p-0.5 rounded-lg bg-linear-135 from-s1 to-s2 transition-colors duration-250 w-full }
     .type-switch .selected { @apply rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-primary to-secondary text-accent-text }
     .type-switch .unselected { @apply rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-bg2 to-bg2 }
     .type-swtich .selected, .type-switch .unselected { @apply transition-colors duration-200 cursor-pointer }

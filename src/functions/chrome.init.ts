@@ -6,7 +6,13 @@ chrome.action?.onClicked.addListener((tab) => {
     chrome.scripting.executeScript({
         target: { tabId: tab.id },
         func: (fileUrl) => {
-            setTimeout(() => import(fileUrl), 0)
+            if (document.getElementById("YT-DLP_Container")) return
+            const starter = (globalThis as unknown as { __vexStart?: () => void }).__vexStart
+            if (typeof starter === "function") {
+                starter()
+            } else {
+                setTimeout(() => import(fileUrl), 0)
+            }
         },
 
         args: [chrome.runtime.getURL("/scripts/script.js")],

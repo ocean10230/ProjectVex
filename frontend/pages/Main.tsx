@@ -1,4 +1,4 @@
-import { Download, XCircle, Loader2 } from 'lucide-react'
+import { Download, XCircle, Loader2, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence } from 'framer-motion'
@@ -18,6 +18,8 @@ import { IsDevelopment } from 'hooks/utilities/Development'
 import { HandleDownload } from 'functions/Download'
 import { MOCK_QUALITIES, THUMBNAIL_VARIANTS } from 'frontend/static/Video'
 import { FileTypeSwitch } from 'frontend/components/ui/pages/FileTypeSwitch'
+import { ModalContext } from 'hooks/utilities/Modal'
+import { AdvancedOptionsPrompt } from 'components/ui/prompt/AdvancedOptionsPrompt'
 
 export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
     const { t } = useTranslation()
@@ -27,6 +29,7 @@ export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
     const useNativeFS = Preferences((state) => state.UseNativeFS)
     const allowHighResWithNativeFS = Preferences((state) => state.AllowHighResWithNativeFS)
     const allowLargeFilesWithNativeFS = Preferences((state) => state.AllowLargeFilesWithNativeFS)
+    const disableUncommonFiltering = Preferences((state) => state.DisableUncommonFiltering)
     const setDownloadedQualityID = VideoData((state) => state.setDownloadedQualityID)
     const setSelectionId = VideoData((state) => state.setSelectionId)
     
@@ -77,33 +80,39 @@ export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
         () => qualities
             .filter((q): q is VideoQuality =>
                 q.type === "video" &&
+                (disableUncommonFiltering || q.extension.toLowerCase() === "mp4") &&
                 (allowHighRes || q.resolution <= 1080) &&
                 (allowLargeFiles || q.size <= maxFileSize)
             )
             .sort((a, b) => b.resolution - a.resolution),
-        [qualities, allowHighRes, allowLargeFiles]
+        [qualities, allowHighRes, allowLargeFiles, disableUncommonFiltering]
     )
 
     const audioQualities = useMemo(
         () => qualities
             .filter((q): q is AudioQuality =>
                 q.type === "audio" &&
+                (disableUncommonFiltering || ["m4a", "mp3", "aac"].includes(q.extension.toLowerCase())) &&
                 (allowLargeFiles || q.size <= maxFileSize)
             )
             .sort((a, b) => b.bitrate - a.bitrate),
-        [qualities, allowLargeFiles]
+        [qualities, allowLargeFiles, disableUncommonFiltering]
     )
 
     useEffect(() => {
         if (videoQualities.length > 0 && !videoQualities.some(q => q.id === selectedVideoId)) {
-            const pick = defaultQuality === "Lightest" ? videoQualities[videoQualities.length - 1] : videoQualities[0]
+            const pick = defaultQuality === "Lightest"
+                ? videoQualities[videoQualities.length - 1]
+                : videoQualities[0]
             setSelectedVideoId(pick.id)
         }
         if (audioQualities.length > 0 && !audioQualities.some(q => q.id === selectedAudioId)) {
-            const pick = defaultQuality === "Lightest" ? audioQualities[audioQualities.length - 1] : audioQualities[0]
+            const pick = defaultQuality === "Lightest"
+                ? audioQualities[audioQualities.length - 1]
+                : audioQualities[0]
             setSelectedAudioId(pick.id)
         }
-    }, [qualities, defaultQuality])
+    }, [qualities, defaultQuality, disableUncommonFiltering])
 
     const currentQualities = type === "video" ? videoQualities : audioQualities
     const currentSelection = type === "thumbnail" ? selectedThumbnailId : type === "video" ? selectedVideoId : selectedAudioId
@@ -122,10 +131,49 @@ export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
 
     const navigate = useNavigate()
 
+    const openAdvancedModal = () => {
+        const modal = ModalContext.getState()
+        modal.SetContent({
+            Title: t("modals.advancedOptions.title"),
+            Content: <AdvancedOptionsPrompt type={type} />,
+            CloseButton: true,
+            Actions: [
+                <button
+                    key="cancel"
+                    type="button"
+                    className="btn secondary"
+                    onClick={() => modal.SetDisplay(false)}
+                >
+                    {t("common.cancel")}
+                </button>,
+                <button
+                    key="save"
+                    type="submit"
+                    form="vex-advanced-options-form"
+                    className="accent"
+                >
+                    {t("common.save")}
+                </button>,
+            ],
+        })
+        modal.SetDisplay(true, false)
+    }
+
     return (
         <div className="sidebar">
             <div className="wrapper">
-                <FileTypeSwitch type={type} onChange={setType} />
+                <div className="flex items-center gap-1">
+                    <FileTypeSwitch type={type} onChange={setType} />
+                    <button
+                        type="button"
+                        className="p-1.5"
+                        onClick={openAdvancedModal}
+                        title={t("modals.advancedOptions.title")}
+                    >
+                        <SlidersHorizontal className="size-4" />
+                    </button>
+                </div>
+                
 
                 <div className="container">
                     <AnimatePresence mode="wait">

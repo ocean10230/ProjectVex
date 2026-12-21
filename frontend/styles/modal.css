@@ -8,11 +8,16 @@
     }
 
     .modal {
-        @apply bg-s1 pointer-events-auto p-3 rounded-2xl border border-muted/10 w-84 min-h-40 max-h-88 flex flex-col;
+        @apply relative bg-s1 pointer-events-auto rounded-2xl border border-muted/10 w-84 min-h-40 max-h-88 flex flex-col overflow-hidden;
     }
 
     .modal-header {
-        @apply flex items-center justify-between border-b border-muted/20 pb-2;
+        @apply relative z-10 shrink-0 p-3 bg-s1 flex items-center justify-between border-b border-muted/20 pb-2;
+    }
+
+    .modal-header::before {
+        @apply bg-linear-to-b from-s1 to-transparent w-full h-4 absolute left-0 top-full pointer-events-none;
+        content: "";
     }
 
     .modal-title {
@@ -24,10 +29,15 @@
     }
 
     .modal-body {
-        @apply text-sm mt-2 mb-4 flex-1 text-text/80;
+        @apply p-3 text-sm flex-1 min-h-0 overflow-y-auto text-text/80;
     }
 
     .modal-actions {
-        @apply flex items-center justify-end gap-1.5;
+        @apply relative z-10 shrink-0 p-3 flex items-center justify-end gap-1.5 bg-s1 pt-1;
+    }
+
+    .modal-actions::before {
+        @apply bg-linear-to-t from-s1 to-transparent w-full h-4 absolute left-0 bottom-full pointer-events-none;
+        content: "";
     }
 }

@@ -314,6 +314,29 @@
     "confirmation": {
       "title": "Confirmation",
       "content": "Are you sure that you want to download {{size}} of {{type}} in {{extension}}?"
+    },
+    "advancedOptions": {
+      "title": "Advanced Options",
+      "customFormat": {
+        "title": "Custom format string",
+        "description": "Leave this empty or enter a valid format string to override and pass down to the worker"
+      },
+      "extraArgs": {
+        "title": "Extra downloader arguments",
+        "blockedWarning": "Your custom arguments contain blocked flags: {{flags}}",
+        "and": "and",
+        "hint": "Some flags are blocked due to compatibility reasons, please use the available options instead"
+      },
+      "remux": {
+        "title": "Remux container",
+        "description": "Automatic file type conversion (m4a -> mp3)",
+        "audioOnly": "Audio-exclusive option",
+        "original": "Original"
+      },
+      "filtering": {
+        "title": "File extensions filtering",
+        "description": "Allow displaying uncommon containers like opus, webm, etc"
+      }
     }
   },
   "validation": {

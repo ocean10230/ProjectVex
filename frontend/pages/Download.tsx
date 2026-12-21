@@ -40,7 +40,7 @@ const GetConsoleIcon = (text: string, t: (key: string, opts?: Record<string, unk
 export function VideoDownloading() {
     const { t } = useTranslation()
     const logEndRef = useRef<HTMLDivElement>(null)
-    const { selected_media, video, Qualities, selection_id } = VideoData()
+    const { selected_media, video, Qualities, selection_id, customFormat, extraArgs, remuxContainer } = VideoData()
 
     const { SaveHistory, CloseOnCompletion, UseCustomFileNameTemplate, FileNameTemplate, FFmpegLoadMode } = PreferenceContext()
     const Compacted = ThemeContext(state => state.Compacted)
@@ -48,12 +48,21 @@ export function VideoDownloading() {
     
     const history = UseHistory()
 
-    useEffect(() => window.postMessage({
-        type: Messages.DownloadVideo,
-        format: selected_media,
-        fileNameTemplate: UseCustomFileNameTemplate ? FileNameTemplate : null,
-        preloadFFmpeg: FFmpegLoadMode === "on_download" || FFmpegLoadMode === "on_load",
-    }, "*"), [])
+    useEffect(() => {
+        const selectedQuality = Qualities.find(q => q.id === selection_id)
+        const isAudio = selectedQuality?.type === "audio"
+        const activeRemux = isAudio && remuxContainer !== "Original" ? remuxContainer : null
+
+        window.postMessage({
+            type: Messages.DownloadVideo,
+            format: customFormat.trim() || selected_media,
+            fileNameTemplate: UseCustomFileNameTemplate ? FileNameTemplate : null,
+            extraArgs: extraArgs.trim() || null,
+            remuxContainer: activeRemux,
+            isAudio,
+            preloadFFmpeg: FFmpegLoadMode === "on_download" || FFmpegLoadMode === "on_load" || Boolean(activeRemux),
+        }, "*")
+    }, [])
     useEffect(() => logEndRef.current?.scrollIntoView({ behavior: "auto" }) , [logs.logs.length])
 
     useEffect(() => {

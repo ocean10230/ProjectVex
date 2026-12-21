@@ -314,6 +314,29 @@
     "confirmation": {
       "title": "Confirmación",
       "content": "¿Seguro que deseas descargar {{size}} de {{type}} en formato {{extension}}?"
+    },
+    "advancedOptions": {
+      "title": "Opciones avanzadas",
+      "customFormat": {
+        "title": "Cadena de formato personalizada",
+        "description": "Déjalo vacío o ingresa un formato válido para sobrescribir y pasarlo al worker"
+      },
+      "extraArgs": {
+        "title": "Argumentos adicionales de descarga",
+        "blockedWarning": "Tus argumentos personalizados contienen opciones bloqueadas: {{flags}}",
+        "and": "y",
+        "hint": "Algunas opciones están bloqueadas por compatibilidad; por favor usa las opciones disponibles"
+      },
+      "remux": {
+        "title": "Contenedor de remux",
+        "description": "Conversión automática de tipo de archivo (m4a -> mp3)",
+        "audioOnly": "Opción exclusiva para audio",
+        "original": "Original"
+      },
+      "filtering": {
+        "title": "Filtrado de extensiones",
+        "description": "Permitir mostrar contenedores poco comunes como opus, webm, etc."
+      }
     }
   },
   "validation": {

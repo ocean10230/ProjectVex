@@ -343,9 +343,8 @@ export default function CustomCSSSection() {
                             }}
                             onDrop={(e) => {
                                 e.preventDefault()
-                                if (dragIndex !== null && dragIndex !== index) {
-                                    ReorderLayer(dragIndex, index)
-                                }
+                                if (dragIndex !== null && dragIndex !== index) ReorderLayer(dragIndex, index)
+                                
                                 setDragIndex(null)
                                 setDragOverIndex(null)
                             }}

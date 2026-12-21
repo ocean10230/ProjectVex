@@ -22,6 +22,7 @@ declare interface PreferenceState {
     AllowLargeFilesWithNativeFS: boolean
     FFmpegLoadMode: FFmpegLoadingMode
     Language: LanguageCode
+    DisableUncommonFiltering: boolean
 
     SetYoutubeApiKey: (YoutubeApiKey: string) => void
     SetConfirmation: (Confirmation: boolean) => void
@@ -40,5 +41,6 @@ declare interface PreferenceState {
     SetAllowLargeFilesWithNativeFS: (AllowLargeFilesWithNativeFS: boolean) => void
     SetFFmpegLoadMode: (FFmpegLoadMode: FFmpegLoadingMode) => void
     SetLanguage: (Language: LanguageCode) => void
+    SetDisableUncommonFiltering: (DisableUncommonFiltering: boolean) => void
     ResetSettings: () => void
 }

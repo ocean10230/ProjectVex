@@ -27,4 +27,11 @@ declare interface VideoStateManager {
     pyodide_loaded?: boolean
     selected_media: string
     selection_id: string
+
+    customFormat: string
+    extraArgs: string
+    remuxContainer: string
+    setCustomFormat: (customFormat: string) => void
+    setExtraArgs: (extraArgs: string) => void
+    setRemuxContainer: (remuxContainer: string) => void
 }

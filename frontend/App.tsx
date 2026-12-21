@@ -22,9 +22,7 @@ export function App() {
     const language = PreferenceContext((state) => state.Language)
 
     useEffect(() => {
-        if (language && i18n.language !== language) {
-            void i18n.changeLanguage(language)
-        }
+        if (language && i18n.language !== language) i18n.changeLanguage(language)
         document.documentElement.lang = language || 'en'
     }, [language])
 
@@ -41,14 +39,13 @@ export function App() {
                 <HashRouter>
                     <Header />
                     
-                    <Toaster 
+                    <Toaster
                         position="bottom-right"
-                        containerClassName='absolute z-100 pointer-events-none'
+                        containerClassName='toast'
                         containerStyle={{
                             position: "absolute",
                             right: 6,
                             bottom: 7,
-                            
                         }}
                     />
 

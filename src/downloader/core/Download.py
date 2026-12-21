@@ -1,6 +1,7 @@
 import os
 import re
 import io
+import shlex
 import builtins
 import importlib
 import pyodide_http_fork as pyodide_http
@@ -13,7 +14,8 @@ from yt_dlp.postprocessor import ffmpeg
 from yt_dlp import downloader
 from js import (
     FFMpegBridge, Object, Sandbox, AddResolution, AddAudio, SetIsAudio,
-    NativeFSActive, NativeFSWriteChunk, NativeFSClose, NativeFSRename, NativeFSUnlink, NativeFSGetSize, NativeFSStat
+    NativeFSActive, NativeFSWriteChunk, NativeFSClose, NativeFSRename, NativeFSUnlink, NativeFSGetSize, NativeFSStat,
+    FFmpegOutputs,  # NEW: Blob registry from the TS bridge (has / url / release / rename / remove)
 )
 
 def RunSync(func):
@@ -73,6 +75,7 @@ _utils.Popen.run = classmethod(popen_run)
 _utils.Popen.__init__ = patched_init
 _utils.Popen.wait = lambda self, *_: self.returncode
 
+import yt_dlp
 from yt_dlp import YoutubeDL
 
 def live_filter(info, *, incomplete):
@@ -152,6 +155,29 @@ def _is_native_path(path):
 def _rel_name(path):
     return path[len(_OUTPUT_PREFIX):]
 
+# ---------------------------------------------------------------------------
+# NEW: Blob registry mirroring.
+# ffmpeg outputs live as Blobs in JS (FFmpegOutputs) with a 0-byte dummy file in
+# Pyodide's FS. Any rename/remove of that dummy must be mirrored onto the Blob,
+# otherwise the dummy moves but the bytes stay stuck under the old name.
+# ---------------------------------------------------------------------------
+def _out_path(path):
+    try:
+        p = os.fspath(path)
+    except TypeError:
+        return None
+    return p if isinstance(p, str) and p.startswith(_OUTPUT_PREFIX) else None
+
+def _mirror_rename(src, dst):
+    s, d = _out_path(src), _out_path(dst)
+    if s and d:
+        FFmpegOutputs.rename(s, d)
+
+def _mirror_remove(path):
+    p = _out_path(path)
+    if p:
+        FFmpegOutputs.remove(p)
+
 _orig_open = builtins.open
 _orig_rename = os.rename
 _orig_replace = os.replace
@@ -184,19 +210,25 @@ def _patched_rename(src, dst, *args, **kwargs):
     if _is_native_path(src) and _is_native_path(dst):
         RunSync(NativeFSRename(_rel_name(src), _rel_name(dst)))
         return
-    return _orig_rename(src, dst, *args, **kwargs)
+    res = _orig_rename(src, dst, *args, **kwargs)  # moves the dummy
+    _mirror_rename(src, dst)                       # moves the Blob
+    return res
 
 def _patched_replace(src, dst, *args, **kwargs):
     if _is_native_path(src) and _is_native_path(dst):
         RunSync(NativeFSRename(_rel_name(src), _rel_name(dst)))
         return
-    return _orig_replace(src, dst, *args, **kwargs)
+    res = _orig_replace(src, dst, *args, **kwargs)
+    _mirror_rename(src, dst)
+    return res
 
 def _patched_remove(path, *args, **kwargs):
     if _is_native_path(path):
         RunSync(NativeFSUnlink(_rel_name(path)))
         return
-    return _orig_remove(path, *args, **kwargs)
+    res = _orig_remove(path, *args, **kwargs)
+    _mirror_remove(path)
+    return res
 
 def _patched_exists(path):
     if _is_native_path(path):
@@ -261,6 +293,9 @@ with YoutubeDL(ydl_opts) as ydl:
 
     selection = await desired_format
     template = await file_name_template
+    raw_extra_args = await extra_args
+    target_remux = await remux_container
+    audio_flag = await is_audio_mode
 
     if info.get("title"):
         cleaned_title = re.sub(r"#\S+", "", info["title"])
@@ -306,10 +341,45 @@ with YoutubeDL(ydl_opts) as ydl:
         fmt = sel_dict.get("format", "")
         media_type = sel_dict.get("mediaType") or sel_dict.get("type")
 
-    is_audio = (media_type == "audio") or fmt.startswith("worstvideo")
+    is_audio = bool(audio_flag) or (media_type == "audio") or fmt.startswith("worstvideo")
 
     for stale_key in ("requested_formats", "requested_entries", "format", "format_id", "ext", "url"):
         info.pop(stale_key, None)
+
+    if raw_extra_args and isinstance(raw_extra_args, str) and raw_extra_args.strip():
+        blocked_flags = {
+            "-f", "--format",
+            "-o", "--output",
+            "--merge-output-format",
+            "--external-downloader",
+            "--ffmpeg-location",
+            "--paths", "-P",
+        }
+        protected_keys = {
+            "outtmpl", "format", "external_downloader",
+            "hls_prefer_native", "match_filter", "paths",
+        }
+        tokens = shlex.split(raw_extra_args.strip())
+        safe_tokens = []
+        skip_next = False
+        for tok in tokens:
+            if skip_next:
+                skip_next = False
+                if not tok.startswith("-"):
+                    continue
+            flag = tok.split("=", 1)[0]
+            if flag in blocked_flags:
+                if "=" not in tok:
+                    skip_next = True
+                continue
+            safe_tokens.append(tok)
+
+        if safe_tokens:
+            _, _, _, default_parsed_opts = yt_dlp.parse_options([])
+            _, _, _, extra_parsed_opts = yt_dlp.parse_options(safe_tokens)
+            for key, val in extra_parsed_opts.items():
+                if key not in protected_keys and val != default_parsed_opts.get(key):
+                    ydl.params[key] = val
 
     if is_audio:
         SetIsAudio(True)
@@ -341,3 +411,26 @@ with YoutubeDL(ydl_opts) as ydl:
         filepath = merged_path
         if not os.path.exists(filepath):
             filepath = os.path.splitext(filepath)[0] + ".mp4"
+
+    if is_audio and target_remux and isinstance(target_remux, str) and filepath and os.path.exists(filepath):
+        current_ext = os.path.splitext(filepath)[1].lstrip(".").lower()
+        target_ext = target_remux.strip().lower()
+        if target_ext and current_ext != target_ext:
+            pp = ffmpeg.FFmpegExtractAudioPP(ydl, preferredcodec=target_ext)
+            pp_info = dict(video_data)
+            pp_info["filepath"] = filepath
+            pp_info["ext"] = current_ext
+            files_to_delete, updated_info = pp.run(pp_info)
+            new_filepath = updated_info.get("filepath")
+            if new_filepath and os.path.exists(new_filepath):
+                for old_file in files_to_delete:
+                    if old_file and old_file != new_filepath and os.path.exists(old_file):
+                        os.remove(old_file)
+                filepath = new_filepath
+
+    # NEW: if the final file is an ffmpeg output it lives as a Blob, not in Pyodide's FS.
+    # JS should use `output_object_url` when it's not None, else read `filepath` from the FS as before.
+    output_name = os.path.basename(filepath) if filepath else None
+    output_object_url = None
+    if output_name and _out_path(filepath) and FFmpegOutputs.has(output_name):
+        output_object_url = FFmpegOutputs.url(output_name)

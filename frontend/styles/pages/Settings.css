@@ -120,6 +120,10 @@
         shadow-transparent border-transparent hover:bg-s1/30
     }
 
+    .settings .sidebar .tab .icon {
+        @apply compact:hidden transition-colors duration-150 size-4
+    }
+
     .settings .sidebar .tab:not(.selected) {
         @apply text-muted
     }
