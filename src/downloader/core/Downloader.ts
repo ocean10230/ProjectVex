@@ -1,29 +1,17 @@
 import type { PyodideInterface } from 'pyodide'
-
-declare global {
-    interface Window {
-        AddResolution: (Resolution: string, Extension: string, Size: number, ID: string) => void
-        AddAudio: (Bitrate: number, Extension: string, Size: number, ID: string) => void
-
-        FFMpegBridge: any
-        CreateWorker: () => any
-        SetIsAudio: (boolean: boolean) => any
-        Sandbox: (code: string) => any
-        FetchWithProxy: (data: any) => Promise<ProxyResult>
-    }
-}
-
 import { General, Messages } from 'src/Config'
 import { cleanYouTubeUrl } from 'src/functions/YouTube'
 import { ProxyFetch, Response, SpawnWorker } from 'src/proxy/HttpWorker'
 import { Debugger } from 'core/helper/Debug'
-import { StandardHandler } from 'core/helper/STDHandler'
+import { StandardHandler } from 'core/helper/logs/Pyodide'
 import { GetAssets, GetDecompressedModule, GetWheel } from 'core/utility/Assets'
 import { NativeFS, SetNativeFSPort, OnNativeFSResponse } from 'core/utility/NativeFS'
 import { DynamicPromise } from 'core/utility/Promise'
 import { GetPyodide, ResetPyodide } from 'core/helper/Pyodide'
-import { Config, Bridge, LoadFFMpeg, PatchWorker } from 'core/core/FFmpeg'
+import { Config, Bridge, LoadFFMpeg, PatchWorker, FFmpegOutputs, ffmpeg } from 'core/core/FFmpeg'
+
 import PythonScript from "core/core/Download.py?raw"
+import { MEMFS } from '../utility/memfsBridge'
 
 const Debug = new Debugger("Worker")
 const Promises = {
@@ -117,12 +105,12 @@ async function MainWorker() {
     {
         Debug.Log("Setting globals and handlers...")
         pyodide.globals.set("url", await Promises.URL.Promise)
-        pyodide.globals.set("output_folder", General.OutputFolder)
-        pyodide.globals.set("desired_format", Promises.Format.Promise)
-        pyodide.globals.set("file_name_template", Promises.FileName.Promise)
-        pyodide.globals.set("extra_args", Promises.ExtraArgs.Promise)
-        pyodide.globals.set("remux_container", Promises.RemuxContainer.Promise)
-        pyodide.globals.set("is_audio_mode", Promises.IsAudio.Promise)
+        pyodide.globals.set("Destination", General.OutputFolder)
+        pyodide.globals.set("DesiredFormat", Promises.Format.Promise)
+        pyodide.globals.set("OutputTemplate", Promises.FileName.Promise)
+        pyodide.globals.set("ExtraYTDLPArgs", Promises.ExtraArgs.Promise)
+        pyodide.globals.set("DesiredRemuxFormat", Promises.RemuxContainer.Promise)
+        pyodide.globals.set("IsAudioMode", Promises.IsAudio.Promise)
 
         pyodide.setStdin({error: true});
         pyodide.setStdout({raw: (byte) => StandardHandler(Debug, byte, "stdout")})
@@ -158,25 +146,46 @@ async function MainWorker() {
             nativeFSMountPromise,
             new Promise<void>(resolve => setTimeout(resolve, 5000))
         ])
+
+        if (ffmpeg)
+            await ffmpeg.terminate()
     }
 
-    const files = Config.UseNativeFS
-        ? await NativeFS<string[]>("list")
-        : pyodide.FS.readdir(General.OutputFolder).filter((f: string) => f !== '.' && f !== '..' )
-    
-    const filename =
-        files.find((f: string) => !f.endsWith(".part") && !f.endsWith(".ytdl") && (!IsAudio || /\.(mp3|m4a|opus|flac|wav|ogg|aac|webm)$/i.test(f)))
-        ?? files.find((f: string) => !f.endsWith(".part") && !f.endsWith(".ytdl"))
-        ?? files[0]
-    
-    if (Config.UseNativeFS) 
-        return Request.postMessage({ type: Messages.VideoDownloaded, Name: filename })
-    
-    const fileBytes = pyodide.FS.readFile(General.OutputFolder + "/" + filename)
-    const blobURL = URL.createObjectURL(new Blob([fileBytes as BlobPart], { type: "video/mp4" }))
+    if (Config.UseNativeFS) {
+        const files = await NativeFS<string[]>("list")
+        const filename =
+            files.find((f: string) => !f.endsWith(".part") && !f.endsWith(".ytdl") && (!IsAudio || /\.(mp3|m4a|opus|flac|wav|ogg|aac|webm)$/i.test(f)))
+            ?? files.find((f: string) => !f.endsWith(".part") && !f.endsWith(".ytdl"))
+            ?? files[0]
 
-    files.forEach(file => pyodide.FS.unlink(General.OutputFolder + "/" + file))
-    Request.postMessage({ type: Messages.VideoDownloaded, blobURL, Name: filename })
+        return Request.postMessage({ type: Messages.VideoDownloaded, Name: filename })
+    } else {
+        const files = pyodide.FS.readdir(General.OutputFolder).filter((f: string) => f !== '.' && f !== '..' )
+    
+        const filename =
+            files.find((f: string) => !f.endsWith(".part") && !f.endsWith(".ytdl") && (!IsAudio || /\.(mp3|m4a|opus|flac|wav|ogg|aac|webm)$/i.test(f)))
+            ?? files.find((f: string) => !f.endsWith(".part") && !f.endsWith(".ytdl"))
+            ?? files[0]
+
+        const blobURL = self.CurrentFileBlob || pyodide.globals.get("output_object_url") || (
+            MEMFS.Has(filename)
+                ? MEMFS.URL(filename) 
+                : (() => {
+                    const fileBytes = pyodide.FS.readFile(General.OutputFolder + "/" + filename)
+                    return URL.createObjectURL(
+                        new Blob(
+                            [ fileBytes as BlobPart ],
+                            { type: "video/mp4" }
+                        )
+                    )
+                })()
+        )
+        
+        files.forEach(file => pyodide.FS.unlink(General.OutputFolder + "/" + file))
+        Request.postMessage({ type: Messages.VideoDownloaded, blobURL, Name: filename })
+        if (!MEMFS.Has(filename)) MEMFS.Clear()
+    }
+
 }
 
 async function RunMainWorkerWithRetry() {
@@ -186,14 +195,10 @@ async function RunMainWorkerWithRetry() {
 
     for (let attempt = 1; ; attempt++) {
         try {
-            await MainWorker()
-            return
+            return void await MainWorker()
         } catch (e) {
             const message = e instanceof Error ? e.message : String(e)
-            if (!message.includes(DYNAMIC_MODULE_ERROR) || attempt > MAX_PYODIDE_RETRIES) {
-                throw e
-            }
-
+            if (!message.includes(DYNAMIC_MODULE_ERROR) || attempt > MAX_PYODIDE_RETRIES) throw e;
             Debug.Log(`Dynamic module load failed, retrying Pyodide initialization (${attempt}/${MAX_PYODIDE_RETRIES})...`)
             ResetPyodide()
             await new Promise(resolve => setTimeout(resolve, PYODIDE_RETRY_DELAY_MS))
@@ -215,6 +220,7 @@ onmessage = event => {
         {
             self.CreateWorker = SpawnWorker
             self.FFMpegBridge = Bridge
+            self.FFmpegOutputs = FFmpegOutputs
             self.SetIsAudio = (b) => { Config.DisableUnlink = b }
 
             self.Sandbox = async (code) => {

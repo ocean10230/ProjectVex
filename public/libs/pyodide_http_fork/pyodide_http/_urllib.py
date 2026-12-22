@@ -69,14 +69,20 @@ def urlopen(url, *args, **kwargs):
     data = None
     headers = {}
     if isinstance(url, urllib.request.Request):
-        current_jar.add_cookie_header(url)
+        if current_jar is not None:
+            current_jar.add_cookie_header(url)
         method = url.get_method()
         data = url.data
         headers = dict(url.header_items())
         url = url.full_url
 
     request = Request(method, url, headers=headers, body=data)
-    resp = send(request)
+    try:
+        resp = send(request)
+    except urllib.error.URLError:
+        raise
+    except Exception as e:
+        raise urllib.error.URLError(e) from e
     from js import console
     from pyodide.ffi import to_js
 
@@ -91,7 +97,7 @@ def urlopen(url, *args, **kwargs):
                 + b"\n"
                 + "\n".join(
             f"{key}: {value}" for key, value in headers_without_content_length.items()
-        ).encode("ascii")
+        ).encode("latin-1", errors="replace")
                 + b"\n\n"
         )
 
@@ -105,7 +111,7 @@ def urlopen(url, *args, **kwargs):
                 + b"\n"
                 + "\n".join(
             f"{key}: {value}" for key, value in headers_without_content_length.items()
-        ).encode("ascii")
+        ).encode("latin-1", errors="replace")
                 + b"\n\n"
                 + resp.body
         )

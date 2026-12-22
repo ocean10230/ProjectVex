@@ -28,6 +28,8 @@
     "loadingSub": "Quá trình này thường sẽ không mất quá lâu trừ khi có lỗi xảy ra",
     "videoFetchError": "Lỗi lấy thông tin video",
     "videoFetchFallback": "Không thể tải thông tin cho video này.",
+    "liveStreamError": "Không thể tải xuống video này",
+    "liveStreamErrorDesc": "Tính năng tải phiên phát trực tiếp không được hỗ trợ cho tiện ích này.",
     "subscribers": "{{count}} người đăng ký",
     "loading": "Đang tải...",
     "description": "Mô tả"

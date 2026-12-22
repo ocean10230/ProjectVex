@@ -75,7 +75,10 @@ def orig_send(request: Request, stream: bool = False, withCredentials: bool | No
             stream = False
             show_streaming_warning()
         else:
-            result = send_streaming_request(request, withCredentials)
+            try:
+                result = send_streaming_request(request, withCredentials)
+            except _StreamingError:
+                result = None
             if not result:
                 stream = False
             else:
@@ -141,12 +144,21 @@ def dlpro_proxy_send(request: Request, credentials: bool = False):
     }
 
     js_response = run_sync_wrapper(FetchWithProxy(to_js(jsified_request, dict_converter=Object.fromEntries)))
-    headers = dict(Parser().parsestr(js_response["headers"]))
-    
+    headers = dict(Parser().parsestr(js_response["headers"] or ""))
+    body_raw = js_response["body"]
+    if body_raw is None:
+        body = b""
+    elif isinstance(body_raw, (bytes, bytearray)):
+        body = bytes(body_raw)
+    elif hasattr(body_raw, "to_py"):
+        body = bytes(body_raw.to_py())
+    else:
+        body = bytes(body_raw)
+
     return Response(
         status_code=js_response["status_code"],
         headers=headers,
-        body=js_response["body"]
+        body=body
     )
 
 def send(request: Request, stream: bool = False):

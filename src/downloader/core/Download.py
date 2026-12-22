@@ -82,9 +82,9 @@ def live_filter(info, *, incomplete):
     if info.get("is_live"):
         return "Livestreams cannot be downloaded"
 
-os.makedirs(output_folder, exist_ok=True)
+os.makedirs(Destination, exist_ok=True)
 
-_OUTPUT_PREFIX = output_folder.rstrip("/") + "/"
+_OUTPUT_PREFIX = Destination.rstrip("/") + "/"
 _CHUNK_FLUSH_SIZE = 4 * 1024 * 1024
 
 class _NativeFSWritableFile(io.RawIOBase):
@@ -259,7 +259,7 @@ os.path.getsize = _patched_getsize
 os.stat = _patched_stat
 
 ydl_opts = {
-    "outtmpl": output_folder + "/%(title)s.%(ext)s",
+    "outtmpl": Destination + "/%(title)s.%(ext)s",
     "merge_output_format": "mp4",
     "format": "bv*[vcodec^=avc1]+ba[acodec^=m4a]/bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b",
     "verbose": False,
@@ -291,11 +291,11 @@ with YoutubeDL(ydl_opts) as ydl:
             if fmt_id.isdigit() or "original" in note:
                 AddAudio(f.get("abr"), f.get("ext"), size_bytes, fmt_id)
 
-    selection = await desired_format
-    template = await file_name_template
-    raw_extra_args = await extra_args
-    target_remux = await remux_container
-    audio_flag = await is_audio_mode
+    selection = await DesiredFormat
+    template = await OutputTemplate
+    raw_ExtraYTDLPArgs = await ExtraYTDLPArgs
+    target_remux = await DesiredRemuxFormat
+    audio_flag = await IsAudioMode
 
     if info.get("title"):
         cleaned_title = re.sub(r"#\S+", "", info["title"])
@@ -321,13 +321,13 @@ with YoutubeDL(ydl_opts) as ydl:
         if not has_ext:
             safe_tmpl += ".%(ext)s"
 
-        outtmpl_path = output_folder + "/" + safe_tmpl
+        outtmpl_path = Destination + "/" + safe_tmpl
         if isinstance(ydl.params.get("outtmpl"), dict):
             ydl.params["outtmpl"]["default"] = outtmpl_path
         else:
             ydl.params["outtmpl"] = outtmpl_path
     elif is_ad_channel:
-        outtmpl_path = output_folder + "/random_ads.%(ext)s"
+        outtmpl_path = Destination + "/random_ads.%(ext)s"
         if isinstance(ydl.params.get("outtmpl"), dict):
             ydl.params["outtmpl"]["default"] = outtmpl_path
         else:
@@ -346,7 +346,7 @@ with YoutubeDL(ydl_opts) as ydl:
     for stale_key in ("requested_formats", "requested_entries", "format", "format_id", "ext", "url"):
         info.pop(stale_key, None)
 
-    if raw_extra_args and isinstance(raw_extra_args, str) and raw_extra_args.strip():
+    if raw_ExtraYTDLPArgs and isinstance(raw_ExtraYTDLPArgs, str) and raw_ExtraYTDLPArgs.strip():
         blocked_flags = {
             "-f", "--format",
             "-o", "--output",
@@ -359,7 +359,7 @@ with YoutubeDL(ydl_opts) as ydl:
             "outtmpl", "format", "external_downloader",
             "hls_prefer_native", "match_filter", "paths",
         }
-        tokens = shlex.split(raw_extra_args.strip())
+        tokens = shlex.split(raw_ExtraYTDLPArgs.strip())
         safe_tokens = []
         skip_next = False
         for tok in tokens:

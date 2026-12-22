@@ -66,7 +66,7 @@ const start = async () => {
     if (!isYoutube(location.hostname)) return alert("This extension is specialized to download videos from Youtube, other platforms that are not focused won't be able to be downloaded")
    
     try {
-        await axios.get("https://google.com")
+        await axios.get("https://aisenseapi.com/services/v1/ping")
     }
     catch {
         return alert("Your connection might be unstable, please try again later")

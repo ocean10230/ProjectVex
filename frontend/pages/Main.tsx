@@ -130,6 +130,7 @@ export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
     }, [type, currentSelection])
 
     const navigate = useNavigate()
+    const isLiveStream = video?.snippet?.liveBroadcastContent === "live"
 
     const openAdvancedModal = () => {
         const modal = ModalContext.getState()
@@ -157,6 +158,30 @@ export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
             ],
         })
         modal.SetDisplay(true, false)
+    }
+
+    if (isLiveStream) {
+        return (
+            <div className="sidebar">
+                <div className="wrapper">
+                    <div className="flex-1 flex flex-col items-center justify-center text-center px-3 gap-1.5">
+                        <p className="flex items-center gap-2 text-red-500 text-base font-semibold">
+                            <XCircle className="size-5 shrink-0" />
+                            <span>{t("main.liveStreamError")}</span>
+                        </p>
+                        <p className="text-xs text-muted">{t("main.liveStreamErrorDesc")}</p>
+                    </div>
+
+                    <button
+                        disabled
+                        className="w-full mt-3 accent shrink-0"
+                    >
+                        <Download className="size-4 shrink-0" />
+                        <span>{t("main.download")}</span>
+                    </button>
+                </div>
+            </div>
+        )
     }
 
     return (

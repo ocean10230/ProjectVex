@@ -13,12 +13,10 @@ export const Config = {
     DisableUnlink: false,
     Debug: new Debugger("FFMpeg"),
     UseNativeFS: false,
-    /** Legacy: ALSO copy the output into Pyodide's FS (costs a full extra copy). Leave false. */
-    KeepInPyodide: false,
 }
 
 const DATA_URL_HEADER_RE = /^data:_data\/[a-zA-Z]*base64$/
-const B64_CHUNK_CHARS = 4 * 256 * 1024 // 1 MiB of base64 text, MUST be a multiple of 4
+const B64_CHUNK_CHARS = 4 * 256 * 1024
 const textEncoder = new TextEncoder()
 
 const log = (...args: unknown[]) => {
@@ -37,78 +35,17 @@ export const PatchWorker = () => {
     self.Worker = PatchedWorker as unknown as typeof Worker
 }
 
-/* ------------------------------------------------------------------ */
-/* Output registry: ffmpeg results live as Blobs, never in Pyodide     */
-/* ------------------------------------------------------------------ */
+import { BridgeBase, MEMFS } from "core/utility/memfsBridge"
+import { mimeOf } from "core/utility/Files"
 
-const Outputs = new Map<string, Blob>()
-const OutputURLs = new Map<string, Set<string>>()
-
-const MIME: Record<string, string> = {
-    mp4: "video/mp4",
-    webm: "video/webm",
-    mkv: "video/x-matroska",
-    mov: "video/quicktime",
-    m4a: "audio/mp4",
-    mp3: "audio/mpeg",
-    ogg: "audio/ogg",
-    opus: "audio/ogg",
-    wav: "audio/wav",
-    flac: "audio/flac",
-    gif: "image/gif",
-    png: "image/png",
-    jpg: "image/jpeg",
-    jpeg: "image/jpeg",
-    webp: "image/webp",
-}
-const mimeOf = (name: string) => MIME[name.slice(name.lastIndexOf(".") + 1).toLowerCase()] ?? ""
-
-const revokeOutputURLs = (name: string) => {
-    const urls = OutputURLs.get(name)
-    if (!urls) return
-    for (const u of urls) URL.revokeObjectURL(u)
-    OutputURLs.delete(name)
+export const FFmpegOutputs = {
+    has: MEMFS.Has,
+    url: MEMFS.URL,
+    release: MEMFS.Release,
+    rename: MEMFS.Rename,
+    remove: MEMFS.Unlink,
 }
 
-const setOutput = (name: string, blob: Blob) => {
-    // overwriting: old Blob + any URLs pointing at it must die, or they leak
-    revokeOutputURLs(name)
-    Outputs.set(name, blob)
-}
-
-export const HasOutput = (name: string) => Outputs.has(name)
-
-export const GetOutputBlob = (name: string): Blob => {
-    const blob = Outputs.get(name)
-    if (!blob) throw new Error(`No ffmpeg output named ${name}`)
-    return blob
-}
-
-/** Object URL for an ffmpeg output. Tracked, so ReleaseOutput revokes it for you. */
-export const GetOutputURL = (name: string): string => {
-    const url = URL.createObjectURL(GetOutputBlob(name))
-    let set = OutputURLs.get(name)
-    if (!set) OutputURLs.set(name, (set = new Set()))
-    set.add(url)
-    return url
-}
-
-/** Frees the Blob and revokes every URL ever handed out for it. */
-export const ReleaseOutput = (name: string) => {
-    revokeOutputURLs(name)
-    Outputs.delete(name)
-}
-
-export const ReleaseAllOutputs = () => {
-    for (const name of [...OutputURLs.keys()]) revokeOutputURLs(name)
-    Outputs.clear()
-}
-
-/* ------------------------------------------------------------------ */
-/* Data URL / fetch helpers                                            */
-/* ------------------------------------------------------------------ */
-
-/** Returns the index of the first base64 char if `s` is one of our data URLs, else -1. O(header), not O(n). */
 const dataUrlPayloadStart = (s: string): number => {
     const comma = s.indexOf(",")
     if (comma < 0 || comma > 64) return -1
@@ -116,7 +53,6 @@ const dataUrlPayloadStart = (s: string): number => {
 }
 
 const decodeBase64Chunk = (chunk: string): Uint8Array => {
-    // Native decoder (no intermediate binary string) when the browser has it
     const native = (Uint8Array as unknown as { fromBase64?: (s: string) => Uint8Array }).fromBase64
     if (native) return native.call(Uint8Array, chunk)
 
@@ -126,7 +62,6 @@ const decodeBase64Chunk = (chunk: string): Uint8Array => {
     return bytes
 }
 
-/** Chunked decode: never allocates one giant buffer, Blob just stitches the parts together. */
 const base64ToBlob = (src: string, start: number): Blob => {
     const parts: BlobPart[] = []
     for (let i = start; i < src.length; i += B64_CHUNK_CHARS)
@@ -147,13 +82,8 @@ const fetchAsBlob = async (file: string | URL | File | Blob): Promise<Blob> => {
     return res.blob()
 }
 
-/** Anything (data url / url / Blob) -> object URL. Caller must URL.revokeObjectURL() when done. */
 export const ToObjectURL = async (src: string | URL | File | Blob): Promise<string> =>
     URL.createObjectURL(await fetchAsBlob(src))
-
-/* ------------------------------------------------------------------ */
-/* Loader                                                              */
-/* ------------------------------------------------------------------ */
 
 export const LoadFFMpeg = (): Promise<FFmpeg> => {
     if (!loadPromise) {
@@ -164,7 +94,6 @@ export const LoadFFMpeg = (): Promise<FFmpeg> => {
             Config.Debug.Log("Decompressing and loading FFMpeg")
             let wasmURL = (await GetDecompressedModule("/libs/ffmpeg/ffmpeg-core.wasm.br")) as string
 
-            // If we got a (huge) data URL, swap it for a tiny object URL so the string can be GC'd
             let tempObjectURL: string | null = null
             if (typeof wasmURL === "string" && wasmURL.startsWith("data:")) {
                 tempObjectURL = await ToObjectURL(wasmURL)
@@ -232,14 +161,12 @@ async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joint_
             const basename = cleanPath.slice(cleanPath.lastIndexOf("/") + 1)
 
             if (!mountTasks.has(basename)) {
-                const stored = cleanPath.startsWith(outPrefix) ? Outputs.get(basename) : undefined
+                const stored = cleanPath.startsWith(outPrefix) ? BridgeBase.Files.Blobs.get(basename) : undefined
 
                 if (stored) {
-                    // 0. Previous ffmpeg output -> mount the Blob directly, zero copies, no Pyodide
                     log(`mounting stored output ${basename} into FFmpeg /input/${basename}`)
                     mountTasks.set(basename, Promise.resolve({ name: basename, data: stored }))
                 } else if (useNativeFS && cleanPath.startsWith(outPrefix)) {
-                    // 1. NativeFS source -> fetch File handle snapshot from content script
                     mountTasks.set(
                         basename,
                         NativeFS<File>("getFile", { name: basename }).then((file) => ({
@@ -248,21 +175,12 @@ async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joint_
                         }))
                     )
                 } else {
-                    // 2. Pyodide MEMFS source -> wrap in Blob and immediately unlink from Pyodide
-                    // so only ONE copy exists in memory while FFmpeg reads it via WORKERFS.
                     log(`mounting ${cleanPath} from Pyodide into FFmpeg /input/${basename}`)
                     const node = pyodide.FS.lookupPath(cleanPath).node
-                    // contents.length is CAPACITY in MEMFS, usedBytes is the real size
                     const size: number = node.contents.length
                     const blob = new Blob([node.contents.subarray(0, size) as BlobPart])
 
-                    const unlinkable =
-                        unlinkFromPyodide &&
-                        !Config.DisableUnlink &&
-                        !cleanPath.endsWith(".m4a") &&
-                        !cleanPath.endsWith(".webm")
-
-                    if (unlinkable) pyodide.FS.unlink(cleanPath)
+                    if (unlinkFromPyodide && !Config.DisableUnlink) pyodide.FS.unlink(cleanPath)
 
                     mountTasks.set(basename, Promise.resolve({ name: basename, data: blob }))
                 }
@@ -358,6 +276,12 @@ async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joint_
 
             try {
                 code = mode === "ffmpeg" ? await ff.exec(args) : await ff.ffprobe(args)
+            } catch (crash) {
+                // a crashed/OOM wasm instance stays broken: throw it away so the next call reloads
+                ff.terminate()
+                loadPromise = null
+                ffmpeg = undefined
+                throw crash
             } finally {
                 ff.off("log", onLog)
                 if (onProgress) ff.off("progress", onProgress)
@@ -367,26 +291,24 @@ async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joint_
                 log(`${mode} command failed with code ${code}`)
             } else if (hasOutputFile) {
                 const outData = await ff.readFile(lastArg)
-                const bytes = typeof outData === "string" ? textEncoder.encode(outData) : outData
+                // drop ffmpeg's copy BEFORE doing anything else
+                await ff.deleteFile(lastArg).catch(() => {})
+
+                const bytes = (typeof outData === "string" ? textEncoder.encode(outData) : outData) as Uint8Array<ArrayBuffer>
 
                 if (useNativeFS) {
                     log(`writing file ${lastArg} from ffmpeg to NativeFS`)
-                    // only copy if the view doesn't cover its whole buffer (can't transfer a partial buffer)
+                    // only copy if the view doesn't cover its whole buffer
                     const transferable =
                         bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
                             ? bytes
                             : bytes.slice()
-                    await NativeFS("writeFile", { name: lastArg, data: transferable }, [
-                        transferable.buffer as ArrayBuffer,
-                    ])
+                    await NativeFS("writeFile", { name: lastArg, data: transferable }, [transferable.buffer])
                 } else {
                     log(`storing ${lastArg} as Blob (${bytes.byteLength} bytes)`)
-                    if (Config.KeepInPyodide) {
-                        // legacy path: extra copy, needed only if Python reads the file from its FS
-                        pyodide.FS.writeFile(`${outPrefix}${lastArg}`, bytes.slice())
-                    }
-                    // Blob owns its own storage (browser can disk-back it); `bytes` is GC-able after this
-                    setOutput(lastArg, new Blob([bytes as BlobPart], { type: mimeOf(lastArg) }))
+                    MEMFS.Set({ Name: lastArg, Blob: new Blob([bytes], { type: mimeOf(lastArg) }) })
+                    // 0-byte placeholder so yt-dlp can stat/rename it
+                    pyodide.FS.writeFile(`${outPrefix}${lastArg}`, new Uint8Array(0))
                 }
             }
         } finally {

@@ -28,6 +28,8 @@
     "loadingSub": "Esto no debería tardar mucho a menos que ocurra algún problema",
     "videoFetchError": "Error al obtener el video",
     "videoFetchFallback": "No se pudo cargar la información de este video.",
+    "liveStreamError": "No se pueden descargar transmisiones en vivo",
+    "liveStreamErrorDesc": "Las transmisiones en directo no son compatibles. Espera a que termine para descargarla.",
     "subscribers": "{{count}} suscriptores",
     "loading": "Cargando...",
     "description": "Descripción"

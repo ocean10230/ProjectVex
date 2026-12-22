@@ -2,7 +2,7 @@ export const General = {
     OutputFolder: "/yt-dlp",
 
     ShowLogs: {
-        FFMpeg: false,
+        FFMpeg: true,
         Messages: false,
         Frontend: false,
         Proxies: false,
@@ -15,6 +15,7 @@ export const General = {
 export const Messages = {
     VideoDownloaded: "Downloaded",
     VideoURL: "TargetedVideoURL",
+    Downloaded: "DownloadedToSystem",
 
     PushVideoQuality: "AddResolution",
     PushAudioQuality: "AddAudio",

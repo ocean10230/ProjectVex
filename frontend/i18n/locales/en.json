@@ -28,6 +28,8 @@
     "loadingSub": "This should really take long unless something wrong happens",
     "videoFetchError": "Video fetch error",
     "videoFetchFallback": "Could not load information for this video.",
+    "liveStreamError": "Livestreams cannot be downloaded",
+    "liveStreamErrorDesc": "Live broadcasts are not supported. Wait until the stream has ended to download it.",
     "subscribers": "{{count}} subscribers",
     "loading": "Loading...",
     "description": "Description"
