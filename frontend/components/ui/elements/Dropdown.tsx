@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion"
 import { ChevronDown } from "lucide-react"
 import { useEffect, useRef, useState } from "preact/hooks"
-import Transition from "motion/Transition"
+import Transition from "frontend/manager/motion/Transition"
 
 export default function Dropdown({ options, value, onChange, className }: DropdownProps & { className?: string }) {
     const [isOpen, setIsOpen] = useState(false)

@@ -1,4 +1,4 @@
-import i18n from "frontend/i18n"
+import i18n from "src/i18n"
 
 export const FormatBytes = (bytes: number): string => {
     if (!bytes) return "N/A"

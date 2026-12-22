@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from "lucide-react";
-import Transition from "motion/Transition";
+import Transition from "frontend/manager/motion/Transition";
 
 export const ModalContext = create<ModalInterface>()((set) => ({
     Display: false,

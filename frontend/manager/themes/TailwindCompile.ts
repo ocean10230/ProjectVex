@@ -1,5 +1,5 @@
 import { compile } from "tailwindcss"
-import i18n from "frontend/i18n"
+import i18n from "src/i18n"
 import tailwindIndex from "tailwindcss/index.css?raw"
 import tailwindPreflight from "tailwindcss/preflight.css?raw"
 import tailwindTheme from "tailwindcss/theme.css?raw"

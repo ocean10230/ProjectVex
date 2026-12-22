@@ -12,7 +12,7 @@ import VideoPreviewCard from 'components/ui/pages/data/VideoPreviewCard'
 import { Messages } from 'src/Config'
 import { AnimatePresence, motion } from 'framer-motion'
 import PreferenceContext from 'hooks/preferences/Youtube'
-import Transition from 'motion/Transition'
+import Transition from 'frontend/manager/motion/Transition'
 import ThemeContext from 'hooks/themes/Display'
 
 const handleReturnClick = () => {

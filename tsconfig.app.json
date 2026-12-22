@@ -25,7 +25,7 @@
 
     "paths": {
       "src/*": [ "./src/*" ],
-      "core/*": [ "./src/downloader/*" ],
+      "core/*": [ "./src/main/*" ],
 
       "frontend/*": [ "./frontend/*" ],
       "components/*": [ "./frontend/components/*" ],
@@ -33,7 +33,7 @@
       "hooks/*": [ "./frontend/manager/*" ],
       "pages/*": [ "./frontend/pages/*" ],
       "validation/*": [ "./frontend/functions/validation/*" ],
-      "motion/*": [ "./frontend/motion/*" ],
+      "motion/*": [ "./frontend/manager/motion/*" ],
 
       "react": ["./node_modules/preact/compat/"],
       "react-dom": ["./node_modules/preact/compat/"]

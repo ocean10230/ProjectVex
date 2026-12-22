@@ -1,6 +1,6 @@
 import axios from "xior"
 import { ArrowUpCircle } from "lucide-react"
-import i18n from "frontend/i18n"
+import i18n from "src/i18n"
 import Notify from "components/Notify"
 import { extensionStorage } from "functions/Storage"
 import PreferenceContext from "hooks/preferences/Youtube"

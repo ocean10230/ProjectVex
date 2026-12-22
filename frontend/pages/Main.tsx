@@ -16,7 +16,7 @@ import Preferences from 'hooks/preferences/Youtube'
 import { IsDevelopment } from 'hooks/utilities/Development'
 
 import { HandleDownload } from 'functions/Download'
-import { MOCK_QUALITIES, THUMBNAIL_VARIANTS } from 'frontend/static/Video'
+import { MOCK_QUALITIES, THUMBNAIL_VARIANTS } from 'components/static/Video'
 import { FileTypeSwitch } from 'frontend/components/ui/pages/FileTypeSwitch'
 import { ModalContext } from 'hooks/utilities/Modal'
 import { AdvancedOptionsPrompt } from 'components/ui/prompt/AdvancedOptionsPrompt'

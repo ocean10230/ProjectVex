@@ -3,11 +3,11 @@ import { useTranslation } from "react-i18next"
 import { Check, RotateCcw } from "lucide-react"
 import Switch from "components/ui/elements/Switch"
 import CustomDropdown from "components/ui/elements/Dropdown"
-import CustomCSSSection from "frontend/components/ui/pages/settings/CustomThemes"
+import CustomCSSSection from "components/ui/pages/settings/CustomThemes"
 import ThemeContext from "hooks/themes/Display"
 import Notify from "components/Notify"
-import { PositionGrid } from "frontend/static/Labels"
-import SettingHeader from "frontend/components/SettingHeader"
+import { PositionGrid } from "components/static/Labels"
+import SettingHeader from "components/SettingHeader"
 
 const SCALES: ScaleType[] = ["small", "normal", "large"]
 const THEMES: ThemeType[] = ["dark", "light"]

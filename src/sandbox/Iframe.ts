@@ -6,8 +6,8 @@ let dlurl = DynamicPromise<string>()
 let worker: Worker
 
 let respond: MessagePort
-let worker_port: MessagePort // YT-DLP Worker port
-let proxy: MessagePort       // Fetch proxy port
+let worker_port: MessagePort
+let proxy: MessagePort
 
 const Debug = new Debugger("IFrame")
 

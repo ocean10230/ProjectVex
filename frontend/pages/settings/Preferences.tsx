@@ -5,7 +5,7 @@ import PreferenceContext from "hooks/preferences/Youtube"
 import OptionDescription from "components/ui/pages/settings/SettingsDescription"
 import BetaBadge from "components/layout/BetaBadge"
 import SettingHeader from "frontend/components/SettingHeader"
-import { SUPPORTED_LANGUAGES } from "frontend/i18n"
+import { SUPPORTED_LANGUAGES } from "src/i18n"
 
 export function Preference() {
     const { t } = useTranslation()

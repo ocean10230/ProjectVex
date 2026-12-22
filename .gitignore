@@ -25,3 +25,4 @@ dist-ssr
 
 reference/*
 *.wasm
+node_modules

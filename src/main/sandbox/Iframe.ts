@@ -1,6 +1,6 @@
 import { General, Messages } from 'src/Config'
-import { Debugger } from "src/downloader/helper/Debug"
-import { DynamicPromise } from "src/downloader/utility/Promise"
+import { Debugger } from "core/helper/Debug"
+import { DynamicPromise } from "core/utility/Promise"
 
 let dlurl = DynamicPromise<string>()
 let worker: Worker

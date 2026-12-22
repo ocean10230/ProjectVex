@@ -1,4 +1,4 @@
-import Transition from "motion/Transition"
+import Transition from "frontend/manager/motion/Transition"
 import { Radio } from "components/ui/elements/Radio"
 import { motion } from 'framer-motion'
 

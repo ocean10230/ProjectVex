@@ -1,10 +1,12 @@
-import i18n from "frontend/i18n"
+import { useNavigate } from "react-router-dom"
+import i18n from "src/i18n"
+
 import PreferenceContext from "hooks/preferences/Youtube"
 import { ModalContext } from "hooks/utilities/Modal"
 import { General, Messages } from "src/Config"
-import { GetAvailableMemory } from "./System"
-import { FormatBytes } from "./Format"
-import { useNavigate } from "react-router-dom"
+
+import { GetAvailableMemory } from "functions/System"
+import { FormatBytes } from "functions/Format"
 
 const pickOutputDirectory = () => {
     const useNativeFS = PreferenceContext.getState().UseNativeFS

@@ -2,11 +2,11 @@ import { useEffect } from 'preact/hooks'
 import { Toaster } from 'react-hot-toast'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 
-import i18n from 'frontend/i18n'
+import i18n from 'src/i18n'
 import PreferenceContext from 'hooks/preferences/Youtube'
 
-import Pages from 'frontend/static/PageExports'
-import PageWrapper from 'motion/Wrap'
+import Pages from 'components/static/PageExports'
+import PageWrapper from 'frontend/manager/motion/Wrap'
 
 import Header from 'components/layout/Header'
 
@@ -16,7 +16,7 @@ import DownloadHandlers from 'hooks/downloads/Handler'
 
 import ValidateApiKey from 'validation/ApiValidator'
 import CheckForUpdates from 'validation/UpdateChecker'
-import { MappedRoutes } from 'frontend/static/Routes'
+import { MappedRoutes } from 'components/static/Routes'
 
 export function App() {
     const language = PreferenceContext((state) => state.Language)

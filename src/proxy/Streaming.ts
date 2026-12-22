@@ -1,138 +1,131 @@
 /// <reference lib="webworker" />
 
+// Protocol: int[0] = status (or byte count), int[1] = header/error length, payload at byte 8
 const SUCCESS_HEADER = -1
 const SUCCESS_EOF = -2
 const ERROR_EXCEPTION = -4
 
+const PAYLOAD_OFFSET = 8
+const MIN_BATCH = 256 * 1024
+
+interface Connection {
+    reader: ReadableStreamDefaultReader<Uint8Array> | null // null = no body
+    intBuffer: Int32Array
+    byteBuffer: Uint8Array
+    chunk: Uint8Array // unsent part of the last read
+    pending: Promise<ReadableStreamReadResult<Uint8Array>> | null
+    done: boolean
+}
+
 const encoder = new TextEncoder()
-const connections: Record<number, Connection> = {}
+const connections = new Map<number, Connection>()
 let nextConnectionID = 1
 
-const WriteErr = (intBuffer: Int32Array, byteBuffer: Uint8Array, error: unknown): void => {
-    const message = error instanceof Error ? error.message : String(error)
-    const errorBytes = encoder.encode(message)
-    const len = Math.min(errorBytes.length, byteBuffer.length)
-    byteBuffer.set(errorBytes.subarray(0, len))
-    Atomics.store(intBuffer, 1, len)
-    Atomics.store(intBuffer, 0, ERROR_EXCEPTION)
+const reply = (intBuffer: Int32Array, status: number): void => {
+    Atomics.store(intBuffer, 0, status)
     Atomics.notify(intBuffer, 0)
 }
 
-self.addEventListener("message", async (event: MessageEvent<WorkerMessage>): Promise<void> => {
-    const data = event.data
+const replyError = (intBuffer: Int32Array, byteBuffer: Uint8Array, error: unknown): void => {
+    console.log("Request exception:", error)
+    const bytes = encoder.encode(error instanceof Error ? error.message : String(error))
+    const length = Math.min(bytes.length, byteBuffer.length)
+    byteBuffer.set(bytes.subarray(0, length))
+    Atomics.store(intBuffer, 1, length)
+    reply(intBuffer, ERROR_EXCEPTION)
+}
 
-    if ("close" in data && data.close !== undefined) {
-        const conn = connections[data.close]
+/** Read ahead by one chunk. The catch stops an unhandled rejection if nobody awaits it. */
+const readAhead = (reader: ReadableStreamDefaultReader<Uint8Array>) => {
+    const promise = reader.read()
+    promise.catch(() => {})
+    return promise
+}
 
-        if (conn) {
-            delete connections[data.close]
-            conn.reader.cancel().catch(() => {})
-        }
+const close = (id: number): void => {
+    const conn = connections.get(id)
+    if (!conn) return
+    connections.delete(id)
+    conn.reader?.cancel().catch(() => {})
+}
 
-        return
-    }
-
-    if ("getMore" in data && data.getMore !== undefined) {
-        const conn = connections[data.getMore]
-        if (!conn) return
-
-        const { reader, intBuffer, byteBuffer } = conn
-        const maxBytes = byteBuffer.length
-        let totalWritten = 0
-
-        try {
-            while (totalWritten < maxBytes) {
-                if (!conn.value || conn.curOffset >= conn.value.length) {
-                    const readResponse = conn.nextRead
-                        ? await conn.nextRead
-                        : await reader.read()
-                    conn.nextRead = null
-
-                    if (readResponse.done) {
-                        if (totalWritten > 0) {
-                            conn.done = true
-                            break
-                        }
-                        delete connections[data.getMore]
-                        Atomics.store(intBuffer, 0, SUCCESS_EOF)
-                        Atomics.notify(intBuffer, 0)
-                        return
-                    }
-
-                    conn.value = readResponse.value
-                    conn.curOffset = 0
-                    conn.nextRead = reader.read()
-                }
-
-                const available = conn.value.length - conn.curOffset
-                const spaceLeft = maxBytes - totalWritten
-                const toCopy = Math.min(available, spaceLeft)
-
-                byteBuffer.set(
-                    conn.value.subarray(conn.curOffset, conn.curOffset + toCopy),
-                    totalWritten
-                )
-
-                conn.curOffset += toCopy
-                totalWritten += toCopy
-
-                if (conn.curOffset >= conn.value.length && totalWritten >= 262144)
-                    break
-            }
-
-            if (conn.done && totalWritten === 0) {
-                delete connections[data.getMore]
-                Atomics.store(intBuffer, 0, SUCCESS_EOF)
-                Atomics.notify(intBuffer, 0)
-                return
-            }
-
-            Atomics.store(intBuffer, 0, totalWritten)
-            Atomics.notify(intBuffer, 0)
-        } catch (error) {
-            console.log("Request exception:", error)
-            delete connections[data.getMore]
-            WriteErr(intBuffer, byteBuffer, error)
-        }
-        return
-    }
-
-    const connectionID = nextConnectionID++
-    const intBuffer = new Int32Array(data.buffer)
-    const byteBuffer = new Uint8Array(data.buffer, 8)
+const open = async (url: string, params: RequestInit | undefined, buffer: SharedArrayBuffer): Promise<void> => {
+    const intBuffer = new Int32Array(buffer)
+    const byteBuffer = new Uint8Array(buffer, PAYLOAD_OFFSET)
+    let reader: Connection["reader"] = null
 
     try {
-        const response = await fetch(data.url, data.fetchParams)
-        const headers: [string, string][] = []
-        for (const pair of response.headers.entries()) {
-            headers.push([pair[0], pair[1]])
-        }
+        const response = await fetch(url, params)
+        reader = response.body?.getReader() ?? null
 
-        const headerText = JSON.stringify({
-            headers,
+        const connectionID = nextConnectionID++
+        const header = encoder.encode(JSON.stringify({
+            headers: [...response.headers],
             status: response.status,
-            connectionID
-        })
-        const headerBytes = encoder.encode(headerText)
-        byteBuffer.set(headerBytes)
-        Atomics.store(intBuffer, 1, headerBytes.length)
+            connectionID,
+        }))
+        
+        byteBuffer.set(header)
+        Atomics.store(intBuffer, 1, header.length)
 
-        if (!response.body) throw new Error("Response body is null")
-        const reader = response.body.getReader()
-
-        connections[connectionID] = {
+        connections.set(connectionID, {
             reader, intBuffer, byteBuffer,
-            value: undefined, curOffset: 0,
-            nextRead: reader.read(),
-            done: false
+            chunk: new Uint8Array(0),
+            pending: reader && readAhead(reader),
+            done: !reader, // HEAD / 204 / 304 are fine, just empty
+        })
+        reply(intBuffer, SUCCESS_HEADER)
+    } catch (error) {
+        reader?.cancel().catch(() => {})
+        replyError(intBuffer, byteBuffer, error)
+    }
+}
+
+const getMore = async (id: number): Promise<void> => {
+    const conn = connections.get(id)
+    if (!conn) return
+
+    const { reader, intBuffer, byteBuffer } = conn
+    let written = 0
+
+    try {
+        while (written < byteBuffer.length) {
+            if (conn.chunk.length === 0) {
+                // send what we have once it's a decent size, don't wait on the network
+                if (conn.done || written >= MIN_BATCH) break
+
+                const result = await conn.pending!
+                if (result.done) {
+                    conn.done = true
+                    conn.pending = null
+                    break
+                }
+                conn.chunk = result.value
+                conn.pending = readAhead(reader!)
+            }
+
+            const part = conn.chunk.subarray(0, byteBuffer.length - written)
+            byteBuffer.set(part, written)
+            written += part.length
+            conn.chunk = conn.chunk.subarray(part.length)
         }
 
-        Atomics.store(intBuffer, 0, SUCCESS_HEADER)
-        Atomics.notify(intBuffer, 0)
+        if (written > 0) return reply(intBuffer, written)
+
+        connections.delete(id)
+        reply(intBuffer, SUCCESS_EOF)
     } catch (error) {
-        console.log("Request exception:", error)
-        WriteErr(intBuffer, byteBuffer, error)
+        close(id)
+        replyError(intBuffer, byteBuffer, error)
     }
+}
+
+self.addEventListener("message", (event: MessageEvent<WorkerMessage>) => {
+    const data = event.data
+
+    if ("close" in data && data.close !== undefined) close(data.close)
+    else if ("getMore" in data && data.getMore !== undefined) void getMore(data.getMore)
+    else if ("url" in data) void open(data.url, data.fetchParams, data.buffer as SharedArrayBuffer)
 })
 
 postMessage("ready")

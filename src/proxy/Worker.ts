@@ -2,12 +2,12 @@ import { General, Messages } from 'src/Config'
 import { DynamicPromise } from "core/utility/Promise"
 
 export let Response: null | ReturnType<typeof DynamicPromise<ProxyResult>> = DynamicPromise<ProxyResult>()
-let streaming_worker: Worker
+let Streaming: Worker
 
 export const SpawnWorker = async () => {
-    streaming_worker = new Worker("/scripts/http_stream.js")
-    await new Promise(resolve => { streaming_worker.onmessage = resolve })
-    return streaming_worker
+    Streaming = new Worker("/scripts/http_stream.js")
+    await new Promise(resolve => { Streaming.onmessage = resolve })
+    return Streaming
 }
 
 export const ProxyFetch = async (request: ProxiedFetch, worker: MessagePort) => {

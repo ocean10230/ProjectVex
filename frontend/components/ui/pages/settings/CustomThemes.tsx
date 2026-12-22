@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks"
 import { useTranslation } from "react-i18next"
-import i18n from "frontend/i18n"
+import i18n from "src/i18n"
 import {
     AlertTriangle,
     Check,

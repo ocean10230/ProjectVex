@@ -1,22 +1,23 @@
-import type { PyodideInterface } from 'pyodide'
-import { General, Messages } from 'src/Config'
+import { General, InitializeConfig, Messages } from 'src/Config'
+
 import { cleanYouTubeUrl } from 'src/functions/YouTube'
 import { ProxyFetch, Response, SpawnWorker } from 'src/proxy/HttpWorker'
-import { Debugger } from 'core/helper/Debug'
-import { StandardHandler } from 'src/downloader/helper/debug/Pyodide'
-import { GetAssets, GetDecompressedModule, GetWheel } from 'core/utility/Assets'
-import { NativeFS, SetNativeFSPort, OnNativeFSResponse } from 'src/downloader/utility/handler/NativeFS'
+import { Config, Bridge, LoadFFMpeg, FFmpegOutputs } from 'core/core/FFmpeg'
+
+import { NativeFS, SetNativeFSPort, OnNativeFSResponse } from 'core/utility/handler/NativeFS'
 import { DynamicPromise } from 'core/utility/Promise'
+import { MEMFS } from 'core/utility/handler/memfsBridge'
+import { PatchWorker } from 'core/utility/Worker'
+
+import { Debugger } from 'core/helper/Debug'
 import { GetPyodide, ResetPyodide } from 'core/helper/Pyodide'
-import { Config, Bridge, LoadFFMpeg, FFmpegOutputs, ffmpeg } from 'core/core/FFmpeg'
-import { MEMFS } from '../utility/handler/memfsBridge'
-import { PatchWorker } from '../utility/Worker'
 
-import PythonScript from "core/core/Download.py?raw"
+import { Download, InitGlobal, InitLibs } from './Pyodide'
 
+export let Request: MessagePort
+export const Debug = new Debugger("Worker")
 
-const Debug = new Debugger("Worker")
-const Promises = {
+export const Promises = {
     URL: DynamicPromise<string>(),
     Format: DynamicPromise<string>(),
     FileName: DynamicPromise<string | null>(),
@@ -25,11 +26,7 @@ const Promises = {
     IsAudio: DynamicPromise<boolean>(),
     Evaluate: DynamicPromise<string>(),
     Settings: DynamicPromise<DownloaderSettings>()
-
 }
-
-let Runtime: PyodideInterface
-let Request: MessagePort
 
 const Receive = (event: MessageEvent<any>) => {
     let message = event.data
@@ -42,7 +39,8 @@ const Receive = (event: MessageEvent<any>) => {
             Promises.URL.Resolve(cleanYouTubeUrl(message.dlurl))
             break
         case Messages.ProxyResult:
-            Response?.Resolve(Runtime?.toPy(message.response))
+            GetPyodide().then((Runtime) => Response?.Resolve(Runtime.toPy(message.response)))
+           
             break
         case Messages.SandboxResult:
             Promises.Evaluate.Resolve(message.result)
@@ -67,91 +65,16 @@ const Receive = (event: MessageEvent<any>) => {
     }
 }
 
-const DYNAMIC_MODULE_ERROR = "dynamic module does not define module export function"
-const MAX_PYODIDE_RETRIES = 3
-const PYODIDE_RETRY_DELAY_MS = 500
-
 async function MainWorker() {
     Debug.Log("Loading Python")
-    const wheelsPromise = Promise.all([ GetWheel(Debug, 'yt-dlp'), GetWheel(Debug, 'yt-dlp-ytse') ])
     const pyodide = await GetPyodide()
 
     let IsAudio = false
     Promises.IsAudio.Promise.then((val) => { IsAudio = val })
 
-    // Library initialization
-    {
-        Runtime = pyodide
-        pyodide.FS.mkdirTree("/usr/lib")
-        pyodide.FS.mkdirTree("/lib/python3.12/site-packages/pyodide_http_fork")
-        Request.postMessage({ type: Messages.RuntimeInitialization })
-        Debug.Log("Loading cryptography and HTTP proxy libraries...")
-
-        await Promise.all([
-            ...["libcrypto.so", "libssl.so"].map(async f => {
-                const decompressed = await GetDecompressedModule(`/libs/pyodide/openssl-1.1.1w/${f}.br`, "application/octet-stream", true)
-                pyodide.FS.writeFile(`/usr/lib/${f}`, decompressed)
-            }),
-            ...["__init__.py", "_core.py", "_requests.py", "_streaming.py", "_urllib.py"].map(async f => pyodide.FS.writeFile(
-                `/lib/python3.12/site-packages/pyodide_http_fork/${f}`,
-                await (await fetch(GetAssets(`/libs/pyodide_http_fork/pyodide_http/${f}`))).text()
-            )),
-            pyodide.loadPackage(GetAssets(`/libs/pyodide/openssl-1.1.1w/ssl.whl`))
-        ])
-
-        await pyodide.loadPackage(await wheelsPromise)
-        Debug.Log("Fully initialized python runtime")
-    }
-
-    // Global initialization
-    {
-        Debug.Log("Setting globals and handlers...")
-        pyodide.globals.set("url", await Promises.URL.Promise)
-        pyodide.globals.set("Destination", General.OutputFolder)
-        pyodide.globals.set("DesiredFormat", Promises.Format.Promise)
-        pyodide.globals.set("OutputTemplate", Promises.FileName.Promise)
-        pyodide.globals.set("ExtraYTDLPArgs", Promises.ExtraArgs.Promise)
-        pyodide.globals.set("DesiredRemuxFormat", Promises.RemuxContainer.Promise)
-        pyodide.globals.set("IsAudioMode", Promises.IsAudio.Promise)
-
-        pyodide.setStdin({error: true});
-        pyodide.setStdout({raw: (byte) => StandardHandler(Debug, byte, "stdout")})
-        pyodide.setStderr({raw: (byte) => StandardHandler(Debug, byte, "stderr")})
-    }
-
-    // NativeFS initialization & Execution
-    {
-        const nativeFSMountPromise = Promises.Settings.Promise.then((nativeFSConfig) => {
-            if (nativeFSConfig.useNativeFS) {
-                Config.UseNativeFS = true
-                Debug.Log("Using direct NativeFS streaming at " + General.OutputFolder)
-            }
-        })
-
-        Object.assign(self, {
-            NativeFSActive: () => Config.UseNativeFS,
-            NativeFSWriteChunk: (filename: string, offset: number, data: Uint8Array, truncate: boolean) => {
-                const copy = new Uint8Array(data.byteLength)
-                copy.set(data)
-                return NativeFS("write", { name: filename, offset, data: copy, truncate }, [copy.buffer])
-            },
-            NativeFSClose: (filename: string) => NativeFS("close", { name: filename }),
-            NativeFSRename: (oldName: string, newName: string) => NativeFS("rename", { oldName, newName }),
-            NativeFSUnlink: (filename: string) => NativeFS("unlink", { name: filename }),
-            NativeFSGetSize: (filename: string) => NativeFS<number>("size", { name: filename }),
-            NativeFSStat: (filename: string) => NativeFS<[number, number] | null>("stat", { name: filename })
-        })
-
-        await pyodide.runPythonAsync(PythonScript)
-
-        await Promise.race([
-            nativeFSMountPromise,
-            new Promise<void>(resolve => setTimeout(resolve, 5000))
-        ])
-
-        if (ffmpeg)
-            await ffmpeg.terminate()
-    }
+    await InitLibs(pyodide)
+    await InitGlobal(pyodide)
+    await Download(pyodide)
 
     if (Config.UseNativeFS) {
         const files = await NativeFS<string[]>("list")
@@ -191,10 +114,10 @@ async function RunMainWorkerWithRetry() {
             return void await MainWorker()
         } catch (e) {
             const message = e instanceof Error ? e.message : String(e)
-            if (!message.includes(DYNAMIC_MODULE_ERROR) || attempt > MAX_PYODIDE_RETRIES) throw e;
-            Debug.Log(`Dynamic module load failed, retrying Pyodide initialization (${attempt}/${MAX_PYODIDE_RETRIES})...`)
+            if (!message.includes(InitializeConfig.DYNAMIC_MODULE_ERROR) || attempt > InitializeConfig.MAX_PYODIDE_RETRIES) throw e;
+            Debug.Log(`Dynamic module load failed, retrying Pyodide initialization (${attempt}/${InitializeConfig.MAX_PYODIDE_RETRIES})...`)
             ResetPyodide()
-            await new Promise(resolve => setTimeout(resolve, PYODIDE_RETRY_DELAY_MS))
+            await new Promise(resolve => setTimeout(resolve, InitializeConfig.PYODIDE_RETRY_DELAY_MS))
         }
     }
 }

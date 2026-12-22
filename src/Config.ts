@@ -50,3 +50,9 @@ export const UIConfig = {
 export const APIConfig = {
     REQUEST_TIMEOUT_MS: 10000
 }
+
+export const InitializeConfig = {
+    DYNAMIC_MODULE_ERROR: "dynamic module does not define module export function",
+    MAX_PYODIDE_RETRIES: 3,
+    PYODIDE_RETRY_DELAY_MS: 500
+}

@@ -3,7 +3,7 @@ import { Check, X, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import toast from 'react-hot-toast'
-import Transition from "motion/Transition"
+import Transition from "frontend/manager/motion/Transition"
 
 function NotifyContent({
     message,

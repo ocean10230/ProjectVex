@@ -1,7 +1,7 @@
 import { create } from "zustand"
 import { persist, createJSONStorage, type StateStorage } from "zustand/middleware"
 import { IsDevelopment } from "hooks/utilities/Development"
-import { MOCK_HISTORY } from "frontend/static/History"
+import { MOCK_HISTORY } from "components/static/History"
 
 const chromeLocalStorage: StateStorage = {
     getItem: async (name) => {

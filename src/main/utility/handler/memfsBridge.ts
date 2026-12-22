@@ -24,17 +24,17 @@ export const BridgeBase: BridgeBase = {
     }
 }
 
-const revokeURLs = (key: string) => {
-    const urls = BridgeBase.Files.URL.get(key)
-    if (!urls) return
-    for (const u of urls) URL.revokeObjectURL(u)
-    BridgeBase.Files.URL.delete(key)
-}
-
 export const MEMFS = {
+    Revoke: (key: string) => {
+        const urls = BridgeBase.Files.URL.get(key)
+        if (!urls) return
+        for (const u of urls) URL.revokeObjectURL(u)
+        BridgeBase.Files.URL.delete(key)
+    },
+
     Unlink: (name: string) => {
         const key = BridgeBase.keyOf(name)
-        revokeURLs(key)
+        MEMFS.Revoke(key)
         BridgeBase.Files.Blobs.delete(key)
     },
 
@@ -47,7 +47,7 @@ export const MEMFS = {
         const key = BridgeBase.keyOf(file.Name)
         const existing = BridgeBase.Files.Blobs.get(key)
         if (existing && existing !== file.Blob) {
-            revokeURLs(key)
+            MEMFS.Revoke(key)
         }
         BridgeBase.Files.Blobs.set(key, file.Blob)
     },
@@ -73,20 +73,14 @@ export const MEMFS = {
         const to = BridgeBase.keyOf(dst)
         if (from === to) return
         const blob = BridgeBase.Files.Blobs.get(from)
-        if (!blob) {
-            // a non-blob file overwrote dst, so any old blob there is stale
-            MEMFS.Unlink(to)
-            return
-        }
-        revokeURLs(from)
-        revokeURLs(to)
+        if (!blob) return MEMFS.Unlink(to)
+        MEMFS.Revoke(from)
+        MEMFS.Revoke(to)
         BridgeBase.Files.Blobs.delete(from)
         BridgeBase.Files.Blobs.set(to, blob)
     },
 
-    Release: (name: string) => {
-        MEMFS.Unlink(name)
-    },
+    Release: (name: string) => MEMFS.Unlink(name),
 
     Clear: () => {
         for (const name of [...BridgeBase.Files.URL.keys()]) MEMFS.Unlink(name)

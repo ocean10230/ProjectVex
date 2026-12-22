@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks"
 import axios, { AxiosError } from "xior"
-import i18n from "frontend/i18n"
+import i18n from "src/i18n"
 
 import { General, APIConfig } from "src/Config"
 import { getYouTubeVideoId } from "src/functions/YouTube"

@@ -19,7 +19,7 @@ export const onLog = ({ type, message }: FFmpegLogData, joint_out?: boolean) => 
         chunks.out.push(message)
         log(message)
     } else if (type === "stderr") {
-        ;(joint_out ? chunks.out : chunks.err).push(message)
+        (joint_out ? chunks.out : chunks.err).push(message)
         log(message)
     } else console.warn("unknown log type", type, message)
 }

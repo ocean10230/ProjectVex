@@ -1,9 +1,12 @@
-import { Sandbox } from "src/downloader/sandbox/Evaluate"
-import { Fetch } from "src/proxy/HttpProxy"
 import { General, Messages, UIConfig } from 'src/Config'
-import { Debugger } from "src/downloader/helper/Debug"
-import { getByteSize } from "./Bytes"
-import { cleanYouTubeUrl, isYoutube } from "./YouTube"
+
+import { Sandbox } from "core/sandbox/Evaluate"
+import { Fetch } from "src/proxy/HttpProxy"
+import { Debugger } from "core/helper/Debug"
+
+import { getByteSize } from "src/functions/Bytes"
+import { cleanYouTubeUrl, isYoutube } from "src/functions/YouTube"
+
 import axios from "xior"
 
 const { Inset, Width, Height } = UIConfig

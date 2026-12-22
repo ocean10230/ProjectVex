@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { IsDevelopment } from "hooks/utilities/Development"
-import { MOCK_CONSOLE_STATE } from "frontend/static/Console"
+import { MOCK_CONSOLE_STATE } from "components/static/Console"
 
 export const ConsoleContext = create<ConsoleInterface>()((set) => ({
     ...(IsDevelopment()

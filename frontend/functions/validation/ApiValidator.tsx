@@ -1,5 +1,5 @@
 import axios from "xior"
-import i18n from "frontend/i18n"
+import i18n from "src/i18n"
 import PreferenceContext from "hooks/preferences/Youtube"
 import { openApiKeyModal } from "functions/Video"
 

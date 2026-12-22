@@ -1,4 +1,4 @@
-import Pages from "frontend/static/PageExports"
+import Pages from "components/static/PageExports"
 
 export const MappedRoutes = [
   {

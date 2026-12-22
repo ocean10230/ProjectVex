@@ -13,7 +13,7 @@ export default defineConfig({
         iframe: "iframe.html",
         sandbox: "sandbox.html",
         script: "src/Background.ts",
-        worker: "src/downloader/core/Downloader.ts",
+        worker: "src/main/core/Downloader.ts",
         ui: "src/Render.tsx",
 
         http_stream: "src/proxy/Streaming.ts"
@@ -43,7 +43,7 @@ export default defineConfig({
   resolve: {
     alias: {
       'src': path.resolve(__dirname, 'src'),
-      'core': path.resolve(__dirname, 'src', 'downloader'),      
+      'core': path.resolve(__dirname, 'src', 'main'),      
 
       "frontend": path.resolve(__dirname, 'frontend'),
       "components": path.resolve(__dirname, 'frontend', 'components'),

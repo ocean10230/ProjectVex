@@ -1,10 +1,13 @@
-import { Config } from "src/downloader/core/FFmpeg"
-import { NativeFS } from "./NativeFS"
+import { Config } from "core/core/FFmpeg"
+
+import { GetPyodide } from "core/helper/Pyodide"
+import { log } from "core/helper/debug/FFMpeg"
+
+import { NativeFS } from "core/utility/handler/NativeFS"
+import { BridgeBase } from "core/utility/handler/memfsBridge"
+import { fetchAsBlob } from "core/utility/Blobs"
+
 import { General } from "src/Config"
-import { BridgeBase } from "./memfsBridge"
-import { log } from "src/downloader/helper/debug/FFMpeg"
-import { GetPyodide } from "src/downloader/helper/Pyodide"
-import { fetchAsBlob } from "../Blobs"
 
 const outPrefix = `${General.OutputFolder}/`
 

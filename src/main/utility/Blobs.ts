@@ -1,5 +1,5 @@
 
-import { base64ToBlob, dataUrlPayloadStart } from "./Base64"
+import { base64ToBlob, dataUrlPayloadStart } from "core/utility/Base64"
 
 export const fetchAsBlob = async (file: string | URL | File | Blob): Promise<Blob> => {
     if (file instanceof Blob) return file

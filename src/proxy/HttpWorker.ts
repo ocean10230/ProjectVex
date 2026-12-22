@@ -1,5 +1,5 @@
 import { General, Messages } from 'src/Config'
-import { DynamicPromise } from "src/downloader/utility/Promise"
+import { DynamicPromise } from "core/utility/Promise"
 
 export let Response: null | ReturnType<typeof DynamicPromise<ProxyResult>> = DynamicPromise<ProxyResult>()
 let streaming_worker: Worker
