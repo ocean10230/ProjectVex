@@ -1,10 +1,17 @@
+import { mountLocalInput, mountRemoteInput, mountTasks } from "../utility/handler/MountManager"
+import { chunks, log, onLog, onProgress, setLogHandler } from "core/helper/debug/FFMpeg"
+import { GetAssets, GetDecompressedModule } from "core/utility/Assets"
+import { MEMFS } from "core/utility/handler/memfsBridge"
+import { NativeFS } from "core/utility/handler/NativeFS"
 import { FFmpeg, FFFSType } from "@ffmpeg/ffmpeg"
 import { GetPyodide } from "core/helper/Pyodide"
-import { GetAssets, GetDecompressedModule } from "core/utility/Assets"
-import { NativeFS } from "core/utility/NativeFS"
+import { ToObjectURL } from "../utility/Blobs"
 import { Debugger } from "core/helper/Debug"
-
 import { General } from "src/Config"
+
+import { mimeOf } from "core/utility/Mime"
+
+const textEncoder = new TextEncoder()
 
 let loadPromise: Promise<FFmpeg> | null = null
 export let ffmpeg: FFmpeg | undefined
@@ -15,29 +22,6 @@ export const Config = {
     UseNativeFS: false,
 }
 
-const DATA_URL_HEADER_RE = /^data:_data\/[a-zA-Z]*base64$/
-const B64_CHUNK_CHARS = 4 * 256 * 1024
-const textEncoder = new TextEncoder()
-
-const log = (...args: unknown[]) => {
-    if (General.ShowLogs.FFMpeg) console.log("[FFmpeg]", ...args)
-}
-
-export const PatchWorker = () => {
-    const NativeWorker = self.Worker
-
-    function PatchedWorker(scriptURL: string, options?: WorkerOptions) {
-        return new NativeWorker(scriptURL, { ...options, type: "classic" })
-    }
-
-    PatchedWorker.prototype = NativeWorker.prototype
-    Object.setPrototypeOf(PatchedWorker, NativeWorker)
-    self.Worker = PatchedWorker as unknown as typeof Worker
-}
-
-import { BridgeBase, MEMFS } from "core/utility/memfsBridge"
-import { mimeOf } from "core/utility/Files"
-
 export const FFmpegOutputs = {
     has: MEMFS.Has,
     url: MEMFS.URL,
@@ -45,45 +29,6 @@ export const FFmpegOutputs = {
     rename: MEMFS.Rename,
     remove: MEMFS.Unlink,
 }
-
-const dataUrlPayloadStart = (s: string): number => {
-    const comma = s.indexOf(",")
-    if (comma < 0 || comma > 64) return -1
-    return DATA_URL_HEADER_RE.test(s.slice(0, comma)) ? comma + 1 : -1
-}
-
-const decodeBase64Chunk = (chunk: string): Uint8Array => {
-    const native = (Uint8Array as unknown as { fromBase64?: (s: string) => Uint8Array }).fromBase64
-    if (native) return native.call(Uint8Array, chunk)
-
-    const bin = atob(chunk)
-    const bytes = new Uint8Array(bin.length)
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
-    return bytes
-}
-
-const base64ToBlob = (src: string, start: number): Blob => {
-    const parts: BlobPart[] = []
-    for (let i = start; i < src.length; i += B64_CHUNK_CHARS)
-        parts.push(decodeBase64Chunk(src.slice(i, i + B64_CHUNK_CHARS)) as BlobPart)
-    return new Blob(parts)
-}
-
-const fetchAsBlob = async (file: string | URL | File | Blob): Promise<Blob> => {
-    if (file instanceof Blob) return file
-
-    if (typeof file === "string") {
-        const start = dataUrlPayloadStart(file)
-        if (start >= 0) return base64ToBlob(file, start)
-    }
-
-    const res = await fetch(file)
-    if (!res.ok) throw new Error(`Failed to fetch ${String(file)} (${res.status})`)
-    return res.blob()
-}
-
-export const ToObjectURL = async (src: string | URL | File | Blob): Promise<string> =>
-    URL.createObjectURL(await fetchAsBlob(src))
 
 export const LoadFFMpeg = (): Promise<FFmpeg> => {
     if (!loadPromise) {
@@ -130,13 +75,15 @@ const stripFileScheme = (p: string) => (p.startsWith("file:") ? p.slice(5) : p)
 
 // ffmpeg.wasm is a single instance sharing one /input mount, so calls must not overlap
 let queue: Promise<unknown> = Promise.resolve()
-export function Bridge(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joint_out: boolean) {
-    const run = queue.then(() => BridgeImpl(mode, rawArgs, joint_out))
+export function Bridge(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[]) {
+    const run = queue.then(() => BridgeImpl(mode, rawArgs))
     queue = run.catch(() => {})
     return run
 }
 
-async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joint_out: boolean) {
+async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[]) {
+    setLogHandler(log)
+
     try {
         const [ff, pyodide] = await Promise.all([LoadFFMpeg(), GetPyodide()])
         if (!pyodide || !ff) return
@@ -145,50 +92,9 @@ async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joint_
         const useNativeFS = Config.UseNativeFS
         const outPrefix = `${General.OutputFolder}/`
 
-        const mountTasks = new Map<string, Promise<FFmpegMountTask>>()
-        let tempCount = 0
+        
 
-        const mountRemoteInput = (url: string): string => {
-            const mountName = `temp${tempCount++}`
-            mountTasks.set(
-                mountName,
-                fetchAsBlob(url).then((blob) => ({ name: mountName, data: blob }))
-            )
-            return `/input/${mountName}`
-        }
-
-        const mountLocalInput = (cleanPath: string, unlinkFromPyodide: boolean): string => {
-            const basename = cleanPath.slice(cleanPath.lastIndexOf("/") + 1)
-
-            if (!mountTasks.has(basename)) {
-                const stored = cleanPath.startsWith(outPrefix) ? BridgeBase.Files.Blobs.get(basename) : undefined
-
-                if (stored) {
-                    log(`mounting stored output ${basename} into FFmpeg /input/${basename}`)
-                    mountTasks.set(basename, Promise.resolve({ name: basename, data: stored }))
-                } else if (useNativeFS && cleanPath.startsWith(outPrefix)) {
-                    mountTasks.set(
-                        basename,
-                        NativeFS<File>("getFile", { name: basename }).then((file) => ({
-                            name: basename,
-                            data: file,
-                        }))
-                    )
-                } else {
-                    log(`mounting ${cleanPath} from Pyodide into FFmpeg /input/${basename}`)
-                    const node = pyodide.FS.lookupPath(cleanPath).node
-                    const size: number = node.contents.length
-                    const blob = new Blob([node.contents.subarray(0, size) as BlobPart])
-
-                    if (unlinkFromPyodide && !Config.DisableUnlink) pyodide.FS.unlink(cleanPath)
-
-                    mountTasks.set(basename, Promise.resolve({ name: basename, data: blob }))
-                }
-            }
-
-            return `/input/${basename}`
-        }
-
+        
         if (mode === "ffmpeg") {
             const cleanedArgs: string[] = []
 
@@ -203,6 +109,8 @@ async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joint_
                 if (arg === "-i" && i + 1 < args.length) {
                     cleanedArgs.push("-i")
                     const clean = stripFileScheme(args[++i])
+
+                    
 
                     if (clean.includes("://")) cleanedArgs.push(mountRemoteInput(clean))
                     else if (clean.startsWith("/")) cleanedArgs.push(mountLocalInput(clean, true))
@@ -236,23 +144,7 @@ async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joint_
             }
         }
 
-        const stdoutChunks: string[] = []
-        const stderrChunks: string[] = []
-
-        const onLog = ({ type, message }: FFmpegLogData) => {
-            if (type === "stdout") {
-                stdoutChunks.push(message)
-                log(message)
-            } else if (type === "stderr") {
-                ;(joint_out ? stdoutChunks : stderrChunks).push(message)
-                log(message)
-            } else console.warn("unknown log type", type, message)
-        }
-
-        const onProgress = General.ShowLogs.FFMpeg
-            ? ({ progress, time }: FFmpegProgressData) => log(progress, time)
-            : undefined
-
+    
         const lastArg = args.at(-1) ?? ""
         const hasOutputFile =
             mode === "ffmpeg" && !!lastArg && !lastArg.startsWith("-") && !lastArg.includes(":")
@@ -277,7 +169,6 @@ async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joint_
             try {
                 code = mode === "ffmpeg" ? await ff.exec(args) : await ff.ffprobe(args)
             } catch (crash) {
-                // a crashed/OOM wasm instance stays broken: throw it away so the next call reloads
                 ff.terminate()
                 loadPromise = null
                 ffmpeg = undefined
@@ -307,12 +198,10 @@ async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joint_
                 } else {
                     log(`storing ${lastArg} as Blob (${bytes.byteLength} bytes)`)
                     MEMFS.Set({ Name: lastArg, Blob: new Blob([bytes], { type: mimeOf(lastArg) }) })
-                    // 0-byte placeholder so yt-dlp can stat/rename it
                     pyodide.FS.writeFile(`${outPrefix}${lastArg}`, new Uint8Array(0))
                 }
             }
         } finally {
-            // runs on success AND failure so nothing leaks in the wasm heap
             mountTasks.clear()
             mountedEntries = []
 
@@ -332,7 +221,7 @@ async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joint_
         }
 
         log("FFMpeg command finished")
-        return [stdoutChunks.join(""), stderrChunks.join(""), code] as const
+        return [chunks.out.join(""), chunks.err.join(""), code] as const
     } catch (err) {
         const e = err as Error
         console.warn("[FFmpeg]", e, e.toString())

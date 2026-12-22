@@ -1,7 +1,7 @@
 import { GetPyodide } from "src/downloader/helper/Pyodide"
 import { General } from "src/Config"
 import { GetAssets, GetDecompressedModule } from "src/downloader/utility/Assets"
-import { NativeFS } from "src/downloader/utility/NativeFS"
+import { NativeFS } from "src/downloader/utility/handler/NativeFS"
 import { Debugger } from "src/downloader/helper/Debug"
 
 let corePromise: Promise<FFmpegCoreModule> | null = null

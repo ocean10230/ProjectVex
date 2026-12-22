@@ -3,15 +3,17 @@ import { General, Messages } from 'src/Config'
 import { cleanYouTubeUrl } from 'src/functions/YouTube'
 import { ProxyFetch, Response, SpawnWorker } from 'src/proxy/HttpWorker'
 import { Debugger } from 'core/helper/Debug'
-import { StandardHandler } from 'core/helper/logs/Pyodide'
+import { StandardHandler } from 'src/downloader/helper/debug/Pyodide'
 import { GetAssets, GetDecompressedModule, GetWheel } from 'core/utility/Assets'
-import { NativeFS, SetNativeFSPort, OnNativeFSResponse } from 'core/utility/NativeFS'
+import { NativeFS, SetNativeFSPort, OnNativeFSResponse } from 'src/downloader/utility/handler/NativeFS'
 import { DynamicPromise } from 'core/utility/Promise'
 import { GetPyodide, ResetPyodide } from 'core/helper/Pyodide'
-import { Config, Bridge, LoadFFMpeg, PatchWorker, FFmpegOutputs, ffmpeg } from 'core/core/FFmpeg'
+import { Config, Bridge, LoadFFMpeg, FFmpegOutputs, ffmpeg } from 'core/core/FFmpeg'
+import { MEMFS } from '../utility/handler/memfsBridge'
+import { PatchWorker } from '../utility/Worker'
 
 import PythonScript from "core/core/Download.py?raw"
-import { MEMFS } from '../utility/memfsBridge'
+
 
 const Debug = new Debugger("Worker")
 const Promises = {
@@ -167,19 +169,10 @@ async function MainWorker() {
             ?? files.find((f: string) => !f.endsWith(".part") && !f.endsWith(".ytdl"))
             ?? files[0]
 
-        const blobURL = self.CurrentFileBlob || pyodide.globals.get("output_object_url") || (
-            MEMFS.Has(filename)
-                ? MEMFS.URL(filename) 
-                : (() => {
-                    const fileBytes = pyodide.FS.readFile(General.OutputFolder + "/" + filename)
-                    return URL.createObjectURL(
-                        new Blob(
-                            [ fileBytes as BlobPart ],
-                            { type: "video/mp4" }
-                        )
-                    )
-                })()
-        )
+        const blobURL = self.CurrentFileBlob 
+            || pyodide.globals.get("output_object_url")
+            || (MEMFS.Has(filename) && MEMFS.URL(filename) )
+        
         
         files.forEach(file => pyodide.FS.unlink(General.OutputFolder + "/" + file))
         Request.postMessage({ type: Messages.VideoDownloaded, blobURL, Name: filename })
