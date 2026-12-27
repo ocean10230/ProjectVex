@@ -3,7 +3,6 @@ import Switch from "components/ui/elements/Switch"
 import CustomDropdown from "components/ui/elements/Dropdown"
 import PreferenceContext from "hooks/preferences/Youtube"
 import OptionDescription from "components/ui/pages/settings/SettingsDescription"
-import BetaBadge from "components/layout/BetaBadge"
 import SettingHeader from "frontend/components/SettingHeader"
 import { SUPPORTED_LANGUAGES } from "src/i18n"
 
@@ -91,30 +90,6 @@ export function Preference() {
                     <Switch
                         Checked={Settings.StaticPlaceholders}
                         OnChecked={(v) => Settings.SetStaticPlaceholders(v)}
-                    />
-                </div>
-
-                <div className="option">
-                    <OptionDescription
-                        Title={<p>{t("settings.preference.analytics.title")} <BetaBadge/> </p>}
-                        Description={t("settings.preference.analytics.description")}
-                    />
-                
-                    <Switch
-                        Checked={Settings.SendAnonymizedAnalytics}
-                        OnChecked={(v) => Settings.SetSendAnonymizedAnalytics(v)}
-                    />
-                </div>
-
-                <div className="option">
-                    <OptionDescription
-                        Title={<p>{t("settings.preference.errorReport.title")} <BetaBadge/> </p>}
-                        Description={t("settings.preference.errorReport.description")}
-                    />
-
-                    <Switch
-                        Checked={Settings.AutomaticErrorReport}
-                        OnChecked={(v) => Settings.SetAutomaticErrorReport(v)}
                     />
                 </div>
 

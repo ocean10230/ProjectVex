@@ -132,14 +132,6 @@
         "title": "Espaces réservés statiques",
         "description": "Utilise un bloc squelette pour représenter un élément en chargement"
       },
-      "analytics": {
-        "title": "Envoyer des statistiques anonymisées",
-        "description": "Autoriser l'extension à envoyer des statistiques à notre site web"
-      },
-      "errorReport": {
-        "title": "Rapport d'erreur automatique",
-        "description": "Lorsqu'une erreur survient, envoie la trace et l'erreur à notre serveur si activé"
-      },
       "autoCheckUpdates": {
         "title": "Vérifier les mises à jour",
         "description": "Vérifier automatiquement les nouvelles mises à jour au lancement"

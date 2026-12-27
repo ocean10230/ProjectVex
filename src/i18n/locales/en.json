@@ -132,14 +132,6 @@
         "title": "Static placeholders",
         "description": "Uses a skeleton block to represent a loading item instead of a loading screen"
       },
-      "analytics": {
-        "title": "Send anonymized analytics",
-        "description": "Allow the extension to send analytics for our website"
-      },
-      "errorReport": {
-        "title": "Automatic error report",
-        "description": "When an error occurs, this option will report the trace and the error to our server if it's enabled"
-      },
       "autoCheckUpdates": {
         "title": "Check for updates",
         "description": "Automatically check for new updates on launch"

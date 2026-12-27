@@ -182,7 +182,11 @@ export function VideoDownloading() {
                                 </span>
                                 <span className="text">
                                     {
-                                        Compacted && GetConsoleIcon(displayText, t)
+                                        Compacted && GetConsoleIcon(
+                                            displayText,
+                                            // @ts-ignore
+                                            t
+                                        )
                                     }
                                     {" "}
                                     {

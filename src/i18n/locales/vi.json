@@ -132,14 +132,6 @@
         "title": "Sử dụng ảnh tĩnh",
         "description": "Dùng khung (ảnh tĩnh) thay vì màn hình chờ"
       },
-      "analytics": {
-        "title": "Gửi phân tích",
-        "description": "Cho phép gửi dữ liệu phân tích ẩn danh tới trang web của dự án"
-      },
-      "errorReport": {
-        "title": "Tự động báo cáo lỗi",
-        "description": "Gửi thông tin gỡ lỗi và nguồn gốc lỗi về máy chủ nếu được bật"
-      },
       "autoCheckUpdates": {
         "title": "Kiểm tra cập nhật",
         "description": "Tự động kiểm tra bản cập nhật mới khi khởi chạy"

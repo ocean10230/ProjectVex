@@ -132,14 +132,6 @@
         "title": "静态占位符",
         "description": "使用骨架块代替加载界面来表示加载中的项目"
       },
-      "analytics": {
-        "title": "发送匿名分析",
-        "description": "允许扩展向我们的网站发送分析数据"
-      },
-      "errorReport": {
-        "title": "自动错误报告",
-        "description": "启用后，发生错误时将堆栈跟踪和错误信息发送到服务器"
-      },
       "autoCheckUpdates": {
         "title": "检查更新",
         "description": "启动时自动检查新版本"

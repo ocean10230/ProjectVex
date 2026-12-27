@@ -132,14 +132,6 @@
         "title": "Placeholders estáticos",
         "description": "Usa um bloco esqueleto para representar um item carregando"
       },
-      "analytics": {
-        "title": "Enviar análises anônimas",
-        "description": "Permitir que a extensão envie análises para o nosso site"
-      },
-      "errorReport": {
-        "title": "Relatório de erro automático",
-        "description": "Quando ocorrer um erro, envia o rastreamento e o erro para nosso servidor se ativado"
-      },
       "autoCheckUpdates": {
         "title": "Verificar atualizações",
         "description": "Verificar automaticamente novas atualizações ao iniciar"

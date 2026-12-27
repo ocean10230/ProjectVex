@@ -132,14 +132,6 @@
         "title": "Statische Platzhalter",
         "description": "Verwendet einen Skeleton-Block anstelle eines Ladebildschirms"
       },
-      "analytics": {
-        "title": "Anonymisierte Analysen senden",
-        "description": "Erlaubt der Erweiterung, Analysedaten an unsere Website zu senden"
-      },
-      "errorReport": {
-        "title": "Automatischer Fehlerbericht",
-        "description": "Sendet bei einem Fehler den Stacktrace und die Fehlermeldung an unseren Server"
-      },
       "autoCheckUpdates": {
         "title": "Nach Updates suchen",
         "description": "Beim Start automatisch nach neuen Updates suchen"

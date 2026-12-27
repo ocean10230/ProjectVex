@@ -132,14 +132,6 @@
         "title": "Marcadores estáticos",
         "description": "Usa bloques de esqueleto para representar elementos cargando en lugar de una pantalla de carga"
       },
-      "analytics": {
-        "title": "Enviar analíticas anónimas",
-        "description": "Permitir que la extensión envíe analíticas a nuestro sitio web"
-      },
-      "errorReport": {
-        "title": "Reporte automático de errores",
-        "description": "Cuando ocurre un error, esta opción enviará la traza y el error a nuestro servidor si está activada"
-      },
       "autoCheckUpdates": {
         "title": "Buscar actualizaciones",
         "description": "Buscar nuevas actualizaciones automáticamente al iniciar"
