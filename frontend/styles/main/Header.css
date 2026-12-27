@@ -1,6 +1,6 @@
 @layer base {
     .shell > .wrapper > .header button {
-        @apply text-muted hover:text-text transition-colors duration-200 p-1 size-7 flex items-center justify-center rounded-sm;
+        @apply text-xs text-[color-mix(in_srgb,var(--color-muted),var(--color-text)_20%)] hover:text-text transition-colors duration-200 p-1 size-7 flex items-center justify-center rounded-md;
     }
 
     .shell > .wrapper >.header button svg {
@@ -26,6 +26,6 @@
     }
 
     .shell > .wrapper > .header .back {
-        @apply px-2 w-fit flex items-center gap-0.5;
+        @apply pr-2 w-fit flex items-center gap-0.5;
     }
 }

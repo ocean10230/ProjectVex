@@ -129,7 +129,7 @@
     }
 
     .settings .sidebar .tab.selected {
-        @apply shadow-primary/20 border-border bg-s1 hover:bg-s2
+        @apply shadow-primary/10  border-border bg-s1 hover:bg-s2
     }
 }
 
