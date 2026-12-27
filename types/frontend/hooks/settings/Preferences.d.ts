@@ -1,7 +1,7 @@
 declare type DefaultFormatType = "video" | "audio"
 declare type DefaultQualityType = "Best" | "Lightest"
 declare type FFmpegLoadingMode = "on_demand" | "on_load" | "on_download"
-declare type LanguageCode = "en" | "es" | "vn"
+declare type LanguageCode = "en" | "es" | "vn" | "fr" | "de" | "pt" | "ja" | "ko" | "zh"
 
 declare interface PreferenceState {
     YoutubeApiKey: string

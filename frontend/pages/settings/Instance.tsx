@@ -60,10 +60,14 @@ export function Instance() {
         {
             label: t("settings.instance.fields.memory"),
             value: memory
-                ? t("settings.instance.values.memoryFree", {
-                    available: FormatBytes(memory.availableBytes),
-                    total: FormatBytes(memory.totalBytes),
-                })
+                ? (() => {
+                    const usedBytes = Math.max(0, memory.totalBytes - memory.availableBytes)
+                    return t("settings.instance.values.memoryFree", {
+                        used: usedBytes > 0 ? FormatBytes(usedBytes) : "0GB",
+                        available: FormatBytes(memory.availableBytes),
+                        total: FormatBytes(memory.totalBytes),
+                    })
+                })()
                 : t("common.unknown"),
         },
     ]

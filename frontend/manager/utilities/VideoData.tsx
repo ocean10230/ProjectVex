@@ -26,9 +26,11 @@ export const VideoData = create<VideoStateManager>()((set) => ({
 
     customFormat: "",
     extraArgs: "",
+    customFFmpegFlags: "",
     remuxContainer: "Original",
     setCustomFormat: (customFormat) => set({ customFormat }),
     setExtraArgs: (extraArgs) => set({ extraArgs }),
+    setCustomFFmpegFlags: (customFFmpegFlags) => set({ customFFmpegFlags }),
     setRemuxContainer: (remuxContainer) => set({ remuxContainer }),
 
     url: undefined,

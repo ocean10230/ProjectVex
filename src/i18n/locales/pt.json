@@ -1,0 +1,371 @@
+{
+  "common": {
+    "back": "Voltar",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "close": "Fechar",
+    "retry": "Tentar novamente",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "saveAgain": "Salvar novamente",
+    "default": "Padrão",
+    "custom": "Personalizado...",
+    "apply": "Aplicar",
+    "remove": "Remover",
+    "delete": "Excluir",
+    "done": "Concluído",
+    "beta": "BETA",
+    "unknown": "Desconhecido"
+  },
+  "header": {
+    "settings": "Configurações",
+    "history": "Histórico"
+  },
+  "main": {
+    "download": "Baixar",
+    "loadingContent": "Carregando conteúdo",
+    "loadingSub": "Isso não deve demorar muito, a menos que algo dê errado",
+    "videoFetchError": "Erro ao buscar vídeo",
+    "videoFetchFallback": "Não foi possível carregar as informações deste vídeo.",
+    "liveStreamError": "Transmissões ao vivo não podem ser baixadas",
+    "liveStreamErrorDesc": "Transmissões ao vivo não são suportadas. Aguarde o término da live para baixar.",
+    "subscribers": "{{count}} inscritos",
+    "loading": "Carregando...",
+    "description": "Descrição"
+  },
+  "download": {
+    "finished": "Concluído",
+    "preparing": "Preparando download...",
+    "closePopup": "Fechar popup",
+    "cancelDownload": "Cancelar download",
+    "debugLogs": "Logs de depuração",
+    "downloadStatus": "Status do download: {{speed}}",
+    "mergingFiles": "Mesclando arquivos...",
+    "postProcessingAudio": "Pós-processando áudio",
+    "downloadingVideo": "Baixando vídeo...",
+    "downloadingAudio": "Baixando áudio...",
+    "downloadedToSystem": "Arquivo baixado para o sistema!",
+    "authError": "Erro de autenticação",
+    "unknownError": "Erro desconhecido",
+    "outdatedLibraries": "Bibliotecas desatualizadas",
+    "moduleLoadError": "Erro ao carregar módulo",
+    "authRequiredNotify": "Autenticação necessária, evite usar a extensão",
+    "unknownErrorNotify": "Erro desconhecido detectado, recarregue a página",
+    "outdatedNotify": "A CLI de download está desatualizada, aguarde a atualização",
+    "moduleLoadErrorNotify": "Falha ao carregar módulo dinâmico Python, recarregue a página ou a extensão",
+    "pythonRuntimeLoaded": "Runtime Python carregado",
+    "logs": {
+      "workerUnknownError": "[Worker] Erro desconhecido",
+      "outdatedWorker": "[Worker] YT-DLP está desatualizado, aguarde a atualização...",
+      "moduleLoadError": "[Worker] Módulo dinâmico falhou ao exportar a função init",
+      "retryingPyodide": "[Worker] Tentando inicializar o Pyodide novamente ({{attempt}}/{{max}})...",
+      "postProcessingAudio": "Pós-processando áudio",
+      "mergingInto": "Mesclando em \"{{target}}\"",
+      "downloadingFile": "Baixando {{file}} para {{folder}}",
+      "initializingWorker": "[Worker] Inicializando worker de download...",
+      "patchingRuntime": "[Worker] Aplicando patches no runtime...",
+      "loadingPython": "[Worker] Carregando Python...",
+      "loadingLibrary": "[Worker] Carregando biblioteca {{name}}",
+      "loadingCryptoProxy": "[Worker] Carregando bibliotecas de criptografia e proxy HTTP...",
+      "pythonInitialized": "[Worker] Runtime Python totalmente inicializado",
+      "settingGlobals": "[Worker] Definindo globais e manipuladores...",
+      "directNativeFS": "[Worker] Usando streaming direto NativeFS em {{folder}}",
+      "loadingFFmpeg": "[FFmpeg] Descomprimindo e carregando FFmpeg",
+      "loadedFFmpeg": "[FFmpeg] FFmpeg carregado",
+      "addingChallengeSolver": "[Pyodide] Adicionando solucionador de desafio personalizado...",
+      "requestingChallengeHandler": "[Pyodide] Solicitando manipulador de desafio JS...",
+      "fatalError": "[Worker] Erro fatal: {{error}}",
+      "ytdlpReady": "[Worker] YT-DLP pronto ({{version}})",
+      "extractingMetadata": "[Worker] Extraindo metadados para {{id}}...",
+      "selectedFormat": "[Worker] Formato selecionado: {{format}}",
+      "ffmpegMerging": "[FFmpeg] Mesclando fluxos de vídeo e áudio em {{target}}"
+    }
+  },
+  "thumbnail": {
+    "previewUnavailable": "Prévia indisponível",
+    "downloading": "Baixando miniatura...",
+    "complete": "Download concluído",
+    "failed": "Falha no download",
+    "noUrl": "Nenhuma URL de miniatura fornecida.",
+    "copyTooltip": "Copiar imagem para a área de transferência"
+  },
+  "history": {
+    "title": "Histórico de Downloads",
+    "newest": "Mais recentes",
+    "oldest": "Mais antigos",
+    "empty": "Nenhum histórico de download ainda",
+    "totalItems": "{{count}} itens no total",
+    "clearHistory": "Limpar Histórico"
+  },
+  "settings": {
+    "sidebar": {
+      "general": "Geral",
+      "download": "Download",
+      "appearance": "Aparência",
+      "preference": "Preferências",
+      "instance": "Instância",
+      "about": "Sobre"
+    },
+    "preference": {
+      "title": "Preferências",
+      "description": "Ajustes de funcionalidade",
+      "language": {
+        "title": "Idioma",
+        "description": "Idioma base da interface"
+      },
+      "apiKey": {
+        "title": "Chave da API do YouTube",
+        "description": "Chave da interface do YouTube usada pelo popup para obter metadados do vídeo",
+        "descriptionDetail": "(canal, título, descrição, etc.)",
+        "placeholder": "Chave YouTube API V3"
+      },
+      "confirmation": {
+        "title": "Confirmação",
+        "description": "Pedir confirmação antes de baixar para evitar desperdício de recursos"
+      },
+      "closeOnCompletion": {
+        "title": "Fechar ao concluir",
+        "description": "Fechar automaticamente este popup após concluir o download"
+      },
+      "staticPlaceholders": {
+        "title": "Placeholders estáticos",
+        "description": "Usa um bloco esqueleto para representar um item carregando"
+      },
+      "analytics": {
+        "title": "Enviar análises anônimas",
+        "description": "Permitir que a extensão envie análises para o nosso site"
+      },
+      "errorReport": {
+        "title": "Relatório de erro automático",
+        "description": "Quando ocorrer um erro, envia o rastreamento e o erro para nosso servidor se ativado"
+      },
+      "autoCheckUpdates": {
+        "title": "Verificar atualizações",
+        "description": "Verificar automaticamente novas atualizações ao iniciar"
+      }
+    },
+    "download": {
+      "title": "Downloads",
+      "description": "Preferências do manipulador de download",
+      "fileNameTemplate": {
+        "title": "Modelo de nome de arquivo",
+        "description": "Usar nomes de arquivo personalizados em vez do formato padrão",
+        "variables": "Variáveis: {title}, {creator}, {id}, {date}, {resolution}, {ext}, {format_id}"
+      },
+      "saveHistory": {
+        "title": "Salvar histórico",
+        "description": "Salvar metadados dos vídeos baixados"
+      },
+      "bridgeLoadWhen": {
+        "title": "Carregar Bridge quando",
+        "description": "Ajustar quando a extensão inicializa o FFmpeg",
+        "modes": {
+          "on_demand": "Quando necessário",
+          "on_load": "Ao iniciar",
+          "on_download": "Ao iniciar download"
+        }
+      },
+      "useNativeFS": {
+        "title": "Usar NativeFS",
+        "description": "Salvar todos os arquivos na pasta selecionada em vez de armazená-los na RAM",
+        "caution": "Você deve ativar esta opção pois sua memória é insuficiente para sistemas de arquivos virtuais"
+      },
+      "allowHighRes": {
+        "title": "Permitir vídeos 1080p+",
+        "description": "Não filtrar resoluções acima de 1080p quando o NativeFS estiver ativado"
+      },
+      "allowLargeFiles": {
+        "title": "Permitir arquivos 2GB+",
+        "description": "Não filtrar arquivos maiores que 2GB (limite MEMFS) quando o NativeFS estiver ativado"
+      }
+    },
+    "appearance": {
+      "title": "Aparência",
+      "description": "Temas e preferências visuais",
+      "uiScale": "Escala da UI",
+      "scales": {
+        "small": "Pequena",
+        "normal": "Normal",
+        "large": "Grande"
+      },
+      "theme": "Tema",
+      "themes": {
+        "dark": "Escuro",
+        "light": "Claro"
+      },
+      "uiFont": "Fonte da UI",
+      "customFontPlaceholder": "Nome do Google Font ou URL (ex.: DM Sans)",
+      "fontSetNotify": "Fonte definida para {{font}}",
+      "fontResetNotify": "Fonte redefinida para o padrão",
+      "letterSpacing": "Espaçamento entre letras",
+      "resetTracking": "Redefinir espaçamento",
+      "lineHeight": "Altura da linha",
+      "resetLeading": "Redefinir altura",
+      "color": "Cor",
+      "popupPosition": "Posição do popup",
+      "positions": {
+        "tl": "Superior esquerdo",
+        "t": "Superior centro",
+        "tr": "Superior direito",
+        "l": "Meio esquerdo",
+        "c": "Centro",
+        "r": "Meio direito",
+        "bl": "Inferior esquerdo",
+        "b": "Inferior centro",
+        "br": "Inferior direito"
+      },
+      "compactMode": {
+        "title": "Modo compacto",
+        "description": "Reduzir espaços e conteúdos desnecessários para maximizar o minimalismo"
+      },
+      "monacoEditor": {
+        "title": "Editor CSS Monaco",
+        "description": "Usar o editor Monaco com destaque de sintaxe para CSS personalizado"
+      },
+      "customThemes": {
+        "title": "Estilos personalizados",
+        "import": "Importar",
+        "importTooltip": "Importar arquivo(s) .css",
+        "new": "Novo",
+        "newTooltip": "Criar nova camada CSS",
+        "createTitle": "Criar tema personalizado",
+        "editTitle": "Editar tema personalizado",
+        "placeholder": "/* Escreva seu CSS personalizado aqui... */",
+        "meta": "{{lines}} linhas · {{chars}} caracteres",
+        "dragToReorder": "Arraste para reordenar",
+        "base": "Base",
+        "editTooltip": "Editar CSS",
+        "deleteTooltip": "Excluir camada",
+        "importedNotify_one": "{{count}} arquivo CSS importado",
+        "importedNotify_other": "{{count}} arquivos CSS importados",
+        "warnings": {
+          "unexpectedBrace": "Chave de fechamento '}' inesperada encontrada.",
+          "unclosedBrace": "Chave '{' não fechada ({{count}} '}' ausente).",
+          "unknownAtRule": "Regra at desconhecida \"@{{rule}}\"."
+        }
+      }
+    },
+    "instance": {
+      "title": "Instância",
+      "description": "Status da instância atual e recuperação",
+      "exitButton": "Sair da instância",
+      "exitHint": "Encerra o worker de download ativo e fecha o popup se ocorrer uma exceção.",
+      "fields": {
+        "version": "Versão",
+        "workerState": "Estado do worker",
+        "currentTask": "Tarefa atual",
+        "videoId": "ID do vídeo",
+        "memory": "Memória"
+      },
+      "states": {
+        "idle": "Ocioso",
+        "running": "Executando",
+        "finished": "Concluído",
+        "error": "Erro"
+      },
+      "values": {
+        "development": "Desenvolvimento",
+        "production": "Produção",
+        "none": "Nenhum",
+        "memoryFree": "{{used}} / {{total}} ({{available}} livre)"
+      }
+    },
+    "about": {
+      "title": "Sobre",
+      "description": "Informações da extensão e créditos",
+      "byAuthor": "por @ocean10230",
+      "checkForUpdates": "Verificar atualizações",
+      "checking": "Verificando...",
+      "upToDate": "Atualizado",
+      "updateAvailable": "Atualização disponível!",
+      "links": "Links",
+      "website": {
+        "title": "Site",
+        "description": "Ver o site oficial do projeto"
+      },
+      "sourceCode": {
+        "title": "Código-fonte",
+        "description": "Ver código-fonte no GitHub"
+      },
+      "reportBug": {
+        "title": "Relatar um bug",
+        "description": "Relatório de bug do ProjectVex"
+      },
+      "changelog": {
+        "title": "Changelog",
+        "description": "Lançamentos e notas de atualização"
+      },
+      "licensePrefix": "{{name}} é um projeto independente feito por @ocean10230 sob a licença ",
+      "licenseSuffix": ". Não afiliado ou endossado pelo YouTube ou Google LLC."
+    }
+  },
+  "modals": {
+    "apiKey": {
+      "title": "Chave da API do YouTube",
+      "description": "Digite sua chave do YouTube Data API v3 para carregar metadados de vídeo.",
+      "invalidKey": "Falha na validação, chave de API inválida",
+      "networkError": "Erro de rede ao verificar a chave de API"
+    },
+    "insufficientMemory": {
+      "title": "Memória insuficiente",
+      "content": "Este arquivo de {{size}} excederá a capacidade da sua RAM ({{available}} livre) e pode causar um erro. Usar NativeFS?",
+      "useRamAnyway": "Usar RAM mesmo assim",
+      "pickFolder": "Escolher pasta (Recomendado)"
+    },
+    "confirmation": {
+      "title": "Confirmação",
+      "content": "Tem certeza de que deseja baixar {{size}} de {{type}} em {{extension}}?"
+    },
+    "advancedOptions": {
+      "title": "Opções Avançadas",
+      "customFormat": {
+        "title": "String de formato personalizada",
+        "description": "Deixe vazio ou insira uma string de formato válida para sobrescrever e enviar ao worker"
+      },
+      "extraArgs": {
+        "title": "Argumentos extras de download",
+        "blockedWarning": "Seus argumentos personalizados contêm opções bloqueadas: {{flags}}",
+        "and": "e",
+        "hint": "Algumas opções são bloqueadas por compatibilidade; use as opções disponíveis"
+      },
+      "customFFmpegFlags": {
+        "title": "Opções personalizadas do FFmpeg",
+        "blockedWarning": "Opções incompatíveis do FFmpeg serão filtradas: {{flags}}",
+        "muxerWarning": "Opções personalizadas do FFmpeg estão desativadas e não serão aplicadas sobre as configurações de remux/muxer",
+        "hint": "Opções incompatíveis ou que sobrescrevem o muxer são filtradas automaticamente"
+      },
+      "remux": {
+        "title": "Contêiner de remux",
+        "description": "Conversão automática de tipo de arquivo (m4a -> mp3)",
+        "audioOnly": "Opção exclusiva para áudio",
+        "original": "Original"
+      },
+      "filtering": {
+        "title": "Filtragem de extensões",
+        "description": "Permitir exibir contêineres incomuns como opus, webm, etc."
+      }
+    }
+  },
+  "validation": {
+    "invalidUrl": "A URL atual não é uma URL válida de vídeo do YouTube.",
+    "missingApiKey": "Chave da YouTube Data API v3 ausente.",
+    "noVideo": "O YouTube não retornou nenhum vídeo para esta URL.",
+    "noChannel": "O YouTube não retornou nenhum canal para este vídeo.",
+    "noChannelId": "O YouTube retornou dados do vídeo sem ID do canal.",
+    "invalidApiKey": "Chave da API do YouTube inválida ou restrita.",
+    "cannotReachApi": "Não foi possível conectar à API do YouTube para verificar a chave",
+    "timeout": "A solicitação à API do YouTube expirou após {{seconds}} segundos.",
+    "unknownFetchError": "Ocorreu um erro desconhecido ao buscar informações do vídeo.",
+    "updateAvailableNotify": "Atualização disponível: v{{version}}"
+  },
+  "format": {
+    "justNow": "Agora mesmo",
+    "minsAgo_one": "há {{count}} min",
+    "minsAgo_other": "há {{count}} min",
+    "hoursAgo_one": "há {{count}} hora",
+    "hoursAgo_other": "há {{count}} horas",
+    "daysAgo_one": "há {{count}} dia",
+    "daysAgo_other": "há {{count}} dias"
+  }
+}

@@ -268,7 +268,7 @@
         "development": "Phát triển",
         "production": "Chính thức",
         "none": "Không có",
-        "memoryFree": "Còn {{available}} / {{total}}"
+        "memoryFree": "{{used}} / {{total}} (còn {{available}})"
       }
     },
     "about": {
@@ -293,7 +293,7 @@
         "description": "Báo cáo lỗi ProjectVex"
       },
       "changelog": {
-        "title": "Nhật ký thay đổi",
+        "title": "Ghi chú thay đổi",
         "description": "Các bản phát hành & ghi chú bản vá"
       },
       "licensePrefix": "{{name}} được phát triển bởi @ocean10230 theo giấy phép ",
@@ -329,6 +329,12 @@
         "and": "và",
         "hint": "Một số cờ bị chặn để đảm bảo tương thích, vui lòng sử dụng các tùy chọn có sẵn"
       },
+      "customFFmpegFlags": {
+        "title": "Flag FFmpeg tùy chỉnh",
+        "blockedWarning": "Các FFmpeg flag không tương thích sẽ bị lọc bỏ: {{flags}}",
+        "muxerWarning": "Flag FFmpeg tùy chỉnh bị vô hiệu hóa và sẽ không được áp dụng đè lên cài đặt remux/muxer",
+        "hint": "Các cờ không tương thích hoặc ghi đè muxer sẽ tự động bị lọc bỏ"
+      },
       "remux": {
         "title": "Chuyển đổi định dạng",
         "description": "Tự động chuyển đổi loại tệp (m4a -> mp3)",
@@ -336,8 +342,8 @@
         "original": "Gốc"
       },
       "filtering": {
-        "title": "Lọc phần mở rộng tệp",
-        "description": "Cho phép hiển thị các định dạng ít phổ biến như opus, webm, v.v."
+        "title": "Lọc tệp",
+        "description": "Cho phép hiển thị các định dạng ít phổ biến như opus, webm,..."
       }
     }
   },

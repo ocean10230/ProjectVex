@@ -268,7 +268,7 @@
         "development": "Desarrollo",
         "production": "Producción",
         "none": "Ninguno",
-        "memoryFree": "{{available}} libre / {{total}}"
+        "memoryFree": "{{used}} / {{total}} ({{available}} libre)"
       }
     },
     "about": {
@@ -328,6 +328,12 @@
         "blockedWarning": "Tus argumentos personalizados contienen opciones bloqueadas: {{flags}}",
         "and": "y",
         "hint": "Algunas opciones están bloqueadas por compatibilidad; por favor usa las opciones disponibles"
+      },
+      "customFFmpegFlags": {
+        "title": "Opciones personalizadas de FFmpeg",
+        "blockedWarning": "Las opciones incompatibles de FFmpeg se filtrarán: {{flags}}",
+        "muxerWarning": "Las opciones personalizadas de FFmpeg están deshabilitadas y no se aplicarán sobre la configuración de remux",
+        "hint": "Las opciones incompatibles o que sobrescriben el muxer se filtran automáticamente"
       },
       "remux": {
         "title": "Contenedor de remux",

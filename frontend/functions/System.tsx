@@ -10,6 +10,7 @@ export const GetAvailableMemory = async (): Promise<SystemMemoryInfo> => {
         return {
             totalBytes,
             availableBytes: Math.floor(totalBytes * 0.5),
+            usedBytes: totalBytes - Math.floor(totalBytes * 0.5) ,
             source: "deviceMemory",
         }
     }
@@ -24,6 +25,7 @@ export const GetAvailableMemory = async (): Promise<SystemMemoryInfo> => {
             return {
                 totalBytes: info.capacity,
                 availableBytes: info.availableCapacity,
+                usedBytes: info.capacity - info.availableCapacity,
                 source: "chrome.system.memory",
             }
         }
@@ -33,6 +35,7 @@ export const GetAvailableMemory = async (): Promise<SystemMemoryInfo> => {
         return {
             totalBytes: info.capacity,
             availableBytes: info.availableCapacity,
+            usedBytes: info.capacity - info.availableCapacity,
             source: "chrome.system.memory",
         }
     } catch (err) {
@@ -45,6 +48,7 @@ export const GetAvailableMemory = async (): Promise<SystemMemoryInfo> => {
     return {
         totalBytes,
         availableBytes: Math.floor(totalBytes * 0.5),
+        usedBytes: totalBytes - Math.floor(totalBytes * 0.5),
         source: "fallback",
     }
 }

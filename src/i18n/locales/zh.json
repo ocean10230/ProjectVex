@@ -1,0 +1,371 @@
+{
+  "common": {
+    "back": "返回",
+    "save": "保存",
+    "cancel": "取消",
+    "confirm": "确认",
+    "close": "关闭",
+    "retry": "重试",
+    "copy": "复制",
+    "copied": "已复制",
+    "saveAgain": "再次保存",
+    "default": "默认",
+    "custom": "自定义...",
+    "apply": "应用",
+    "remove": "移除",
+    "delete": "删除",
+    "done": "完成",
+    "beta": "测试版",
+    "unknown": "未知"
+  },
+  "header": {
+    "settings": "设置",
+    "history": "历史记录"
+  },
+  "main": {
+    "download": "下载",
+    "loadingContent": "正在加载内容",
+    "loadingSub": "除非出现异常，否则不会耗时太长",
+    "videoFetchError": "视频获取失败",
+    "videoFetchFallback": "无法加载此视频的信息。",
+    "liveStreamError": "无法下载直播流",
+    "liveStreamErrorDesc": "不支持直播内容，请等待直播结束后再下载。",
+    "subscribers": "{{count}} 位订阅者",
+    "loading": "加载中...",
+    "description": "简介"
+  },
+  "download": {
+    "finished": "已完成",
+    "preparing": "正在准备下载...",
+    "closePopup": "关闭弹窗",
+    "cancelDownload": "取消下载",
+    "debugLogs": "调试日志",
+    "downloadStatus": "下载状态: {{speed}}",
+    "mergingFiles": "正在合并文件...",
+    "postProcessingAudio": "正在后处理音频",
+    "downloadingVideo": "正在下载视频...",
+    "downloadingAudio": "正在下载音频...",
+    "downloadedToSystem": "文件已下载到系统！",
+    "authError": "认证错误",
+    "unknownError": "未知错误",
+    "outdatedLibraries": "库已过时",
+    "moduleLoadError": "模块加载错误",
+    "authRequiredNotify": "需要身份验证，请勿使用该扩展",
+    "unknownErrorNotify": "检测到未知错误，请刷新页面",
+    "outdatedNotify": "视频下载 CLI 已过时，请等待更新",
+    "moduleLoadErrorNotify": "加载 Python 动态模块失败，请重新加载页面或扩展",
+    "pythonRuntimeLoaded": "已加载 Python 运行时",
+    "logs": {
+      "workerUnknownError": "[Worker] 未知错误",
+      "outdatedWorker": "[Worker] YT-DLP 已过时，请等待更新...",
+      "moduleLoadError": "[Worker] 动态模块未能导出 init 函数",
+      "retryingPyodide": "[Worker] 正在重试 Pyodide 初始化 ({{attempt}}/{{max}})...",
+      "postProcessingAudio": "正在后处理音频",
+      "mergingInto": "正在合并到 \"{{target}}\"",
+      "downloadingFile": "正在将 {{file}} 下载到 {{folder}}",
+      "initializingWorker": "[Worker] 正在初始化下载 Worker...",
+      "patchingRuntime": "[Worker] 正在修补运行时...",
+      "loadingPython": "[Worker] 正在加载 Python...",
+      "loadingLibrary": "[Worker] 正在加载库 {{name}}",
+      "loadingCryptoProxy": "[Worker] 正在加载加密与 HTTP 代理库...",
+      "pythonInitialized": "[Worker] 已完全初始化 Python 运行时",
+      "settingGlobals": "[Worker] 正在设置全局变量与处理器...",
+      "directNativeFS": "[Worker] 正在 {{folder}} 使用直接 NativeFS 流式写入",
+      "loadingFFmpeg": "[FFmpeg] 正在解压并加载 FFmpeg",
+      "loadedFFmpeg": "[FFmpeg] 已加载 FFmpeg",
+      "addingChallengeSolver": "[Pyodide] 正在添加自定义验证求解器...",
+      "requestingChallengeHandler": "[Pyodide] 正在请求 JS 验证处理器...",
+      "fatalError": "[Worker] 致命错误: {{error}}",
+      "ytdlpReady": "[Worker] YT-DLP 已就绪 ({{version}})",
+      "extractingMetadata": "[Worker] 正在提取 {{id}} 的元数据...",
+      "selectedFormat": "[Worker] 已选格式: {{format}}",
+      "ffmpegMerging": "[FFmpeg] 正在将视频和音频流合并到 {{target}}"
+    }
+  },
+  "thumbnail": {
+    "previewUnavailable": "预览不可用",
+    "downloading": "正在下载缩略图...",
+    "complete": "下载完成",
+    "failed": "下载失败",
+    "noUrl": "未提供缩略图 URL。",
+    "copyTooltip": "复制图片到剪贴板"
+  },
+  "history": {
+    "title": "下载历史",
+    "newest": "最新",
+    "oldest": "最早",
+    "empty": "暂无下载历史",
+    "totalItems": "共 {{count}} 项",
+    "clearHistory": "清空历史"
+  },
+  "settings": {
+    "sidebar": {
+      "general": "常规",
+      "download": "下载",
+      "appearance": "外观",
+      "preference": "偏好设置",
+      "instance": "实例",
+      "about": "关于"
+    },
+    "preference": {
+      "title": "偏好设置",
+      "description": "功能调整",
+      "language": {
+        "title": "语言",
+        "description": "界面基础语言"
+      },
+      "apiKey": {
+        "title": "YouTube API 密钥",
+        "description": "弹窗用于获取视频元数据的 YouTube 接口密钥",
+        "descriptionDetail": "（频道、标题、简介等）",
+        "placeholder": "YouTube API V3 密钥"
+      },
+      "confirmation": {
+        "title": "确认提示",
+        "description": "下载前请求确认以避免资源浪费"
+      },
+      "closeOnCompletion": {
+        "title": "完成后关闭",
+        "description": "下载完成后自动关闭此弹窗"
+      },
+      "staticPlaceholders": {
+        "title": "静态占位符",
+        "description": "使用骨架块代替加载界面来表示加载中的项目"
+      },
+      "analytics": {
+        "title": "发送匿名分析",
+        "description": "允许扩展向我们的网站发送分析数据"
+      },
+      "errorReport": {
+        "title": "自动错误报告",
+        "description": "启用后，发生错误时将堆栈跟踪和错误信息发送到服务器"
+      },
+      "autoCheckUpdates": {
+        "title": "检查更新",
+        "description": "启动时自动检查新版本"
+      }
+    },
+    "download": {
+      "title": "下载",
+      "description": "后端下载处理偏好",
+      "fileNameTemplate": {
+        "title": "文件名模板",
+        "description": "使用自定义输出文件名代替默认格式",
+        "variables": "变量: {title}, {creator}, {id}, {date}, {resolution}, {ext}, {format_id}"
+      },
+      "saveHistory": {
+        "title": "保存历史",
+        "description": "保存已下载视频的部分元数据"
+      },
+      "bridgeLoadWhen": {
+        "title": "Bridge 加载时机",
+        "description": "调整扩展初始化 FFmpeg 的时机",
+        "modes": {
+          "on_demand": "按需加载",
+          "on_load": "启动时",
+          "on_download": "开始下载时"
+        }
+      },
+      "useNativeFS": {
+        "title": "使用 NativeFS",
+        "description": "将所有文件保存到所选目录，而不是存储在内存中",
+        "caution": "建议开启此选项，因为您的内存容量不足以支持虚拟文件系统"
+      },
+      "allowHighRes": {
+        "title": "允许 1080p+ 视频",
+        "description": "启用 NativeFS 时不过滤高于 1080p 的视频分辨率"
+      },
+      "allowLargeFiles": {
+        "title": "允许 2GB+ 文件",
+        "description": "开启 NativeFS 时不过滤超过 2GB 的文件（MEMFS 限制）"
+      }
+    },
+    "appearance": {
+      "title": "外观",
+      "description": "主题与视觉偏好",
+      "uiScale": "界面缩放",
+      "scales": {
+        "small": "小",
+        "normal": "正常",
+        "large": "大"
+      },
+      "theme": "主题",
+      "themes": {
+        "dark": "深色",
+        "light": "浅色"
+      },
+      "uiFont": "界面字体",
+      "customFontPlaceholder": "Google Font 名称或 URL（如 DM Sans）",
+      "fontSetNotify": "字体已设为 {{font}}",
+      "fontResetNotify": "字体已重置为默认",
+      "letterSpacing": "字间距",
+      "resetTracking": "重置字间距",
+      "lineHeight": "行高",
+      "resetLeading": "重置行高",
+      "color": "颜色",
+      "popupPosition": "弹窗位置",
+      "positions": {
+        "tl": "左上",
+        "t": "顶部居中",
+        "tr": "右上",
+        "l": "左侧居中",
+        "c": "居中",
+        "r": "右侧居中",
+        "bl": "左下",
+        "b": "底部居中",
+        "br": "右下"
+      },
+      "compactMode": {
+        "title": "紧凑模式",
+        "description": "减少不必要的留白和内容以实现极简界面"
+      },
+      "monacoEditor": {
+        "title": "Monaco CSS 编辑器",
+        "description": "使用带语法高亮的 Monaco 编辑器编写自定义 CSS"
+      },
+      "customThemes": {
+        "title": "自定义样式",
+        "import": "导入",
+        "importTooltip": "导入 .css 文件",
+        "new": "新建",
+        "newTooltip": "创建新的 CSS 图层",
+        "createTitle": "创建自定义主题",
+        "editTitle": "编辑自定义主题",
+        "placeholder": "/* 在此处编写自定义 CSS... */",
+        "meta": "{{lines}} 行 · {{chars}} 字符",
+        "dragToReorder": "拖动以重新排序",
+        "base": "基础",
+        "editTooltip": "编辑 CSS",
+        "deleteTooltip": "删除图层",
+        "importedNotify_one": "已导入 {{count}} 个 CSS 文件",
+        "importedNotify_other": "已导入 {{count}} 个 CSS 文件",
+        "warnings": {
+          "unexpectedBrace": "发现意外的闭合大括号 '}'。",
+          "unclosedBrace": "未闭合的大括号 '{'（缺少 {{count}} 个 '}'）。",
+          "unknownAtRule": "未知的 @ 规则 \"@{{rule}}\"。"
+        }
+      }
+    },
+    "instance": {
+      "title": "实例",
+      "description": "当前运行实例状态与恢复",
+      "exitButton": "退出实例",
+      "exitHint": "发生异常时终止当前下载 Worker 并关闭弹窗。",
+      "fields": {
+        "version": "版本",
+        "workerState": "Worker 状态",
+        "currentTask": "当前任务",
+        "videoId": "视频 ID",
+        "memory": "内存"
+      },
+      "states": {
+        "idle": "空闲",
+        "running": "运行中",
+        "finished": "已完成",
+        "error": "错误"
+      },
+      "values": {
+        "development": "开发版",
+        "production": "正式版",
+        "none": "无",
+        "memoryFree": "{{used}} / {{total}} ({{available}} 可用)"
+      }
+    },
+    "about": {
+      "title": "关于",
+      "description": "扩展信息与致谢",
+      "byAuthor": "由 @ocean10230 开发",
+      "checkForUpdates": "检查更新",
+      "checking": "检查中...",
+      "upToDate": "已是最新",
+      "updateAvailable": "有可用更新！",
+      "links": "链接",
+      "website": {
+        "title": "网站",
+        "description": "访问项目官方网站"
+      },
+      "sourceCode": {
+        "title": "源代码",
+        "description": "在 GitHub 上查看源代码"
+      },
+      "reportBug": {
+        "title": "报告错误",
+        "description": "ProjectVex 错误反馈"
+      },
+      "changelog": {
+        "title": "更新日志",
+        "description": "版本发布与更新说明"
+      },
+      "licensePrefix": "{{name}} 是由 @ocean10230 开发的独立项目，采用 ",
+      "licenseSuffix": " 许可证。与 YouTube 或 Google LLC 无关，亦未获其认可。"
+    }
+  },
+  "modals": {
+    "apiKey": {
+      "title": "YouTube API 密钥",
+      "description": "输入您的 YouTube Data API v3 密钥以加载视频元数据。",
+      "invalidKey": "验证失败，API 密钥无效",
+      "networkError": "验证 API 密钥时发生网络错误"
+    },
+    "insufficientMemory": {
+      "title": "内存不足",
+      "content": "此 {{size}} 文件将超出您的内存容量（{{available}} 可用），可能导致错误。是否改用 NativeFS？",
+      "useRamAnyway": "仍使用内存",
+      "pickFolder": "选择文件夹（推荐）"
+    },
+    "confirmation": {
+      "title": "确认",
+      "content": "确定要下载 {{size}} 的 {{type}}（{{extension}}）吗？"
+    },
+    "advancedOptions": {
+      "title": "高级选项",
+      "customFormat": {
+        "title": "自定义格式字符串",
+        "description": "留空或输入有效的格式字符串以覆盖并传递给 Worker"
+      },
+      "extraArgs": {
+        "title": "额外下载器参数",
+        "blockedWarning": "您的自定义参数包含被拦截的标志: {{flags}}",
+        "and": "和",
+        "hint": "出于兼容性考虑，部分标志已被拦截，请改用可用选项"
+      },
+      "customFFmpegFlags": {
+        "title": "自定义 FFmpeg 标志",
+        "blockedWarning": "不兼容的 FFmpeg 标志将被过滤: {{flags}}",
+        "muxerWarning": "自定义 FFmpeg 标志已禁用，不会叠加应用于封装/混流设置",
+        "hint": "不兼容或覆盖混流器的标志将自动被过滤"
+      },
+      "remux": {
+        "title": "封装容器",
+        "description": "自动转换文件格式 (m4a -> mp3)",
+        "audioOnly": "仅限音频选项",
+        "original": "原始"
+      },
+      "filtering": {
+        "title": "文件扩展名过滤",
+        "description": "允许显示不常见的容器格式，如 opus、webm 等"
+      }
+    }
+  },
+  "validation": {
+    "invalidUrl": "当前 URL 不是有效的 YouTube 视频 URL。",
+    "missingApiKey": "缺少 YouTube Data API v3 密钥。",
+    "noVideo": "YouTube 未返回该 URL 的视频。",
+    "noChannel": "YouTube 未返回该视频的频道信息。",
+    "noChannelId": "YouTube 返回的视频数据缺少频道 ID。",
+    "invalidApiKey": "YouTube API 密钥无效或受限。",
+    "cannotReachApi": "无法连接到 YouTube API 以验证密钥",
+    "timeout": "YouTube API 请求在 {{seconds}} 秒后超时。",
+    "unknownFetchError": "获取视频信息时发生未知错误。",
+    "updateAvailableNotify": "有可用更新: v{{version}}"
+  },
+  "format": {
+    "justNow": "刚刚",
+    "minsAgo_one": "{{count}} 分钟前",
+    "minsAgo_other": "{{count}} 分钟前",
+    "hoursAgo_one": "{{count}} 小时前",
+    "hoursAgo_other": "{{count}} 小时前",
+    "daysAgo_one": "{{count}} 天前",
+    "daysAgo_other": "{{count}} 天前"
+  }
+}

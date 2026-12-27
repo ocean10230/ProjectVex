@@ -5,6 +5,7 @@ import Switch from "components/ui/elements/Switch"
 import { VideoData } from "hooks/utilities/VideoData"
 import PreferenceContext from "hooks/preferences/Youtube"
 import { ModalContext } from "hooks/utilities/Modal"
+import { parseFFmpegFlags } from "core/helper/FFmpegFlags"
 
 const BLOCKED_ARGS = [
     "-f",
@@ -28,12 +29,18 @@ export function AdvancedOptionsPrompt({ type }: AdvancedOptionsPromptProps) {
     const { t } = useTranslation()
     const [customFormat, setCustomFormat] = useState(() => VideoData.getState().customFormat)
     const [extraArgs, setExtraArgs] = useState(() => VideoData.getState().extraArgs)
+    const [customFFmpegFlags, setCustomFFmpegFlags] = useState(() => VideoData.getState().customFFmpegFlags)
     const [remuxContainer, setRemuxContainer] = useState(() => VideoData.getState().remuxContainer)
     const [disableUncommonFiltering, setDisableUncommonFiltering] = useState(
         () => PreferenceContext.getState().DisableUncommonFiltering
     )
 
     const isAudio = type === "audio"
+    const hasMuxerSettings = isAudio && remuxContainer !== "Original"
+
+    const formatFlagList = (flags: string[]) => flags.length > 1
+        ? `${flags.slice(0, -1).join(", ")} ${t("modals.advancedOptions.extraArgs.and")} ${flags.at(-1)}`
+        : flags[0] ?? ""
 
     const matchedBlocked = extraArgs
         .split(/\s+/)
@@ -42,9 +49,10 @@ export function AdvancedOptionsPrompt({ type }: AdvancedOptionsPromptProps) {
         .filter((flag) => BLOCKED_ARGS.includes(flag))
 
     const uniqueBlocked = [...new Set(matchedBlocked)]
-    const formattedBlockedFlags = uniqueBlocked.length > 1
-        ? `${uniqueBlocked.slice(0, -1).join(", ")} ${t("modals.advancedOptions.extraArgs.and")} ${uniqueBlocked.at(-1)}`
-        : uniqueBlocked[0] ?? ""
+    const formattedBlockedFlags = formatFlagList(uniqueBlocked)
+
+    const { blocked: uniqueBlockedFFmpeg } = parseFFmpegFlags(customFFmpegFlags)
+    const formattedBlockedFFmpegFlags = formatFlagList(uniqueBlockedFFmpeg)
 
     const originalLabel = t("modals.advancedOptions.remux.original")
     const containerOptions = AUDIO_CONTAINERS.map((c) => (c === "Original" ? originalLabel : c))
@@ -61,6 +69,7 @@ export function AdvancedOptionsPrompt({ type }: AdvancedOptionsPromptProps) {
         const videoState = VideoData.getState()
         videoState.setCustomFormat(customFormat.trim())
         videoState.setExtraArgs(extraArgs.trim())
+        videoState.setCustomFFmpegFlags(customFFmpegFlags.trim())
         videoState.setRemuxContainer(isAudio ? remuxContainer : "Original")
 
         PreferenceContext.getState().SetDisableUncommonFiltering(disableUncommonFiltering)
@@ -101,6 +110,32 @@ export function AdvancedOptionsPrompt({ type }: AdvancedOptionsPromptProps) {
                 ) : (
                     <p className="text-[11px] text-muted leading-3.5">
                         {t("modals.advancedOptions.extraArgs.hint")}
+                    </p>
+                )}
+            </div>
+
+            <div className="flex flex-col gap-1">
+                <label className="text-xs font-medium text-text">
+                    {t("modals.advancedOptions.customFFmpegFlags.title")}
+                </label>
+                <input
+                    value={customFFmpegFlags}
+                    onInput={(e) => setCustomFFmpegFlags((e.target as HTMLInputElement).value)}
+                    placeholder="-c:v libx264 -crf 23"
+                    disabled={hasMuxerSettings}
+                    className={`input w-full text-xs ${hasMuxerSettings ? "opacity-50 pointer-events-none" : ""}`}
+                />
+                {hasMuxerSettings ? (
+                    <div className="text-[11px] my-1 bg-linear-135 text-text border border-primary/50 from-primary/30 to-secondary/30 p-2 rounded-md leading-3.5">
+                        {t("modals.advancedOptions.customFFmpegFlags.muxerWarning")}
+                    </div>
+                ) : uniqueBlockedFFmpeg.length > 0 ? (
+                    <div className="text-[11px] my-1 bg-linear-135 text-text border border-primary/50 from-primary/30 to-secondary/30 p-2 rounded-md leading-3.5">
+                        {t("modals.advancedOptions.customFFmpegFlags.blockedWarning", { flags: formattedBlockedFFmpegFlags })}
+                    </div>
+                ) : (
+                    <p className="text-[11px] text-muted leading-3.5">
+                        {t("modals.advancedOptions.customFFmpegFlags.hint")}
                     </p>
                 )}
             </div>

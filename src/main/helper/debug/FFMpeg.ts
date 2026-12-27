@@ -10,7 +10,9 @@ export const chunks: ChunkHolder = {
     err: []
 }
 
-export let log: (...args: unknown[]) => void
+export let log: (...args: unknown[]) => void = (...args: unknown[]) => {
+    if (General.ShowLogs.FFMpeg) console.log("[FFmpeg]", ...args)
+}
 
 export const setLogHandler = (fn: (...args: unknown[]) => void) => { log = fn }
 

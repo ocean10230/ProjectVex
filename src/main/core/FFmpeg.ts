@@ -1,5 +1,6 @@
 import { mountLocalInput, mountRemoteInput, mountTasks } from "../utility/handler/MountManager"
-import { chunks, log, onLog, onProgress, setLogHandler } from "core/helper/debug/FFMpeg"
+import { chunks, log, onLog, onProgress } from "core/helper/debug/FFMpeg"
+import { parseFFmpegFlags } from "core/helper/FFmpegFlags"
 import { GetAssets, GetDecompressedModule } from "core/utility/Assets"
 import { MEMFS } from "core/utility/handler/memfsBridge"
 import { NativeFS } from "core/utility/handler/NativeFS"
@@ -20,6 +21,8 @@ export const Config = {
     DisableUnlink: false,
     Debug: new Debugger("FFMpeg"),
     UseNativeFS: false,
+    CustomFFmpegFlags: "",
+    HasMuxerSettings: false,
 }
 
 export const FFmpegOutputs = {
@@ -75,14 +78,15 @@ const stripFileScheme = (p: string) => (p.startsWith("file:") ? p.slice(5) : p)
 
 // ffmpeg.wasm is a single instance sharing one /input mount, so calls must not overlap
 let queue: Promise<unknown> = Promise.resolve()
-export function Bridge(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[]) {
-    const run = queue.then(() => BridgeImpl(mode, rawArgs))
+export function Bridge(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joint_out = false) {
+    const run = queue.then(() => BridgeImpl(mode, rawArgs, joint_out))
     queue = run.catch(() => {})
     return run
 }
 
-async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[]) {
-    setLogHandler(log)
+async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[], joint_out: boolean) {
+    chunks.out.length = 0
+    chunks.err.length = 0
 
     try {
         const [ff, pyodide] = await Promise.all([LoadFFMpeg(), GetPyodide()])
@@ -149,6 +153,20 @@ async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[]) {
         const hasOutputFile =
             mode === "ffmpeg" && !!lastArg && !lastArg.startsWith("-") && !lastArg.includes(":")
 
+        if (hasOutputFile && Config.CustomFFmpegFlags) {
+            if (Config.HasMuxerSettings) {
+                Config.Debug.Warn("Refusing to apply custom FFmpeg flags on top of muxer settings")
+            } else {
+                const { safe, blocked } = parseFFmpegFlags(Config.CustomFFmpegFlags)
+                if (blocked.length > 0) {
+                    Config.Debug.Warn(`Filtered out incompatible FFmpeg flags: ${blocked.join(", ")}`)
+                }
+                if (safe.length > 0) {
+                    args.splice(args.length - 1, 0, ...safe)
+                }
+            }
+        }
+
         let mountedEntries: FFmpegMountTask[] = []
         let mounted = false
         let code = 1
@@ -163,7 +181,8 @@ async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[]) {
 
             log(`running ${mode} command`, args)
 
-            ff.on("log", onLog)
+            const handleLog = (data: FFmpegLogData) => onLog(data, joint_out)
+            ff.on("log", handleLog)
             if (onProgress) ff.on("progress", onProgress)
 
             try {
@@ -174,7 +193,7 @@ async function BridgeImpl(mode: "ffmpeg" | "ffprobe", rawArgs: unknown[]) {
                 ffmpeg = undefined
                 throw crash
             } finally {
-                ff.off("log", onLog)
+                ff.off("log", handleLog)
                 if (onProgress) ff.off("progress", onProgress)
             }
 

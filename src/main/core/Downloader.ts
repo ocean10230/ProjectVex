@@ -47,6 +47,8 @@ const Receive = (event: MessageEvent<any>) => {
             break
         case Messages.DownloadVideo:
             if (message.preloadFFmpeg) LoadFFMpeg().catch(() => {})
+            Config.CustomFFmpegFlags = typeof message.customFFmpegFlags === "string" ? message.customFFmpegFlags.trim() : ""
+            Config.HasMuxerSettings = Boolean(message.remuxContainer)
             Promises.Format.Resolve(message.format)
             Promises.FileName.Resolve(message.fileNameTemplate ?? null)
             Promises.ExtraArgs.Resolve(message.extraArgs ?? null)

@@ -268,7 +268,7 @@
         "development": "Development",
         "production": "Production",
         "none": "None",
-        "memoryFree": "{{available}} free / {{total}}"
+        "memoryFree": "{{used}} / {{total}} ({{available}} free)"
       }
     },
     "about": {
@@ -328,6 +328,12 @@
         "blockedWarning": "Your custom arguments contain blocked flags: {{flags}}",
         "and": "and",
         "hint": "Some flags are blocked due to compatibility reasons, please use the available options instead"
+      },
+      "customFFmpegFlags": {
+        "title": "Custom FFmpeg flags",
+        "blockedWarning": "Incompatible FFmpeg flags will be filtered out: {{flags}}",
+        "muxerWarning": "Custom FFmpeg flags are disabled and will not be applied on top of remux/muxer settings",
+        "hint": "Incompatible or muxer-overriding flags are filtered out automatically"
       },
       "remux": {
         "title": "Remux container",

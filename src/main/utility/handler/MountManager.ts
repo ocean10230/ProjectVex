@@ -44,15 +44,18 @@ export const mountLocalInput = (cleanPath: string, unlinkFromPyodide: boolean): 
         } else {
             log(`mounting ${cleanPath} from Pyodide into FFmpeg /input/${basename}`)
 
-            pyodide.then(pyodide => {
-                const node = pyodide.FS.lookupPath(cleanPath).node
-                const size: number = node.contents.length
-                const blob = new Blob([node.contents.subarray(0, size) as BlobPart])
+            mountTasks.set(
+                basename,
+                pyodide.then((py) => {
+                    const node = py.FS.lookupPath(cleanPath).node
+                    const size: number = node.contents.length
+                    const blob = new Blob([node.contents.subarray(0, size) as BlobPart])
 
-                if (unlinkFromPyodide && !Config.DisableUnlink) pyodide.FS.unlink(cleanPath)
+                    if (unlinkFromPyodide && !Config.DisableUnlink) py.FS.unlink(cleanPath)
 
-                mountTasks.set(basename, Promise.resolve({ name: basename, data: blob }))
+                    return { name: basename, data: blob }
                 })
+            )
         }
     }
 

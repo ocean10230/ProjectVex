@@ -1,0 +1,371 @@
+{
+  "common": {
+    "back": "戻る",
+    "save": "保存",
+    "cancel": "キャンセル",
+    "confirm": "確認",
+    "close": "閉じる",
+    "retry": "再試行",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "saveAgain": "再保存",
+    "default": "デフォルト",
+    "custom": "カスタム...",
+    "apply": "適用",
+    "remove": "削除",
+    "delete": "削除",
+    "done": "完了",
+    "beta": "BETA",
+    "unknown": "不明"
+  },
+  "header": {
+    "settings": "設定",
+    "history": "履歴"
+  },
+  "main": {
+    "download": "ダウンロード",
+    "loadingContent": "コンテンツを読み込み中",
+    "loadingSub": "問題が発生しない限り、通常はすぐに完了します",
+    "videoFetchError": "動画情報の取得エラー",
+    "videoFetchFallback": "この動画の情報を読み込めませんでした。",
+    "liveStreamError": "ライブ配信はダウンロードできません",
+    "liveStreamErrorDesc": "ライブ配信には対応していません。配信終了後にダウンロードしてください。",
+    "subscribers": "チャンネル登録者 {{count}}人",
+    "loading": "読み込み中...",
+    "description": "概要"
+  },
+  "download": {
+    "finished": "完了",
+    "preparing": "ダウンロードを準備中...",
+    "closePopup": "ポップアップを閉じる",
+    "cancelDownload": "ダウンロードを中止",
+    "debugLogs": "デバッグログ",
+    "downloadStatus": "ダウンロード状況: {{speed}}",
+    "mergingFiles": "ファイルを結合中...",
+    "postProcessingAudio": "音声の後処理中",
+    "downloadingVideo": "動画をダウンロード中...",
+    "downloadingAudio": "音声をダウンロード中...",
+    "downloadedToSystem": "ファイルをシステムに保存しました！",
+    "authError": "認証エラー",
+    "unknownError": "不明なエラー",
+    "outdatedLibraries": "ライブラリが古いです",
+    "moduleLoadError": "モジュール読み込みエラー",
+    "authRequiredNotify": "認証が必要です。拡張機能の使用を控えてください",
+    "unknownErrorNotify": "不明なエラーを検出しました。ページを再読み込みしてください",
+    "outdatedNotify": "動画ダウンロードCLIが古いです。アップデートをお待ちください",
+    "moduleLoadErrorNotify": "Python動的モジュールの読み込みに失敗しました。ページまたは拡張機能を再読み込みしてください",
+    "pythonRuntimeLoaded": "Pythonランタイムを読み込みました",
+    "logs": {
+      "workerUnknownError": "[Worker] 不明なエラー",
+      "outdatedWorker": "[Worker] YT-DLPが古いです。アップデートをお待ちください...",
+      "moduleLoadError": "[Worker] 動的モジュールがinit関数のエクスポートに失敗しました",
+      "retryingPyodide": "[Worker] Pyodideの初期化を再試行中 ({{attempt}}/{{max}})...",
+      "postProcessingAudio": "音声の後処理中",
+      "mergingInto": "\"{{target}}\" に結合中",
+      "downloadingFile": "{{file}} を {{folder}} にダウンロード中",
+      "initializingWorker": "[Worker] ダウンロードワーカーを初期化中...",
+      "patchingRuntime": "[Worker] ランタイムにパッチを適用中...",
+      "loadingPython": "[Worker] Pythonを読み込み中...",
+      "loadingLibrary": "[Worker] ライブラリ {{name}} を読み込み中",
+      "loadingCryptoProxy": "[Worker] 暗号化およびHTTPプロキシライブラリを読み込み中...",
+      "pythonInitialized": "[Worker] Pythonランタイムの初期化が完了しました",
+      "settingGlobals": "[Worker] グローバル変数とハンドラーを設定中...",
+      "directNativeFS": "[Worker] {{folder}} で直接NativeFSストリーミングを使用中",
+      "loadingFFmpeg": "[FFmpeg] FFmpegを展開して読み込み中",
+      "loadedFFmpeg": "[FFmpeg] FFmpegを読み込みました",
+      "addingChallengeSolver": "[Pyodide] カスタムチャレンジソルバーを追加中...",
+      "requestingChallengeHandler": "[Pyodide] JSチャレンジハンドラーにリクエスト中...",
+      "fatalError": "[Worker] 致命的なエラー: {{error}}",
+      "ytdlpReady": "[Worker] YT-DLP準備完了 ({{version}})",
+      "extractingMetadata": "[Worker] {{id}} のメタデータを抽出中...",
+      "selectedFormat": "[Worker] 選択された形式: {{format}}",
+      "ffmpegMerging": "[FFmpeg] 映像と音声ストリームを {{target}} に結合中"
+    }
+  },
+  "thumbnail": {
+    "previewUnavailable": "プレビュー利用不可",
+    "downloading": "サムネイルをダウンロード中...",
+    "complete": "ダウンロード完了",
+    "failed": "ダウンロード失敗",
+    "noUrl": "サムネイルURLが指定されていません。",
+    "copyTooltip": "画像をクリップボードにコピー"
+  },
+  "history": {
+    "title": "ダウンロード履歴",
+    "newest": "新しい順",
+    "oldest": "古い順",
+    "empty": "ダウンロード履歴はまだありません",
+    "totalItems": "合計 {{count}} 件",
+    "clearHistory": "履歴を消去"
+  },
+  "settings": {
+    "sidebar": {
+      "general": "一般",
+      "download": "ダウンロード",
+      "appearance": "外観",
+      "preference": "設定",
+      "instance": "インスタンス",
+      "about": "情報"
+    },
+    "preference": {
+      "title": "設定",
+      "description": "機能の調整",
+      "language": {
+        "title": "言語",
+        "description": "インターフェースの基本言語"
+      },
+      "apiKey": {
+        "title": "YouTube APIキー",
+        "description": "動画のメタデータを取得するためにポップアップが使用するYouTube APIキー",
+        "descriptionDetail": "（チャンネル、タイトル、概要など）",
+        "placeholder": "YouTube API V3 キー"
+      },
+      "confirmation": {
+        "title": "確認",
+        "description": "リソースの浪費を防ぐため、ダウンロード前に確認を求める"
+      },
+      "closeOnCompletion": {
+        "title": "完了時に閉じる",
+        "description": "ダウンロード完了後にこのポップアップを自動的に閉じる"
+      },
+      "staticPlaceholders": {
+        "title": "静的プレースホルダー",
+        "description": "読み込み画面の代わりにスケルトンブロックを表示する"
+      },
+      "analytics": {
+        "title": "匿名分析データを送信",
+        "description": "拡張機能が当サイトに分析データを送信することを許可する"
+      },
+      "errorReport": {
+        "title": "自動エラーレポート",
+        "description": "有効な場合、エラー発生時にトレースとエラー内容をサーバーに送信します"
+      },
+      "autoCheckUpdates": {
+        "title": "アップデートを確認",
+        "description": "起動時に新しいアップデートを自動的に確認する"
+      }
+    },
+    "download": {
+      "title": "ダウンロード",
+      "description": "バックエンドのダウンロード設定",
+      "fileNameTemplate": {
+        "title": "ファイル名テンプレート",
+        "description": "デフォルト形式の代わりにカスタム出力ファイル名を使用する",
+        "variables": "変数: {title}, {creator}, {id}, {date}, {resolution}, {ext}, {format_id}"
+      },
+      "saveHistory": {
+        "title": "履歴を保存",
+        "description": "ダウンロードした動画のメタデータを保存する"
+      },
+      "bridgeLoadWhen": {
+        "title": "ブリッジ読み込み時期",
+        "description": "拡張機能がFFmpegを初期化するタイミングを調整します",
+        "modes": {
+          "on_demand": "必要時",
+          "on_load": "起動時",
+          "on_download": "ダウンロード開始時"
+        }
+      },
+      "useNativeFS": {
+        "title": "NativeFSを使用",
+        "description": "RAMに保存する代わりに、選択したディレクトリにすべてのファイルを保存します",
+        "caution": "仮想ファイルシステムに対してメモリ容量が不足しているため、このオプションを有効にすることをおすすめします"
+      },
+      "allowHighRes": {
+        "title": "1080p以上の動画を許可",
+        "description": "NativeFSが有効な場合、1080pを超える解像度を除外しない"
+      },
+      "allowLargeFiles": {
+        "title": "2GB以上のファイルを許可",
+        "description": "NativeFSが有効な場合、2GB以上のファイル（MEMFS制限）を除外しない"
+      }
+    },
+    "appearance": {
+      "title": "外観",
+      "description": "テーマと表示設定",
+      "uiScale": "UIスケール",
+      "scales": {
+        "small": "小",
+        "normal": "標準",
+        "large": "大"
+      },
+      "theme": "テーマ",
+      "themes": {
+        "dark": "ダーク",
+        "light": "ライト"
+      },
+      "uiFont": "UIフォント",
+      "customFontPlaceholder": "Google Font名またはURL（例: DM Sans）",
+      "fontSetNotify": "フォントを {{font}} に設定しました",
+      "fontResetNotify": "フォントをデフォルトにリセットしました",
+      "letterSpacing": "文字間隔",
+      "resetTracking": "間隔をリセット",
+      "lineHeight": "行の高さ",
+      "resetLeading": "行の高さをリセット",
+      "color": "カラー",
+      "popupPosition": "ポップアップ位置",
+      "positions": {
+        "tl": "左上",
+        "t": "上中央",
+        "tr": "右上",
+        "l": "左中央",
+        "c": "中央",
+        "r": "右中央",
+        "bl": "左下",
+        "b": "下中央",
+        "br": "右下"
+      },
+      "compactMode": {
+        "title": "コンパクトモード",
+        "description": "不要な余白やコンテンツを減らし、ミニマルに表示します"
+      },
+      "monacoEditor": {
+        "title": "Monaco CSSエディター",
+        "description": "カスタムCSSにシンタックスハイライト付きのMonacoエディターを使用する"
+      },
+      "customThemes": {
+        "title": "カスタムスタイル",
+        "import": "インポート",
+        "importTooltip": ".cssファイルをインポート",
+        "new": "新規",
+        "newTooltip": "新しいCSSレイヤーを作成",
+        "createTitle": "カスタムテーマを作成",
+        "editTitle": "カスタムテーマを編集",
+        "placeholder": "/* ここにカスタムCSSを入力... */",
+        "meta": "{{lines}} 行 · {{chars}} 文字",
+        "dragToReorder": "ドラッグして並べ替え",
+        "base": "ベース",
+        "editTooltip": "CSSを編集",
+        "deleteTooltip": "レイヤーを削除",
+        "importedNotify_one": "{{count}} 個のCSSファイルをインポートしました",
+        "importedNotify_other": "{{count}} 個のCSSファイルをインポートしました",
+        "warnings": {
+          "unexpectedBrace": "予期しない閉じ括弧 '}' が見つかりました。",
+          "unclosedBrace": "閉じられていない括弧 '{'（'}' が {{count}} 個不足）。",
+          "unknownAtRule": "不明なアットルール \"@{{rule}}\"。"
+        }
+      }
+    },
+    "instance": {
+      "title": "インスタンス",
+      "description": "実行中のインスタンス状態と復旧",
+      "exitButton": "インスタンスを終了",
+      "exitHint": "エラーが発生した場合、実行中のダウンロードワーカーを終了しポップアップを閉じます。",
+      "fields": {
+        "version": "バージョン",
+        "workerState": "ワーカー状態",
+        "currentTask": "現在のタスク",
+        "videoId": "動画ID",
+        "memory": "メモリ"
+      },
+      "states": {
+        "idle": "待機中",
+        "running": "実行中",
+        "finished": "完了",
+        "error": "エラー"
+      },
+      "values": {
+        "development": "開発",
+        "production": "本番",
+        "none": "なし",
+        "memoryFree": "{{used}} / {{total}} ({{available}} 空き)"
+      }
+    },
+    "about": {
+      "title": "情報",
+      "description": "拡張機能の情報とクレジット",
+      "byAuthor": "作者: @ocean10230",
+      "checkForUpdates": "アップデートを確認",
+      "checking": "確認中...",
+      "upToDate": "最新です",
+      "updateAvailable": "アップデートがあります！",
+      "links": "リンク",
+      "website": {
+        "title": "ウェブサイト",
+        "description": "プロジェクトの公式サイトを見る"
+      },
+      "sourceCode": {
+        "title": "ソースコード",
+        "description": "GitHubでソースを見る"
+      },
+      "reportBug": {
+        "title": "バグを報告",
+        "description": "ProjectVexのバグ報告"
+      },
+      "changelog": {
+        "title": "変更履歴",
+        "description": "リリースとパッチノート"
+      },
+      "licensePrefix": "{{name}} は @ocean10230 によって作成された独立プロジェクトであり、ライセンスは ",
+      "licenseSuffix": " です。YouTubeまたはGoogle LLCとは提携・承認されていません。"
+    }
+  },
+  "modals": {
+    "apiKey": {
+      "title": "YouTube APIキー",
+      "description": "動画メタデータを読み込むためのYouTube Data API v3キーを入力してください。",
+      "invalidKey": "検証に失敗しました。無効なAPIキーです",
+      "networkError": "APIキーの確認中にネットワークエラーが発生しました"
+    },
+    "insufficientMemory": {
+      "title": "メモリ不足",
+      "content": "この {{size}} のファイルはRAM容量（空き {{available}}）を超えており、エラーが発生する可能性があります。代わりにNativeFSを使用しますか？",
+      "useRamAnyway": "それでもRAMを使用",
+      "pickFolder": "フォルダーを選択（推奨）"
+    },
+    "confirmation": {
+      "title": "確認",
+      "content": "{{size}} の {{type}}（{{extension}}）をダウンロードしてもよろしいですか？"
+    },
+    "advancedOptions": {
+      "title": "詳細オプション",
+      "customFormat": {
+        "title": "カスタムフォーマット文字列",
+        "description": "空のままにするか、ワーカーに渡す有効なフォーマット文字列を入力してください"
+      },
+      "extraArgs": {
+        "title": "追加のダウンローダー引数",
+        "blockedWarning": "カスタム引数にブロックされたフラグが含まれています: {{flags}}",
+        "and": "および",
+        "hint": "互換性のため一部のフラグはブロックされています。利用可能なオプションを使用してください"
+      },
+      "customFFmpegFlags": {
+        "title": "カスタムFFmpegフラグ",
+        "blockedWarning": "互換性のないFFmpegフラグは除外されます: {{flags}}",
+        "muxerWarning": "カスタムFFmpegフラグは無効化されており、リマックス/マルチプレクサ設定には適用されません",
+        "hint": "互換性のないフラグやマルチプレクサを上書きするフラグは自動的に除外されます"
+      },
+      "remux": {
+        "title": "リマックスコンテナ",
+        "description": "自動ファイル形式変換 (m4a -> mp3)",
+        "audioOnly": "音声専用オプション",
+        "original": "オリジナル"
+      },
+      "filtering": {
+        "title": "拡張子フィルタリング",
+        "description": "opusやwebmなど一般的でないコンテナの表示を許可する"
+      }
+    }
+  },
+  "validation": {
+    "invalidUrl": "現在のURLは有効なYouTube動画URLではありません。",
+    "missingApiKey": "YouTube Data API v3キーがありません。",
+    "noVideo": "このURLに対してYouTubeから動画が返されませんでした。",
+    "noChannel": "この動画のチャンネル情報がYouTubeから返されませんでした。",
+    "noChannelId": "チャンネルIDのない動画データがYouTubeから返されました。",
+    "invalidApiKey": "無効または制限されたYouTube APIキーです。",
+    "cannotReachApi": "キーを検証するためにYouTube APIに接続できませんでした",
+    "timeout": "YouTube APIリクエストが {{seconds}} 秒後にタイムアウトしました。",
+    "unknownFetchError": "動画情報の取得中に不明なエラーが発生しました。",
+    "updateAvailableNotify": "アップデートが利用可能です: v{{version}}"
+  },
+  "format": {
+    "justNow": "たった今",
+    "minsAgo_one": "{{count}}分前",
+    "minsAgo_other": "{{count}}分前",
+    "hoursAgo_one": "{{count}}時間前",
+    "hoursAgo_other": "{{count}}時間前",
+    "daysAgo_one": "{{count}}日前",
+    "daysAgo_other": "{{count}}日前"
+  }
+}

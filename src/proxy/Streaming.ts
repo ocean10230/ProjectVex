@@ -64,7 +64,6 @@ const open = async (url: string, params: RequestInit | undefined, buffer: Shared
             status: response.status,
             connectionID,
         }))
-        
         byteBuffer.set(header)
         Atomics.store(intBuffer, 1, header.length)
 

@@ -30,8 +30,10 @@ declare interface VideoStateManager {
 
     customFormat: string
     extraArgs: string
+    customFFmpegFlags: string
     remuxContainer: string
     setCustomFormat: (customFormat: string) => void
     setExtraArgs: (extraArgs: string) => void
+    setCustomFFmpegFlags: (customFFmpegFlags: string) => void
     setRemuxContainer: (remuxContainer: string) => void
 }
