@@ -1,7 +1,7 @@
 @layer components {
     .page-wrapper .history { @apply flex flex-col h-full bg-bg2 p-3 gap-3 overflow-hidden }
     .page-wrapper .history .header { @apply flex items-center justify-between shrink-0 }
-    .page-wrapper .history .header .title { @apply font-semibold text-sm text-foreground }
+    .page-wrapper .history .header .title { @apply font-semibold text-sm text-text }
     .page-wrapper .history .list { @apply flex-1 overflow-y-auto flex flex-col gap-2 min-h-0 pr-1 }
 
     .page-wrapper .history .central { @apply flex flex-col items-center justify-center h-full text-center text-muted text-xs gap-1 }
