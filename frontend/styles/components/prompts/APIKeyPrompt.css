@@ -1,0 +1,13 @@
+@layer components {
+    .api-key-form {
+        @apply flex flex-col gap-2 py-1;
+    }
+
+    .api-key-form .desc {
+        @apply text-xs text-muted leading-3.5;
+    }
+
+    .api-key-form .error {
+        @apply text-xs text-red-400 leading-3.5;
+    }
+}

@@ -10,6 +10,10 @@
     .logo-holder {
         @apply transition-colors duration-150 flex items-center justify-center rounded-md primary-element size-6
     }
+
+    .logo-holder .icon {
+        @apply size-3.25 stroke-0 fill-white;
+    }
 }
 
 @layer components {
@@ -23,6 +27,10 @@
 
     .shell > .wrapper > .header .actions {
         @apply flex items-center gap-1;
+    }
+
+    .shell > .wrapper > .header .actions .icon {
+        @apply size-4;
     }
 
     .shell > .wrapper > .header .back {

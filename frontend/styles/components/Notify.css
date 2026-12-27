@@ -1,0 +1,29 @@
+@layer components {
+    .notification {
+        @apply rounded-lg shadow-lg backdrop-blur-xl flex items-center gap-2 p-1.5 not-compact:p-2.25 border;
+    }
+
+    .notification.error {
+        @apply border-red-500/30 bg-red-400/30;
+    }
+
+    .notification.success {
+        @apply border-green-400/30 bg-green-400/30;
+    }
+
+    .notification.default {
+        @apply border-border/50 bg-s2;
+    }
+
+    .notification .icon {
+        @apply size-4 shrink-0;
+    }
+
+    .notification .icon.spin {
+        @apply animate-spin duration-250;
+    }
+
+    .notification .text {
+        @apply text-xs;
+    }
+}

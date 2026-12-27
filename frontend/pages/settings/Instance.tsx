@@ -73,18 +73,18 @@ export function Instance() {
     ]
 
     return (
-        <div className="wrapper flex flex-col gap-3">
+        <div className="wrapper instance-page">
             <SettingHeader
                 Title={t("settings.instance.title")}
                 Description={t("settings.instance.description")}
             />
 
-            <div className="flex flex-col gap-1.5 rounded-lg bg-s1 border border-border p-2.5">
+            <div className="instance-card">
                 {rows.map((row) => (
-                    <div key={row.label} className="flex items-center justify-between gap-3 text-xs">
-                        <span className="text-muted shrink-0">{row.label}</span>
+                    <div key={row.label} className="instance-row">
+                        <span className="instance-label">{row.label}</span>
                         <span
-                            className={`truncate font-medium text-right ${row.danger ? "text-red-400" : ""}`}
+                            className={`instance-value ${row.danger ? "danger" : ""}`}
                             title={row.value}
                         >
                             {row.value}
@@ -93,16 +93,16 @@ export function Instance() {
                 ))}
             </div>
 
-            <div className="flex flex-col gap-1.5 pt-1 pb-4">
+            <div className="instance-exit-group">
                 <button
                     type="button"
                     onClick={handleExit}
-                    className="danger-btn w-full justify-center text-xs"
+                    className="danger-btn instance-exit-btn"
                 >
-                    <Power className="size-3.5 shrink-0" />
+                    <Power className="icon" />
                     <span>{t("settings.instance.exitButton")}</span>
                 </button>
-                <p className="text-[11px] text-muted leading-3.5">
+                <p className="instance-exit-hint">
                     {t("settings.instance.exitHint")}
                 </p>
             </div>

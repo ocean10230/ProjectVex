@@ -21,7 +21,7 @@ export function Preference() {
             />
 
             <div className="options list">
-                <div className="z-99 option">
+                <div className="option top-dropdown">
                     <OptionDescription
                         Title={t("settings.preference.language.title")}
                         Description={t("settings.preference.language.description")}
@@ -37,12 +37,12 @@ export function Preference() {
                     />
                 </div>
 
-                <div className="option w-full justify-between flex-col gap-2">
-                    <div className="flex flex-col leading-3.5">
-                        <p>{t("settings.preference.apiKey.title")} <span className="bg-clip-text primary-element text-transparent">*</span></p>
-                        <p className="text-xs font-normal text-muted">
+                <div className="option stacked">
+                    <div className="descriptor">
+                        <p>{t("settings.preference.apiKey.title")} <span className="required-mark">*</span></p>
+                        <p className="desc">
                             {t("settings.preference.apiKey.description")}{" "}
-                            <span className={"compact:hidden"}>{t("settings.preference.apiKey.descriptionDetail")}</span>
+                            <span className="desc-detail">{t("settings.preference.apiKey.descriptionDetail")}</span>
                         </p>
                     </div>
 
@@ -50,12 +50,12 @@ export function Preference() {
                         value={Settings.YoutubeApiKey}
                         onInput={(e) => Settings.SetYoutubeApiKey((e.target as HTMLInputElement).value)}
                         placeholder={t("settings.preference.apiKey.placeholder")}
-                        className="w-full password input"
+                        className="password input full"
                     />
                 </div>
 
                 <div className="option">
-                    <div className="w-80">
+                    <div className="descriptor-wide">
                         <OptionDescription
                             Title={t("settings.preference.confirmation.title")}
                             Description={t("settings.preference.confirmation.description")}
@@ -81,9 +81,9 @@ export function Preference() {
                 </div>
 
                 <div className="option">
-                    <div className="flex flex-col leading-3.5">
+                    <div className="descriptor">
                         <p>{t("settings.preference.staticPlaceholders.title")}</p>
-                        <p className="text-xs font-normal text-muted w-50">
+                        <p className="desc narrow">
                             {t("settings.preference.staticPlaceholders.description")}
                         </p>
                     </div>

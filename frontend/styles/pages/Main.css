@@ -22,30 +22,17 @@
     .page-wrapper .splash_screen .title {
         @apply flex items-center gap-2 text-red-500 text-2xl font-semibold
     }
-}
 
-@layer components {
-    .type-switch { @apply flex items-center p-0.5 rounded-lg bg-linear-135 from-s1 to-s2 transition-colors duration-250 w-full }
-    .type-switch .selected { @apply rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-primary to-secondary text-accent-text }
-    .type-switch .unselected { @apply rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-bg2 to-bg2 }
-    .type-swtich .selected, .type-switch .unselected { @apply transition-colors duration-200 cursor-pointer }
-}
-
-@layer components {
     .page-wrapper .main .sidebar { @apply flex flex-col w-40/100 shrink-0 bg-bg2 h-full border-r border-border overflow-hidden }
     .page-wrapper .main .sidebar .wrapper { @apply p-2 flex flex-col h-full min-h-0 }
     .page-wrapper .main .sidebar .container { @apply flex flex-col gap-1 mt-2 overflow-y-auto pr-1 flex-1 min-h-0 }
-}
-
-@layer components {
-    .quality { @apply flex items-center justify-between p-2 px-3.25 rounded-lg border shrink-0 cursor-pointer transition-colors duration-200 }
-    .quality .loader { @apply rounded-md bg-linear-to-r from-s1 to-s2 animate-pulse }
-    .quality.skeleton { @apply cursor-default flex items-center justify-between p-2 px-3.25 rounded-lg border border-s1 bg-s shrink-0 }
-
-    .quality:not(.selected) { @apply bg-s border-s1 hover:border-border hover:bg-s2/40 }
-    .quality.selected { @apply bg-primary/20 border-primary/20 bg-primary/20 border-primary/20 }
-
-    .quality .metadata { @apply leading-4 }
-    .quality .metadata .title { @apply font-medium text-[16px] }
-    .quality .metadata .description { @apply text-xs font-medium text-muted }
+    .page-wrapper .main .sidebar .controls-row { @apply flex items-center gap-1 }
+    .page-wrapper .main .sidebar .advanced-btn { @apply p-1.5 }
+    .page-wrapper .main .sidebar .advanced-btn .icon { @apply size-4 }
+    .page-wrapper .main .sidebar .download-btn { @apply w-full mt-3 shrink-0 }
+    .page-wrapper .main .sidebar .download-btn .icon { @apply size-4 shrink-0 }
+    .page-wrapper .main .sidebar .live-error { @apply flex-1 flex flex-col items-center justify-center text-center px-3 gap-1.5 }
+    .page-wrapper .main .sidebar .live-error-title { @apply flex items-center gap-2 text-red-500 text-base font-semibold }
+    .page-wrapper .main .sidebar .live-error-title .icon { @apply size-5 shrink-0 }
+    .page-wrapper .main .sidebar .live-error-desc { @apply text-xs text-muted }
 }

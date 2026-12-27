@@ -14,19 +14,19 @@ export default function Dropdown({ options, value, onChange, className }: Dropdo
     }, [])
 
     return (
-        <div className={`dropdown ${className} ${isOpen ? "z-99" : ""}`} ref={dropdownRef}>
+        <div className={`dropdown ${className ?? ""} ${isOpen ? "open" : ""}`} ref={dropdownRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`${className} trigger bg-background text-foreground`}
+                className={`${className ?? ""} trigger`}
             >
                 <span>{value}</span>
-                <ChevronDown className={`icon ${!isOpen ? "rotate-180" : ""}`} />
+                <ChevronDown className={`icon ${!isOpen ? "collapsed" : ""}`} />
             </button>
 
             <AnimatePresence mode="wait">
                 {isOpen && (
                     <motion.div
-                        className="absolute left-0 right-0 top-full pt-1 z-50"
+                        className="container"
                         initial={{ y: -10, opacity: 0 }}
                         animate={{ y: 0,  opacity: 1 }}
                         exit=   {{ y: -10, opacity: 0 }}
@@ -47,9 +47,7 @@ export default function Dropdown({ options, value, onChange, className }: Dropdo
                                         setIsOpen(false)
                                     }}
                                     className={`item smooth ${
-                                        option === value 
-                                            ? "bg-linear-135 from-primary/20 to-secondary/20 text-[color-mix(in_srgb,var(--color-secondary),white_20%)]" 
-                                            : "text-foreground bg-linear-135 from-transparent to-transparent hover:bg-muted/10"
+                                        option === value && "selected"
                                     }`}
                                 >
                                     {option}

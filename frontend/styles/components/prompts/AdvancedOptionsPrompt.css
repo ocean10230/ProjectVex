@@ -1,0 +1,57 @@
+@layer components {
+    .advanced-options-form {
+        @apply flex flex-col gap-3 py-1;
+    }
+
+    .advanced-options-form .field {
+        @apply flex flex-col gap-1;
+    }
+
+    .advanced-options-form .field-label {
+        @apply text-xs font-medium text-text;
+    }
+
+    .advanced-options-form .field-desc {
+        @apply text-[11px] text-muted leading-3.5 my-1;
+    }
+
+    .advanced-options-form .field-hint {
+        @apply text-[11px] text-muted leading-3.5;
+    }
+
+    .advanced-options-form .field-input {
+        @apply w-full text-xs;
+    }
+
+    .advanced-options-form .field-input.disabled {
+        @apply opacity-50 pointer-events-none;
+    }
+
+    .advanced-options-form .field-warning {
+        @apply text-[11px] my-1 bg-linear-135 text-text border border-primary/50 from-primary/30 to-secondary/30 p-2 rounded-md leading-3.5;
+    }
+
+    .advanced-options-form .toggle-row {
+        @apply flex items-center justify-between gap-2;
+    }
+
+    .advanced-options-form .toggle-row.disabled {
+        @apply opacity-50 pointer-events-none;
+    }
+
+    .advanced-options-form .toggle-info {
+        @apply flex flex-col;
+    }
+
+    .advanced-options-form .toggle-title {
+        @apply text-xs font-medium text-text;
+    }
+
+    .advanced-options-form .toggle-desc {
+        @apply text-[11px] text-muted;
+    }
+
+    .advanced-options-form .remux-dropdown {
+        @apply w-28;
+    }
+}

@@ -39,7 +39,7 @@ export default function ModalRenderer() {
                                     className="modal-close"
                                     onClick={() => Context.SetDisplay(false)}
                                 >
-                                    <X className="size-3" />
+                                    <X className="icon" />
                                 </button>
                             )}
                         </div>

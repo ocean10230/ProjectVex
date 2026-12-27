@@ -20,11 +20,11 @@ function NotifyContent({
     const isError = Icon === X
     const isSuccess = Icon === Check
 
-    const borderColor = isError
-        ? "border-red-500/30 bg-red-400/30"
+    const statusClass = isError
+        ? "error"
         : isSuccess
-            ? "border-green-400/30 bg-green-400/30"
-            : "border-border/50 bg-s2"
+            ? "success"
+            : "default"
 
     const text = params ? t(message, params) : t(message)
 
@@ -32,14 +32,14 @@ function NotifyContent({
         <AnimatePresence mode="wait">
             {visible && (
                 <motion.div
-                    className={`notification ${borderColor}`}
+                    className={`notification ${statusClass}`}
                     initial={{ x: 50, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     exit={{ x: 50, opacity: 0 }}
                     transition={{ duration: Transition.Duration - 0.2, ease: Transition.Easing }}
                 >
-                    {Icon && <Icon className={"size-4 shrink-0 " + (Icon.displayName?.includes("Loader") && "animate-spin duration-250")} />}
-                    <span className="text-xs">{text}</span>
+                    {Icon && <Icon className={`icon ${Icon.displayName?.includes("Loader") ? "spin" : ""}`} />}
+                    <span className="text">{text}</span>
                 </motion.div>
             )}
         </AnimatePresence>

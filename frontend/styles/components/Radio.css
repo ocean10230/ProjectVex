@@ -1,4 +1,8 @@
 @layer components {
     .radio { @apply size-3.5 rounded-full border-border flex items-center justify-center transition-colors duration-200 }
+    .radio.selected { @apply bg-primary }
+    .radio:not(.selected) { @apply bg-primary/0 border }
     .radio .fill { @apply size-1.5 bg-white rounded-full transition-opacity duration-200 }
+    .radio.selected .fill { @apply opacity-100 }
+    .radio:not(.selected) .fill { @apply opacity-0 }
 }

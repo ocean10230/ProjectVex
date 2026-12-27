@@ -66,4 +66,12 @@
     .input.password {
         @apply [-webkit-text-security:disc] [text-security:disc]
     }
+
+    .input.full {
+        @apply w-full;
+    }
+
+    .monaco-css-editor {
+        @apply w-full h-44 rounded-lg border border-border overflow-hidden bg-s2;
+    }
 }

@@ -1,0 +1,93 @@
+@layer components {
+    .wrapper.about-page {
+        @apply flex flex-col gap-4;
+    }
+
+    .about-identity {
+        @apply flex items-center gap-3;
+    }
+
+    .about-logo {
+        @apply size-8 rounded-lg primary-element flex items-center justify-center shrink-0;
+    }
+
+    .about-logo .icon {
+        @apply fill-white size-4;
+    }
+
+    .about-meta {
+        @apply flex flex-col;
+    }
+
+    .about-name {
+        @apply font-semibold text-base leading-4.5 flex items-center gap-1;
+    }
+
+    .about-version {
+        @apply text-xs text-muted leading-4 p-px px-1.25 bg-s1 rounded-md border border-muted/20;
+    }
+
+    .about-author {
+        @apply text-xs text-muted;
+    }
+
+    .about-update-btn {
+        @apply text-xs;
+    }
+
+    .about-update-btn .icon {
+        @apply size-3;
+    }
+
+    .about-update-btn .icon.spinning {
+        @apply animate-spin;
+    }
+
+    .about-divider {
+        @apply text-muted/20;
+    }
+
+    .about-links-section {
+        @apply flex flex-col gap-1.5;
+    }
+
+    .about-links-title {
+        @apply text-xs text-muted font-medium uppercase tracking-wide;
+    }
+
+    .about-links-list {
+        @apply flex flex-col gap-1.5;
+    }
+
+    .about-link {
+        @apply flex items-center justify-between p-2 px-3 rounded-lg bg-s1 border border-border hover:border-muted/40 transition-colors;
+    }
+
+    .about-link-content {
+        @apply flex items-center gap-2;
+    }
+
+    .about-link-icon {
+        @apply size-3.5 text-muted;
+    }
+
+    .about-link-title {
+        @apply text-xs font-semibold;
+    }
+
+    .about-link-desc {
+        @apply text-xs text-muted;
+    }
+
+    .about-link-external {
+        @apply size-3 text-muted;
+    }
+
+    .about-legal {
+        @apply text-xs text-muted/50 leading-4;
+    }
+
+    .about-license-link {
+        @apply underline underline-offset-2 hover:text-muted/80 transition-colors;
+    }
+}

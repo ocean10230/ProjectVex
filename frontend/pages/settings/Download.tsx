@@ -48,17 +48,17 @@ export function DownloadSetting() {
                     </div>
                 </div>
 
-                <div className="w-full flex flex-col gap-1 text-sm font-medium">
+                <div className="template-field">
                     <input
                         type="text"
                         disabled={!Settings.UseCustomFileNameTemplate}
                         value={Settings.FileNameTemplate}
                         onInput={(e) => Settings.SetFileNameTemplate((e.target as HTMLInputElement).value)}
                         placeholder="{title} - {creator} [{id}]"
-                        className="transition-opacity duration-200 input"
+                        className="template-input input"
                     />
                     
-                    <p className="text-xs font-normal text-muted">
+                    <p className="template-hint">
                         {t("settings.download.fileNameTemplate.variables")}
                     </p>
                 </div>
@@ -85,7 +85,7 @@ export function DownloadSetting() {
 
                     <CustomDropdown
                         value={getModeLabel(Settings.FFmpegLoadMode ?? "on_demand")}
-                        className="w-full"
+                        className="dropdown-full"
                         options={FFMPEG_MODES.map(getModeLabel)}
                         onChange={(label) => {
                             const matched = FFMPEG_MODES.find((m) => getModeLabel(m) === label)
@@ -109,15 +109,15 @@ export function DownloadSetting() {
                 </div>
 
                 {
-                    memory !== 1 && memory < 8 && <div className='option flex-col text-xs text-amber-200 bg-amber-300/20 border-amber-300/30 border p-2 rounded-md'>
-                        <span className="flex gap-1">
-                            <FileWarning className="size-4 shrink-0" />
+                    memory !== 1 && memory < 8 && <div className='warning-banner'>
+                        <span>
+                            <FileWarning className="icon" />
                             {t("settings.download.useNativeFS.caution")}
                         </span>
                     </div>
                 }
 
-                <div className={`option ${!Settings.UseNativeFS ? "opacity-40 pointer-events-none" : ""}`}>
+                <div className={`option ${!Settings.UseNativeFS ? "disabled" : ""}`}>
                     <OptionDescription
                         Title={t("settings.download.allowHighRes.title")}
                         Description={t("settings.download.allowHighRes.description")}
@@ -131,7 +131,7 @@ export function DownloadSetting() {
                     </div>
                 </div>
 
-                <div className={`option ${!Settings.UseNativeFS ? "opacity-40 pointer-events-none" : ""}`}>
+                <div className={`option ${!Settings.UseNativeFS ? "disabled" : ""}`}>
                     <OptionDescription
                         Title={t("settings.download.allowLargeFiles.title")}
                         Description={t("settings.download.allowLargeFiles.description")}

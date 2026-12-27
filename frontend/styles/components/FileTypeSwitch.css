@@ -1,0 +1,15 @@
+@layer components {
+    .type-switch { @apply flex items-center p-0.5 rounded-lg bg-linear-135 from-s1 to-s2 transition-colors duration-250 w-full }
+    .type-switch .selected { @apply rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-primary to-secondary text-accent-text }
+    .type-switch .unselected { @apply rounded-none justify-center flex-1 flex items-center gap-2 px-2 p-1 bg-linear-135 from-bg2 to-bg2 }
+    .type-switch .selected, .type-switch .unselected { @apply transition-colors duration-200 cursor-pointer }
+    .type-switch .icon { @apply size-4 shrink-0 }
+
+    .type-switch button:nth-child(1) {
+        @apply rounded-l-md
+    }
+
+    .type-switch button:nth-child(3) {
+        @apply rounded-r-md
+    }
+}

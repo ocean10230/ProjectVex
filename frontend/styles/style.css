@@ -7,13 +7,23 @@
 @import "./main/Controls.css";
 @import "./modal.css";
 
+@import "./components/Notify.css";
 @import "./components/VideoPreview.css";
 @import "./components/Channel.css";
 @import "./components/Dropdown.css";
 @import "./components/Radio.css";
+@import "./components/FileTypeSwitch.css";
+@import "./components/QualitySelector.css";
+@import "./components/CustomThemes.css";
+@import "./components/prompts/APIKeyPrompt.css";
+@import "./components/prompts/AdvancedOptionsPrompt.css";
 
 @import "./pages/Main.css";
 @import "./pages/Download.css";
 @import "./pages/Settings.css";
+@import "./pages/settings/Download.css";
+@import "./pages/settings/Appearance.css";
+@import "./pages/settings/Instance.css";
+@import "./pages/settings/Information.css";
 @import "./pages/Thumbnail.css";
-@import "./pages/History.css"
+@import "./pages/History.css";

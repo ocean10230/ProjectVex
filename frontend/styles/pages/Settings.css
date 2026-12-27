@@ -1,22 +1,41 @@
 @layer components {
-    .settings .sidebar .catagory {
-        @apply flex flex-col gap-1.5
-    }
-
-    .settings .sidebar .catagory .title {
-        @apply text-muted text-sm
-    }
-
-    .settings .sidebar .divider {
-        @apply opacity-10 my-1
-    }
-
     .settings {
         @apply flex items-center gap-1 h-full;
     }
 
     .settings .sidebar {
         @apply transform p-2 px-3 h-full flex flex-col gap-2 compact:w-[36%] w-4/10 shrink-0 bg-bg2 border-r border-border;
+    }
+
+    .settings .sidebar .catagory {
+        @apply flex flex-col gap-1.5;
+    }
+
+    .settings .sidebar .catagory .title {
+        @apply text-muted text-sm;
+    }
+
+    .settings .sidebar .divider {
+        @apply opacity-10 my-1;
+    }
+
+    .settings .sidebar .tab {
+        @apply border cursor-pointer flex gap-2 text-sm items-center
+        shadow-[0_0px_15px_5px_rgba(0,0,0,0.1)]
+        transition-colors duration-100 p-2 rounded-lg
+        shadow-transparent border-transparent hover:bg-s1/30;
+    }
+
+    .settings .sidebar .tab .icon {
+        @apply compact:hidden transition-colors duration-150 size-4;
+    }
+
+    .settings .sidebar .tab:not(.selected) {
+        @apply text-muted;
+    }
+
+    .settings .sidebar .tab.selected {
+        @apply shadow-primary/10 border-border bg-s1 hover:bg-s2;
     }
 
     .settings .content {
@@ -27,114 +46,87 @@
         @apply pointer-events-none left-0 -bottom-5 sticky w-full h-17.5 bg-linear-to-b from-transparent to-bg;
     }
 
-    .css-section {
-        @apply flex flex-col gap-2;
-    }
-
-    .css-header {
-        @apply w-full flex items-center justify-between;
-    }
-
-    .css-list {
-        @apply flex flex-col gap-1.5;
-    }
-
-    .css-layer {
-        @apply flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-border/60 bg-s2/80 hover:bg-s1/70 transition-colors;
-    }
-
-    .css-layer-drop {
-        @apply border-primary bg-s1;
-    }
-
-    .css-layer-disabled {
-        @apply opacity-55;
-    }
-
-    .css-layer-handle {
-        @apply cursor-grab active:cursor-grabbing text-muted hover:text-text shrink-0;
-    }
-
-    .css-layer-name {
-        @apply text-xs font-medium truncate;
-    }
-
-    .css-layer-badge {
-        @apply shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-s1 border border-border/60 text-muted;
-    }
-
-    .css-layer-actions {
-        @apply flex items-center gap-0.5 shrink-0;
-    }
-
-    .css-layer-lock {
-        @apply p-1 text-muted/70;
-    }
-
-    .css-editor {
-        @apply flex flex-col gap-1.5 py-0.5;
-    }
-
-    .css-editor-meta {
-        @apply text-[11px] text-muted;
-    }
-
     .settings .header {
-        @apply compact:hidden
+        @apply compact:hidden;
     }
 
     .settings .header .title {
-        @apply font-medium text-base
+        @apply font-medium text-base;
     }
 
     .settings .header .description {
-        @apply text-sm text-muted
+        @apply text-sm text-muted;
     }
 
     .settings .divider {
-        @apply compact:hidden text-muted/20 my-2
+        @apply compact:hidden text-muted/20 my-2;
     }
 
-    .settings .options.list { @apply flex flex-col compact:gap-1.5 gap-3 }
-}
+    .settings .options.list {
+        @apply flex flex-col compact:gap-1.5 gap-3;
+    }
 
-@layer components {
+    .settings > .wrapper {
+        @apply leading-4 h-full;
+    }
+
     .option {
-        @apply w-full justify-between flex items-center text-sm font-medium
+        @apply w-full justify-between flex items-center text-sm font-medium;
+    }
+
+    .option.disabled {
+        @apply opacity-40 pointer-events-none;
+    }
+
+    .option.top-dropdown {
+        @apply z-99;
+    }
+
+    .option.stacked {
+        @apply w-full justify-between flex-col gap-2;
     }
 
     .option .descriptor {
-        @apply flex flex-col leading-3.5
+        @apply flex flex-col leading-3.5;
+    }
+
+    .option .descriptor-wide {
+        @apply w-80;
     }
 
     .option .descriptor p.desc {
-        @apply w-3/4 text-xs font-normal text-muted
-    }
-}
-
-@layer components {
-    .settings .sidebar .tab {
-        @apply border cursor-pointer flex gap-2 text-sm items-center
-        shadow-[0_0px_15px_5px_rgba(0,0,0,0.1)]
-        transition-colors duration-100 p-2 rounded-lg
-        shadow-transparent border-transparent hover:bg-s1/30
+        @apply w-3/4 text-xs font-normal text-muted;
     }
 
-    .settings .sidebar .tab .icon {
-        @apply compact:hidden transition-colors duration-150 size-4
+    .option .descriptor p.desc.narrow {
+        @apply w-50;
     }
 
-    .settings .sidebar .tab:not(.selected) {
-        @apply text-muted
+    .option .descriptor p.desc.compact-hidden {
+        @apply compact:hidden w-auto;
     }
 
-    .settings .sidebar .tab.selected {
-        @apply shadow-primary/10  border-border bg-s1 hover:bg-s2
+    .option .descriptor p.desc.narrow.compact-hidden {
+        @apply compact:hidden w-50;
     }
-}
 
-@layer components {
-    .settings > .wrapper {
-        @apply leading-4 h-full
+    .option .descriptor .desc-detail {
+        @apply compact:hidden;
+    }
+
+    .required-mark {
+        @apply bg-clip-text primary-element text-transparent;
+    }
+
+    .warning-banner {
+        @apply flex-col text-xs text-amber-200 bg-amber-300/20 border-amber-300/30 border p-2 rounded-md;
+    }
+
+    .warning-banner span {
+        @apply flex gap-1;
+    }
+
+    .warning-banner span .icon {
+        @apply size-4 shrink-0;
     }
 }

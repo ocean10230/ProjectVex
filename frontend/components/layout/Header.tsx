@@ -23,15 +23,15 @@ export default function Header() {
         <div className="actions">
             {
                 canNavBack ?
-                <button onClick={() => navigate("/")} className="back"><ChevronLeft className="size-4 smooth"/> {t("common.back")}</button>
+                <button onClick={() => navigate("/")} className="back"><ChevronLeft className="icon"/> {t("common.back")}</button>
                 : !cannotNav && <>
                     <button title={t("header.settings")} onClick={() => navigate("/settings/download")}>
-                        <Settings className="size-4" />
+                        <Settings className="icon" />
                     </button>
                     {
                         HistoryEnabled &&
                         <button title={t("header.history")} onClick={() => navigate("/history")}>
-                            <Download className="size-4" />
+                            <Download className="icon" />
                         </button>
                     }
                 </>

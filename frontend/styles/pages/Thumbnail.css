@@ -11,11 +11,95 @@
         @apply relative w-full h-48 rounded-lg border border-border bg-black/20 overflow-hidden flex items-center justify-center
     }
 
+    .page-wrapper > .thumbnail .modal .preview .image {
+        @apply w-full h-full object-contain;
+    }
+
+    .page-wrapper > .thumbnail .modal .preview .fallback {
+        @apply flex flex-col items-center gap-1.5 text-xs opacity-60;
+    }
+
+    .page-wrapper > .thumbnail .modal .preview .fallback .icon {
+        @apply size-8;
+    }
+
+    .page-wrapper > .thumbnail .modal .preview .overlay {
+        @apply absolute inset-0 bg-black/40 backdrop-blur-[1px] flex items-center justify-center;
+    }
+
+    .page-wrapper > .thumbnail .modal .preview .overlay .spinner {
+        @apply size-6 animate-spin text-primary;
+    }
+
+    .page-wrapper > .thumbnail .modal .filename {
+        @apply flex items-center gap-2 min-w-0;
+    }
+
+    .page-wrapper > .thumbnail .modal .filename .icon {
+        @apply size-4 text-primary shrink-0;
+    }
+
+    .page-wrapper > .thumbnail .modal .filename .name {
+        @apply text-sm font-semibold truncate;
+    }
+
     .page-wrapper > .thumbnail .modal .status {
         @apply flex items-center justify-between gap-2 text-xs
     }
 
+    .page-wrapper > .thumbnail .modal .status .info {
+        @apply flex items-center gap-2 font-medium min-w-0;
+    }
+
+    .page-wrapper > .thumbnail .modal .status .info .icon {
+        @apply size-4 shrink-0;
+    }
+
+    .page-wrapper > .thumbnail .modal .status .info .icon.loading {
+        @apply animate-spin text-primary;
+    }
+
+    .page-wrapper > .thumbnail .modal .status .info .icon.success {
+        @apply text-green-500;
+    }
+
+    .page-wrapper > .thumbnail .modal .status .info .icon.error {
+        @apply text-red-500;
+    }
+
+    .page-wrapper > .thumbnail .modal .status .info .text {
+        @apply truncate;
+    }
+
+    .page-wrapper > .thumbnail .modal .status .info .text.error {
+        @apply text-red-400;
+    }
+
+    .page-wrapper > .thumbnail .modal .status .meta {
+        @apply opacity-65 shrink-0 tabular-nums;
+    }
+
     .page-wrapper > .thumbnail .modal .actions {
         @apply flex items-center gap-2 w-full mt-1
+    }
+
+    .page-wrapper > .thumbnail .modal .actions .btn {
+        @apply flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg bg-s1 hover:bg-s2 border border-border text-sm cursor-pointer;
+    }
+
+    .page-wrapper > .thumbnail .modal .actions .btn.copy {
+        @apply gap-1.5;
+    }
+
+    .page-wrapper > .thumbnail .modal .actions .fill {
+        @apply flex-1;
+    }
+
+    .page-wrapper > .thumbnail .modal .actions .icon {
+        @apply size-4;
+    }
+
+    .page-wrapper > .thumbnail .modal .actions .icon.copied {
+        @apply text-green-500;
     }
 }

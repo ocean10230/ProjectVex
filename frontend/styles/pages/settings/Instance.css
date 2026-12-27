@@ -1,0 +1,41 @@
+@layer components {
+    .wrapper.instance-page {
+        @apply flex flex-col gap-3;
+    }
+
+    .instance-card {
+        @apply flex flex-col gap-1.5 rounded-lg bg-s1 border border-border p-2.5;
+    }
+
+    .instance-row {
+        @apply flex items-center justify-between gap-3 text-xs;
+    }
+
+    .instance-label {
+        @apply text-muted shrink-0;
+    }
+
+    .instance-value {
+        @apply truncate font-medium text-right;
+    }
+
+    .instance-value.danger {
+        @apply text-red-400;
+    }
+
+    .instance-exit-group {
+        @apply flex flex-col gap-1.5 pt-1 pb-4;
+    }
+
+    .danger-btn.instance-exit-btn {
+        @apply w-full justify-center text-xs;
+    }
+
+    .instance-exit-btn .icon {
+        @apply size-3.5 shrink-0;
+    }
+
+    .instance-exit-hint {
+        @apply text-[11px] text-muted leading-3.5;
+    }
+}

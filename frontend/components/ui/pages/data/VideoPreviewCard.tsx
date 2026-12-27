@@ -10,8 +10,7 @@ export default function VideoPreviewCard({ video }: VideoDisplayProps) {
                     {
                         video?.snippet.thumbnails && <img 
                             src={video?.snippet.thumbnails.high.url} 
-                            alt={video?.snippet.title || "Video thumbnail"} 
-                            className="object-cover w-full h-full"
+                            alt={video?.snippet.title || "Video thumbnail"}
                         />
                     }
                 </div>

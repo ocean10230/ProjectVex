@@ -100,10 +100,10 @@ export function VideoDownloading() {
     const downloadedMB = ((logs.Progress / 100) * num).toFixed(0)
 
     return (
-        <div className="flex flex-1 overflow-hidden w-full h-full">
+        <div className="wrap">
 
             <div className="download">
-                <div className="flex flex-col gap-2">
+                <div className="top">
                     <VideoPreviewCard video={video} />
 
                     <div className="action">
@@ -112,13 +112,13 @@ export function VideoDownloading() {
                             {
                                 logs.Status === 3 ? <X className="icon" /> :
                                 logs.Status === 2 ? (
-                                    <Check className="icon text-green-500" />
+                                    <Check className="icon success" />
                                 ) : (
-                                    <Loader2 className="icon animate-spin" />
+                                    <Loader2 className="icon spinning" />
                                 )
                             }
 
-                            <p className="truncate">{logs.Status === 2 ? t("download.finished") : logs.Processing ? t(logs.Processing) : t("download.preparing")}</p>
+                            <p className="label">{logs.Status === 2 ? t("download.finished") : logs.Processing ? t(logs.Processing) : t("download.preparing")}</p>
                             
                         </div>
                     </div>
@@ -133,7 +133,7 @@ export function VideoDownloading() {
                             >
                                 <div className="title">
                                     <span>{downloadedMB}/{num} MB</span>
-                                    <span className="text-primary">{(logs.Progress || 0).toFixed(0)}%</span>
+                                    <span className="percent">{(logs.Progress || 0).toFixed(0)}%</span>
                                 </div>
 
                                 <div className="progress">
@@ -148,18 +148,18 @@ export function VideoDownloading() {
                 </div>
 
                 <button
-                    className="my-0.5 accent"
+                    className="cancel-btn accent"
                     disabled={(logs.Processing === "download.mergingFiles" || logs.Processing.toLowerCase().includes("merging")) && logs.Status !== 2}
                     onClick={handleReturnClick}
                 >
                     {logs.Status === 2 ? (
                         <>
-                            <CircleX className="size-4 shrink-0" />
+                            <CircleX className="icon" />
                             {t("download.closePopup")}
                         </>
                     ) : (
                         <>
-                            <XCircle className="size-4 shrink-0" />
+                            <XCircle className="icon" />
                             {t("download.cancelDownload")}
                         </>
                     )}

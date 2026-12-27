@@ -10,12 +10,12 @@ export function QualitySelectorItem({
     if (isSkeleton)
         return (
             <div className="quality skeleton">
-                <div className="flex flex-col gap-1.5">
-                    <div className="h-4 w-14 loader" />
-                    <div className="h-3 w-22 loader" />
+                <div className="metadata">
+                    <div className="title loader" />
+                    <div className="description loader" />
                 </div>
 
-                <div className="size-4 loader rounded-full" />
+                <div className="loader-icon loader" />
             </div>
         )
 

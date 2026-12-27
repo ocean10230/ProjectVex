@@ -79,6 +79,6 @@ export default function MonacoCSSEditor({
 
     return <div
         ref={containerRef}
-        className="w-full h-44 rounded-lg border border-border overflow-hidden bg-s2"
+        className="monaco-css-editor"
     />
 }

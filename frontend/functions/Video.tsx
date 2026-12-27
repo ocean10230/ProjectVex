@@ -35,7 +35,7 @@ export function openApiKeyModal(errorMessage?: string) {
                 key="save-api-key"
                 type="submit"
                 form="vex-api-key-form"
-                className="accent text-xs"
+                className="accent modal-btn-xs"
             >
                 {i18n.t("common.save")}
             </button>,

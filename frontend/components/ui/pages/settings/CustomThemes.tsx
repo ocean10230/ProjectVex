@@ -56,13 +56,13 @@ function CSSEditorFields({
 
     return (
         <div className="css-editor">
-            <div className="flex items-center gap-1.5">
+            <div className="css-editor-header">
                 <input
                     type="text"
                     value={name}
                     onInput={(e) => onNameChange((e.currentTarget as HTMLInputElement).value)}
                     placeholder="custom.css"
-                    className="input flex-1 min-w-0"
+                    className="input css-editor-name"
                 />
                 <Switch Checked={enabled} OnChecked={onEnabledChange} />
             </div>
@@ -76,7 +76,7 @@ function CSSEditorFields({
                     onKeyDown={handleKeyDown}
                     onInput={(e) => onCssChange((e.currentTarget as HTMLTextAreaElement).value)}
                     placeholder={t("settings.appearance.customThemes.placeholder")}
-                    className="textarea h-40"
+                    className="textarea css-editor-textarea"
                 />
             )}
 
@@ -182,7 +182,7 @@ function openCreateModal(initialName: string) {
                 key="cancel"
                 type="button"
                 onClick={() => ModalContext.getState().SetDisplay(false)}
-                className="px-2.5 py-1 text-xs"
+                className="css-modal-btn"
             >
                 <span>{i18n.t("common.cancel")}</span>
             </button>,
@@ -190,9 +190,9 @@ function openCreateModal(initialName: string) {
                 key="done"
                 type="button"
                 onClick={() => void saveRef.current?.()}
-                className="accent px-2.5 py-1 text-xs"
+                className="accent css-modal-btn"
             >
-                <Check className="size-3.5" />
+                <Check className="css-icon" />
                 <span>{i18n.t("common.done")}</span>
             </button>,
         ],
@@ -216,18 +216,18 @@ function openEditModal(layerId: string) {
                     CustomCSSContext.getState().RemoveLayer(layerId)
                     ModalContext.getState().SetDisplay(false)
                 }}
-                className="danger-btn px-2 py-1 text-xs"
+                className="danger-btn css-modal-btn"
             >
-                <Trash2 className="size-3.5" />
+                <Trash2 className="css-icon" />
                 <span>{i18n.t("common.delete")}</span>
             </button>,
             <button
                 key="done"
                 type="button"
                 onClick={() => void saveRef.current?.()}
-                className="accent px-2.5 py-1 text-xs"
+                className="accent css-modal-btn"
             >
-                <Check className="size-3.5" />
+                <Check className="css-icon" />
                 <span>{i18n.t("common.done")}</span>
             </button>,
         ],
@@ -281,15 +281,15 @@ export default function CustomCSSSection() {
     return (
         <div className="css-section">
             <div className="css-header">
-                <div className="flex flex-col leading-3.5">
-                    <p className="text-sm font-medium">{t("settings.appearance.customThemes.title")}</p>
+                <div className="css-header-title-wrap">
+                    <p className="css-header-title">{t("settings.appearance.customThemes.title")}</p>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="css-header-actions">
                     <input
                         ref={fileInputRef}
                         type="file" accept=".css,text/css" multiple
-                        className="hidden"
+                        className="css-file-input"
                         onChange={(e) => {
                             const input = e.currentTarget as HTMLInputElement
                             void handleImportFiles(input.files)
@@ -301,9 +301,9 @@ export default function CustomCSSSection() {
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         title={t("settings.appearance.customThemes.importTooltip")}
-                        className="px-2 py-1 text-xs"
+                        className="css-action-btn"
                     >
-                        <Upload className="size-3.5" />
+                        <Upload className="css-icon" />
                         <span>{t("settings.appearance.customThemes.import")}</span>
                     </button>
 
@@ -311,9 +311,9 @@ export default function CustomCSSSection() {
                         type="button"
                         onClick={handleNew}
                         title={t("settings.appearance.customThemes.newTooltip")}
-                        className="accent px-2 py-1 text-xs"
+                        className="accent css-action-btn"
                     >
-                        <Plus className="size-3.5" />
+                        <Plus className="css-icon" />
                         <span>{t("settings.appearance.customThemes.new")}</span>
                     </button>
                 </div>
@@ -362,10 +362,10 @@ export default function CustomCSSSection() {
                                 className="css-layer-handle"
                                 title={t("settings.appearance.customThemes.dragToReorder")}
                             >
-                                <GripVertical className="size-3.5" />
+                                <GripVertical className="css-icon" />
                             </span>
 
-                            <div className="flex-1 min-w-0 flex items-center gap-1.5">
+                            <div className="css-layer-info">
                                 <span className="css-layer-name" title={layer.name}>
                                     {layer.name}
                                 </span>
@@ -383,18 +383,18 @@ export default function CustomCSSSection() {
                                             type="button"
                                             onClick={() => openEditModal(layer.id)}
                                             title={t("settings.appearance.customThemes.editTooltip")}
-                                            className="icon-btn p-1"
+                                            className="icon-btn"
                                         >
-                                            <Pencil className="size-3.5" />
+                                            <Pencil className="css-icon" />
                                         </button>
 
                                         <button
                                             type="button"
                                             onClick={() => RemoveLayer(layer.id)}
                                             title={t("settings.appearance.customThemes.deleteTooltip")}
-                                            className="p-1 icon-btn danger-btn"
+                                            className="icon-btn danger-btn"
                                         >
-                                            <Trash2 className="size-3.5" />
+                                            <Trash2 className="css-icon" />
                                         </button>
 
                                         <Switch OnChecked={() => ToggleLayer(layer.id)} Checked={layer.enabled} />

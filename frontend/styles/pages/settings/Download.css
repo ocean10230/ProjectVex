@@ -1,0 +1,13 @@
+@layer components {
+    .template-field {
+        @apply w-full flex flex-col gap-1 text-sm font-medium;
+    }
+
+    .template-field .template-input {
+        @apply transition-opacity duration-200;
+    }
+
+    .template-field .template-hint {
+        @apply text-xs font-normal text-muted;
+    }
+}

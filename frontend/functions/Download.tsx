@@ -66,7 +66,7 @@ export const HandleDownload = async (
                             state.SetDisplay(false)
                             await proceed(false)
                         }}
-                        className="px-3 py-1 text-xs rounded-md bg-s2 hover:bg-s1 cursor-pointer transition-colors duration-150"
+                        className="modal-btn-secondary"
                     >
                         {i18n.t("modals.insufficientMemory.useRamAnyway")}
                     </button>,
@@ -77,7 +77,7 @@ export const HandleDownload = async (
                             state.SetDisplay(false)
                             await proceed(true)
                         }}
-                        className="accent px-3 py-1 text-xs"
+                        className="accent modal-btn-accent"
                     >
                         {i18n.t("modals.insufficientMemory.pickFolder")}
                     </button>,

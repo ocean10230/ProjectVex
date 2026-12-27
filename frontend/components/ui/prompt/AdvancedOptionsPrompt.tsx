@@ -77,45 +77,45 @@ export function AdvancedOptionsPrompt({ type }: AdvancedOptionsPromptProps) {
     }
 
     return (
-        <form id="vex-advanced-options-form" onSubmit={handleSave} className="flex flex-col gap-3 py-1">
-            <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-text">
+        <form id="vex-advanced-options-form" onSubmit={handleSave} className="advanced-options-form">
+            <div className="field">
+                <label className="field-label">
                     {t("modals.advancedOptions.customFormat.title")}
                 </label>
-                <p className="text-[11px] text-muted leading-3.5 my-1">
+                <p className="field-desc">
                     {t("modals.advancedOptions.customFormat.description")}
                 </p>
                 <input
                     value={customFormat}
                     onInput={(e) => setCustomFormat((e.target as HTMLInputElement).value)}
                     placeholder="bv*+ba/b"
-                    className="input w-full text-xs"
+                    className="input field-input"
                 />
             </div>
 
-            <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-text">
+            <div className="field">
+                <label className="field-label">
                     {t("modals.advancedOptions.extraArgs.title")}
                 </label>
                 <input
                     value={extraArgs}
                     onInput={(e) => setExtraArgs((e.target as HTMLInputElement).value)}
                     placeholder="--write-subs --embed-thumbnail"
-                    className="input w-full text-xs"
+                    className="input field-input"
                 />
                 {uniqueBlocked.length > 0 ? (
-                    <div className="text-[11px] my-1 bg-linear-135 text-text border border-primary/50 from-primary/30 to-secondary/30 p-2 rounded-md leading-3.5">
+                    <div className="field-warning">
                         {t("modals.advancedOptions.extraArgs.blockedWarning", { flags: formattedBlockedFlags })}
                     </div>
                 ) : (
-                    <p className="text-[11px] text-muted leading-3.5">
+                    <p className="field-hint">
                         {t("modals.advancedOptions.extraArgs.hint")}
                     </p>
                 )}
             </div>
 
-            <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-text">
+            <div className="field">
+                <label className="field-label">
                     {t("modals.advancedOptions.customFFmpegFlags.title")}
                 </label>
                 <input
@@ -123,29 +123,29 @@ export function AdvancedOptionsPrompt({ type }: AdvancedOptionsPromptProps) {
                     onInput={(e) => setCustomFFmpegFlags((e.target as HTMLInputElement).value)}
                     placeholder="-c:v libx264 -crf 23"
                     disabled={hasMuxerSettings}
-                    className={`input w-full text-xs ${hasMuxerSettings ? "opacity-50 pointer-events-none" : ""}`}
+                    className={`input field-input ${hasMuxerSettings ? "disabled" : ""}`}
                 />
                 {hasMuxerSettings ? (
-                    <div className="text-[11px] my-1 bg-linear-135 text-text border border-primary/50 from-primary/30 to-secondary/30 p-2 rounded-md leading-3.5">
+                    <div className="field-warning">
                         {t("modals.advancedOptions.customFFmpegFlags.muxerWarning")}
                     </div>
                 ) : uniqueBlockedFFmpeg.length > 0 ? (
-                    <div className="text-[11px] my-1 bg-linear-135 text-text border border-primary/50 from-primary/30 to-secondary/30 p-2 rounded-md leading-3.5">
+                    <div className="field-warning">
                         {t("modals.advancedOptions.customFFmpegFlags.blockedWarning", { flags: formattedBlockedFFmpegFlags })}
                     </div>
                 ) : (
-                    <p className="text-[11px] text-muted leading-3.5">
+                    <p className="field-hint">
                         {t("modals.advancedOptions.customFFmpegFlags.hint")}
                     </p>
                 )}
             </div>
 
-            <div className={`flex items-center justify-between gap-2 ${!isAudio ? "opacity-50 pointer-events-none" : ""}`}>
-                <div className="flex flex-col">
-                    <span className="text-xs font-medium text-text">
+            <div className={`toggle-row ${!isAudio ? "disabled" : ""}`}>
+                <div className="toggle-info">
+                    <span className="toggle-title">
                         {t("modals.advancedOptions.remux.title")}
                     </span>
-                    <span className="text-[11px] text-muted">
+                    <span className="toggle-desc">
                         {isAudio ? t("modals.advancedOptions.remux.description") : t("modals.advancedOptions.remux.audioOnly")}
                     </span>
                 </div>
@@ -153,16 +153,16 @@ export function AdvancedOptionsPrompt({ type }: AdvancedOptionsPromptProps) {
                     options={containerOptions}
                     value={selectedContainerLabel}
                     onChange={handleContainerChange}
-                    className="w-28"
+                    className="remux-dropdown"
                 />
             </div>
 
-            <div className="flex items-center justify-between gap-2">
-                <div className="flex flex-col">
-                    <span className="text-xs font-medium text-text">
+            <div className="toggle-row">
+                <div className="toggle-info">
+                    <span className="toggle-title">
                         {t("modals.advancedOptions.filtering.title")}
                     </span>
-                    <span className="text-[11px] text-muted">
+                    <span className="toggle-desc">
                         {t("modals.advancedOptions.filtering.description")}
                     </span>
                 </div>

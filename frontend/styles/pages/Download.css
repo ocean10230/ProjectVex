@@ -7,6 +7,10 @@
         @apply w-1/2 h-full flex flex-col justify-between p-2 border-r border-border
     }
 
+    .page-wrapper > * > .download .top {
+        @apply flex flex-col gap-2
+    }
+
     .page-wrapper > * > .download .action {
         @apply flex items-center justify-between px-3 py-2 rounded-lg bg-bg2 border border-border text-xs
     }
@@ -15,8 +19,20 @@
         @apply flex items-center gap-2
     }
 
+    .page-wrapper > * > .download .action .wrap .label {
+        @apply truncate
+    }
+
     .page-wrapper > * > .download .action .icon {
         @apply size-3.5 text-primary shrink-0
+    }
+
+    .page-wrapper > * > .download .action .icon.success {
+        @apply text-green-500
+    }
+
+    .page-wrapper > * > .download .action .icon.spinning {
+        @apply animate-spin
     }
 
     .page-wrapper > * > .download .status {
@@ -25,6 +41,18 @@
 
     .page-wrapper > * > .download .status .title {
         @apply flex items-center justify-between text-xs font-medium
+    }
+
+    .page-wrapper > * > .download .status .title .percent {
+        @apply text-primary
+    }
+
+    .page-wrapper > * > .download .cancel-btn {
+        @apply my-0.5
+    }
+
+    .page-wrapper > * > .download .cancel-btn .icon {
+        @apply size-4 shrink-0
     }
 
     .page-wrapper > * > .download .status .progress {
@@ -65,89 +93,5 @@
 
     .page-wrapper > * > .logs .speed {
         @apply flex items-start gap-2 text-xs px-1.5 py-1 rounded-md hover:bg-s1 transition-colors
-    }
-
-    .page-wrapper > .thumbnail .modal .preview .image {
-        @apply w-full h-full object-contain;
-    }
-
-    .page-wrapper > .thumbnail .modal .preview .fallback {
-        @apply flex flex-col items-center gap-1.5 text-xs opacity-60;
-    }
-
-    .page-wrapper > .thumbnail .modal .preview .fallback .icon {
-        @apply size-8;
-    }
-
-    .page-wrapper > .thumbnail .modal .preview .overlay {
-        @apply absolute inset-0 bg-black/40 backdrop-blur-[1px] flex items-center justify-center;
-    }
-
-    .page-wrapper > .thumbnail .modal .preview .overlay .spinner {
-        @apply size-6 animate-spin text-primary;
-    }
-
-    .page-wrapper > .thumbnail .modal .filename {
-        @apply flex items-center gap-2 min-w-0;
-    }
-
-    .page-wrapper > .thumbnail .modal .filename .icon {
-        @apply size-4 text-primary shrink-0;
-    }
-
-    .page-wrapper > .thumbnail .modal .filename .name {
-        @apply text-sm font-semibold truncate;
-    }
-
-    .page-wrapper > .thumbnail .modal .status .info {
-        @apply flex items-center gap-2 font-medium min-w-0;
-    }
-
-    .page-wrapper > .thumbnail .modal .status .info .icon {
-        @apply size-4 shrink-0;
-    }
-
-    .page-wrapper > .thumbnail .modal .status .info .icon.loading {
-        @apply animate-spin text-primary;
-    }
-
-    .page-wrapper > .thumbnail .modal .status .info .icon.success {
-        @apply text-green-500;
-    }
-
-    .page-wrapper > .thumbnail .modal .status .info .icon.error {
-        @apply text-red-500;
-    }
-
-    .page-wrapper > .thumbnail .modal .status .info .text {
-        @apply truncate;
-    }
-
-    .page-wrapper > .thumbnail .modal .status .info .text.error {
-        @apply text-red-400;
-    }
-
-    .page-wrapper > .thumbnail .modal .status .meta {
-        @apply opacity-65 shrink-0 tabular-nums;
-    }
-
-    .page-wrapper > .thumbnail .modal .actions .btn {
-        @apply flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg bg-s1 hover:bg-s2 border border-border text-sm cursor-pointer;
-    }
-
-    .page-wrapper > .thumbnail .modal .actions .btn.copy {
-        @apply gap-1.5;
-    }
-
-    .page-wrapper > .thumbnail .modal .actions .fill {
-        @apply flex-1;
-    }
-
-    .page-wrapper > .thumbnail .modal .actions .icon {
-        @apply size-4;
-    }
-
-    .page-wrapper > .thumbnail .modal .actions .icon.copied {
-        @apply text-green-500;
     }
 }

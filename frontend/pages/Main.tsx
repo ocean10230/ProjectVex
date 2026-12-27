@@ -164,19 +164,19 @@ export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
         return (
             <div className="sidebar">
                 <div className="wrapper">
-                    <div className="flex-1 flex flex-col items-center justify-center text-center px-3 gap-1.5">
-                        <p className="flex items-center gap-2 text-red-500 text-base font-semibold">
-                            <XCircle className="size-5 shrink-0" />
+                    <div className="live-error">
+                        <p className="live-error-title">
+                            <XCircle className="icon" />
                             <span>{t("main.liveStreamError")}</span>
                         </p>
-                        <p className="text-xs text-muted">{t("main.liveStreamErrorDesc")}</p>
+                        <p className="live-error-desc">{t("main.liveStreamErrorDesc")}</p>
                     </div>
 
                     <button
                         disabled
-                        className="w-full mt-3 accent shrink-0"
+                        className="download-btn accent"
                     >
-                        <Download className="size-4 shrink-0" />
+                        <Download className="icon" />
                         <span>{t("main.download")}</span>
                     </button>
                 </div>
@@ -187,15 +187,15 @@ export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
     return (
         <div className="sidebar">
             <div className="wrapper">
-                <div className="flex items-center gap-1">
+                <div className="controls-row">
                     <FileTypeSwitch type={type} onChange={setType} />
                     <button
                         type="button"
-                        className="p-1.5"
+                        className="advanced-btn"
                         onClick={openAdvancedModal}
                         title={t("modals.advancedOptions.title")}
                     >
-                        <SlidersHorizontal className="size-4" />
+                        <SlidersHorizontal className="icon" />
                     </button>
                 </div>
                 
@@ -269,9 +269,9 @@ export function DownloadSidebar({ type, setType }: DownloadSidebarProps) {
                         HandleDownload(currentQualities, currentSelection, navigate)
                     }} 
                     disabled={!currentSelection}
-                    className="w-full mt-3 accent shrink-0"
+                    className="download-btn accent"
                 >
-                    <Download className="size-4 shrink-0" />
+                    <Download className="icon" />
                     <span>{t("main.download")}</span>
                 </button>
             </div>

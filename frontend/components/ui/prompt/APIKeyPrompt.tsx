@@ -45,13 +45,13 @@ export function ApiKeyPromptBody({ errorMessage }: ApiKeyPromptBodyProps) {
     const activeError = customMsg || errorMessage?.replace("API key not valid.", t("modals.apiKey.invalidKey"))
 
     return (
-        <form id="vex-api-key-form" onSubmit={handleSave} className="flex flex-col gap-2 py-1">
-            <p className="text-xs text-muted leading-3.5">
+        <form id="vex-api-key-form" onSubmit={handleSave} className="api-key-form">
+            <p className="desc">
                 {t("modals.apiKey.description")}
             </p>
 
             {activeError && (
-                <p className="text-xs text-red-400 leading-3.5">{activeError}</p>
+                <p className="error">{activeError}</p>
             )}
 
             <input
@@ -59,7 +59,7 @@ export function ApiKeyPromptBody({ errorMessage }: ApiKeyPromptBodyProps) {
                 value={keyInput}
                 onInput={(e) => setKeyInput((e.target as HTMLInputElement).value)}
                 placeholder="AIzaSy..."
-                className="input password w-full"
+                className="input password full"
             />
         </form>
     )

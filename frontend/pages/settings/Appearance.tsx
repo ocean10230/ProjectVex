@@ -45,14 +45,14 @@ const handleURL = (raw: string): string => {
 }
 
 const Colors: Array<[ColorType, string]> = [
-    ["red", "bg-red-500"],
-    ["orange", "bg-orange-400"],
-    ["yellow", "bg-yellow-400"],
-    ["green", "bg-green-400"],
-    ["blue", "bg-blue-400"],
-    ["indigo", "bg-indigo-400"],
-    ["violet", "bg-violet-400"],
-    ["pink", "bg-pink-400"]
+    ["red", "swatch-red"],
+    ["orange", "swatch-orange"],
+    ["yellow", "swatch-yellow"],
+    ["green", "swatch-green"],
+    ["blue", "swatch-blue"],
+    ["indigo", "swatch-indigo"],
+    ["violet", "swatch-violet"],
+    ["pink", "swatch-pink"]
 ]
 
 export function Appearance() {
@@ -100,7 +100,7 @@ export function Appearance() {
             />
 
             <div className="options list">
-                <div className="z-99 option">
+                <div className="option top-dropdown">
                     <p>{t("settings.appearance.uiScale")}</p>
                     <CustomDropdown
                         value={getScaleLabel(Context.Scale)}
@@ -124,9 +124,9 @@ export function Appearance() {
                     />
                 </div>
 
-                <div className="w-full flex flex-col gap-1.5 text-sm font-medium">
-                    <div className="w-full justify-between flex items-center">
-                        <div className="flex flex-col leading-3.5">
+                <div className="appearance-group">
+                    <div className="appearance-row">
+                        <div className="descriptor">
                             <p>{t("settings.appearance.uiFont")}</p>
                         </div>
                         <CustomDropdown
@@ -148,7 +148,7 @@ export function Appearance() {
                     </div>
 
                     {showCustomFont && (
-                        <div className="flex items-center gap-1.5">
+                        <div className="custom-font-row">
                             <input
                                 type="text"
                                 value={customFontInput}
@@ -157,12 +157,12 @@ export function Appearance() {
                                     if (e.key === "Enter") applyCustomFont()
                                 }}
                                 placeholder={t("settings.appearance.customFontPlaceholder")}
-                                className="input flex-1 min-w-0 font-normal"
+                                className="input custom-font-input"
                             />
                             <button
                                 type="button"
                                 onClick={applyCustomFont}
-                                className="px-2.5 py-1 rounded-lg text-xs font-medium bg-s2 border border-border hover:border-primary/60 transition-colors cursor-pointer shrink-0"
+                                className="custom-font-apply"
                             >
                                 {t("common.apply")}
                             </button>
@@ -170,10 +170,10 @@ export function Appearance() {
                     )}
                 </div>
 
-                <div className="w-full flex flex-col gap-1.5 text-sm font-medium">
-                    <div className="w-full flex items-center justify-between">
+                <div className="appearance-group">
+                    <div className="slider-header">
                         <p>{t("settings.appearance.letterSpacing")}</p>
-                        <div className="flex items-center gap-1.5 text-xs font-normal text-muted">
+                        <div className="slider-value-group">
                             <span>
                                 {Context.Tracking === 0
                                     ? defaultLabel
@@ -185,9 +185,9 @@ export function Appearance() {
                                     title={t("settings.appearance.resetTracking")}
                                     aria-label={t("settings.appearance.resetTracking")}
                                     onClick={() => Context.SetTracking(0)}
-                                    className="p-1 text-muted hover:text-text transition-colors cursor-pointer"
+                                    className="slider-reset-btn"
                                 >
-                                    <RotateCcw className="size-3" />
+                                    <RotateCcw className="icon" />
                                 </button>
                             )}
                         </div>
@@ -204,10 +204,10 @@ export function Appearance() {
                     />
                 </div>
 
-                <div className="w-full flex flex-col gap-1.5 text-sm font-medium">
-                    <div className="w-full flex items-center justify-between">
+                <div className="appearance-group">
+                    <div className="slider-header">
                         <p>{t("settings.appearance.lineHeight")}</p>
-                        <div className="flex items-center gap-1.5 text-xs font-normal text-muted">
+                        <div className="slider-value-group">
                             <span>
                                 {Context.Leading === 1.35 ? defaultLabel : Context.Leading.toFixed(2)}
                             </span>
@@ -217,9 +217,9 @@ export function Appearance() {
                                     title={t("settings.appearance.resetLeading")}
                                     aria-label={t("settings.appearance.resetLeading")}
                                     onClick={() => Context.SetLeading(0)}
-                                    className="p-1 text-muted hover:text-text transition-colors cursor-pointer"
+                                    className="slider-reset-btn"
                                 >
-                                    <RotateCcw className="size-3" />
+                                    <RotateCcw className="icon" />
                                 </button>
                             )}
                         </div>
@@ -236,20 +236,20 @@ export function Appearance() {
                     />
                 </div>
 
-                <div className="compact:my-1 compact:mb-1.5 option">
+                <div className="option color-option">
                     <p>{t("settings.appearance.color")}</p>
 
-                    <div className="flex items-center gap-1 compact:gap-0.5 transform">
-                        {Colors.map(([name, bgClass]) => (
+                    <div className="color-swatch-list">
+                        {Colors.map(([name, swatchClass]) => (
                             <button
                                 key={name}
                                 onClick={() => Context.SetColor(name)}
                                 role="switch"
                                 aria-checked={Context.Color === name}
                                 className={[
-                                    "size-5 rounded-full cursor-pointer border-2 transition-colors",
-                                    bgClass,
-                                    Context.Color === name ? "border-white" : "border-transparent",
+                                    "color-swatch",
+                                    swatchClass,
+                                    Context.Color === name ? "selected" : "",
                                 ].join(" ")}
                             />
                         ))}
@@ -257,19 +257,19 @@ export function Appearance() {
                 </div>
 
                 <div className="option">
-                    <div className="flex flex-col leading-3.5">
+                    <div className="descriptor">
                         <p>{t("settings.appearance.popupPosition")}</p>
-                        <p className="compact:hidden text-xs font-normal text-muted">
+                        <p className="desc compact-hidden">
                             {t(`settings.appearance.positions.${Context.Position}`)}
                         </p>
                     </div>
 
                     <div
-                        className="w-20 grid grid-cols-3 gap-px p-1"
+                        className="position-grid"
                         role="radiogroup"
                         aria-label={t("settings.appearance.popupPosition")}
                     >
-                        {PositionGrid.map((pos, i) => (
+                        {PositionGrid.map((pos) => (
                             <button
                                 key={pos}
                                 type="button"
@@ -278,24 +278,16 @@ export function Appearance() {
                                 aria-label={t(`settings.appearance.positions.${pos}`)}
                                 aria-checked={Context.Position === pos}
                                 onClick={() => Context.SetPosition(pos)}
-                                className={[
-                                    "rounded-none w-full h-3 cursor-pointer transition-colors border",
-                                    Context.Position === pos ? "bg-primary border-transparent" : "not-light:bg-s2 not-light:hover:bg-s1 bg-s1 hover:bg-s2 border-transparent hover:border-primary",
-                                    i === 0 && "rounded-tl-md",
-                                    i === 2 && "rounded-tr-md",
-                                    i === 6 && "rounded-bl-md",
-                                    i === 8 && "rounded-br-md",
-                                    
-                                ].join(" ")}
+                                className={`position-cell ${Context.Position === pos ? "selected" : ""}`}
                             />
                         ))}
                     </div>
                 </div>
 
                 <div className="option">
-                    <div className="flex flex-col leading-3.5">
+                    <div className="descriptor">
                         <p>{t("settings.appearance.compactMode.title")}</p>
-                        <p className="compact:hidden text-xs font-normal text-muted w-50">
+                        <p className="desc narrow compact-hidden">
                             {t("settings.appearance.compactMode.description")}
                         </p>
                     </div>
@@ -306,9 +298,9 @@ export function Appearance() {
                 </div>
 
                 <div className="option">
-                    <div className="flex flex-col leading-3.5">
+                    <div className="descriptor">
                         <p>{t("settings.appearance.monacoEditor.title")}</p>
-                        <p className="compact:hidden text-xs font-normal text-muted w-50">
+                        <p className="desc narrow compact-hidden">
                             {t("settings.appearance.monacoEditor.description")}
                         </p>
                     </div>
@@ -318,9 +310,9 @@ export function Appearance() {
                     />
                 </div>
 
-                <hr className="text-muted/20 my-1" />
+                <hr className="appearance-divider" />
 
-                <div className="pb-6">
+                <div className="custom-css-container">
                     <CustomCSSSection />
                 </div>
             </div>

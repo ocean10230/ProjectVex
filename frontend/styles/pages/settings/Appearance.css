@@ -1,0 +1,87 @@
+@layer components {
+    .appearance-group {
+        @apply w-full flex flex-col gap-1.5 text-sm font-medium;
+    }
+
+    .appearance-row {
+        @apply w-full justify-between flex items-center;
+    }
+
+    .custom-font-row {
+        @apply flex items-center gap-1.5;
+    }
+
+    .input.custom-font-input {
+        @apply flex-1 min-w-0 font-normal;
+    }
+
+    .custom-font-apply {
+        @apply px-2.5 py-1 rounded-lg text-xs font-medium bg-s2 border border-border hover:border-primary/60 transition-colors cursor-pointer shrink-0;
+    }
+
+    .slider-header {
+        @apply w-full flex items-center justify-between;
+    }
+
+    .slider-value-group {
+        @apply flex items-center gap-1.5 text-xs font-normal text-muted;
+    }
+
+    .slider-reset-btn {
+        @apply p-1 text-muted hover:text-text transition-colors cursor-pointer;
+    }
+
+    .slider-reset-btn .icon {
+        @apply size-3;
+    }
+
+    .option.color-option {
+        @apply compact:my-1 compact:mb-1.5;
+    }
+
+    .color-swatch-list {
+        @apply flex items-center gap-1 compact:gap-0.5 transform;
+    }
+
+    .color-swatch {
+        @apply size-5 rounded-full cursor-pointer border-2 transition-colors border-transparent;
+    }
+
+    .color-swatch.selected {
+        @apply border-white;
+    }
+
+    .swatch-red { @apply bg-red-500; }
+    .swatch-orange { @apply bg-orange-400; }
+    .swatch-yellow { @apply bg-yellow-400; }
+    .swatch-green { @apply bg-green-400; }
+    .swatch-blue { @apply bg-blue-400; }
+    .swatch-indigo { @apply bg-indigo-400; }
+    .swatch-violet { @apply bg-violet-400; }
+    .swatch-pink { @apply bg-pink-400; }
+
+    .position-grid {
+        @apply w-20 grid grid-cols-3 gap-px p-1;
+    }
+
+    .position-cell {
+        @apply rounded-none w-full h-3 cursor-pointer transition-colors border border-transparent not-light:bg-s2 not-light:hover:bg-s1 bg-s1 hover:bg-s2 hover:border-primary;
+    }
+
+    .position-cell.selected {
+        @apply bg-primary border-transparent hover:bg-primary hover:border-transparent;
+    }
+
+    .position-cell:nth-child(1) { @apply rounded-tl-md; }
+    .position-cell:nth-child(3) { @apply rounded-tr-md; }
+    .position-cell:nth-child(7) { @apply rounded-bl-md; }
+    .position-cell:nth-child(9) { @apply rounded-br-md; }
+
+    .appearance-divider {
+        @apply text-muted/20 my-1;
+    }
+
+    .custom-css-container {
+        @apply pb-6;
+    }
+}

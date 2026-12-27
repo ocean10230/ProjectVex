@@ -1,0 +1,16 @@
+@layer components {
+    .container > .quality { @apply flex items-center justify-between p-2 px-3.25 rounded-lg border shrink-0 cursor-pointer transition-colors duration-200 }
+    .container > .quality .loader { @apply rounded-md bg-linear-to-r from-s2 to-muted/20 animate-pulse }
+    .container > .quality.skeleton { @apply cursor-default flex items-center justify-between p-2 px-3.25 rounded-lg border border-s1 bg-s shrink-0 }
+
+    .container > .quality:not(.selected) { @apply bg-s border-s1 hover:border-border hover:bg-s2/40 }
+    .container > .quality.selected { @apply bg-primary/20 border-primary/20 }
+
+    .container > .quality .metadata { @apply leading-4 }
+    .container > .quality .metadata .title { @apply font-medium text-[16px] }
+    .container > .quality .metadata .description { @apply text-xs font-medium text-muted }
+
+    .container .quality.skeleton .title { @apply h-4 w-14 }
+    .container .quality.skeleton .description { @apply h-3 w-22 }
+    .container .quality.skeleton .loader-icon { @apply size-4 rounded-full }
+}

@@ -25,7 +25,7 @@ export function DownloadHistory() {
     return (
         <div className="history">
             <div className="header">
-                <p className="font-semibold text-sm text-foreground">{t("history.title")}</p>
+                <p className="title">{t("history.title")}</p>
                 <Dropdown
                     value={sortOrder === "oldest" ? oldestLabel : newestLabel}
                     options={[oldestLabel, newestLabel]}
@@ -51,10 +51,10 @@ export function DownloadHistory() {
                                     <img referrerpolicy="no-referrer" src={item.thumbnail} />
                                 </div>
 
-                                <div className="min-w-0">
+                                <div className="metadata">
                                     <p className="title">{item.title}</p>
-                                    <p className="text-xs text-muted">{item.quality} • {item.size}</p>
-                                    <p className="text-[11px] text-muted">{TimeAgo(item.timestamp)}</p>
+                                    <p className="quality">{item.quality} - {item.size}</p>
+                                    <p className="timestamp">{TimeAgo(item.timestamp)}</p>
                                 </div>
                             </div>
 
@@ -63,7 +63,7 @@ export function DownloadHistory() {
                                 className="delete"
                                 title={t("common.remove")}
                             >
-                                <Trash2 className="size-3.5" />
+                                <Trash2 className="icon" />
                             </button>
                         </div>
                     ))
@@ -72,14 +72,9 @@ export function DownloadHistory() {
 
             {/* Footer / Clear All Action */}
             {history.length > 0 && (
-                <div className="shrink-0 pt-2 border-t border-border flex justify-between items-center">
-                    <span className="text-[11px] text-muted">{t("history.totalItems", { count: history.length })}</span>
-
-                    <button 
-                        onClick={clear}
-                    >
-                        {t("history.clearHistory")}
-                    </button>
+                <div className="footer">
+                    <span>{t("history.totalItems", { count: history.length })}</span>
+                    <button onClick={clear}>{t("history.clearHistory")}</button>
                 </div>
             )}
         </div>
